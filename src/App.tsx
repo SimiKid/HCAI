@@ -11,7 +11,15 @@ import { SwipeScreen } from './screens/Swipe'
 import { RankingScreen } from './screens/Ranking'
 import { TripScreen } from './screens/Trip'
 import { ProfileScreen } from './screens/Profile'
+import type { State } from './state'
+import { useScreenBeacon, type ScreenId } from './present/beacon'
 import './styles/dashboard-swipe.css'
+
+// screen names for a presentation page: setup steps and tabs share some words, so setup gets its own
+const SETUP_SCREEN: Record<Exclude<State['stage'], 'app'>, ScreenId> = {
+  welcome: 'welcome', profile: 'setup-profile', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
+}
+const TAB_SCREEN: Record<Tab, ScreenId> = { swipe: 'swipe', ranking: 'ranking', trip: 'our-trip', profile: 'profile' }
 
 export function App() {
   const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null)
@@ -36,6 +44,7 @@ function Shell() {
     setTab(to)
     set({ stage: 'app' })
   }
+  useScreenBeacon(state.stage === 'app' ? TAB_SCREEN[tab] : SETUP_SCREEN[state.stage])
   if (state.stage === 'welcome') return <div className="phone"><Welcome /></div>
   if (state.stage === 'profile') return <div className="phone"><ProfileSetup /></div>
   if (state.stage === 'trip') return <div className="phone"><TripEntry /></div>

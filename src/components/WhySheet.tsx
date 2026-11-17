@@ -10,6 +10,7 @@ import { LEAD_LABEL } from '../model/booking'
 import { Avatar, count, km, price, swipes } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { ChevronIcon, CrownIcon, HeartIcon, XIcon } from './Icons'
+import { useOverlayBeacon } from '../present/beacon'
 
 interface Props {
   item: Ranked
@@ -27,6 +28,7 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose }: P
   const r = item.restaurant
   const x = group.features[r.id]
   const closeRef = useRef<HTMLButtonElement>(null)
+  useOverlayBeacon('bill')
   useEffect(() => {
     closeRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
