@@ -271,8 +271,7 @@ export function TripEntry() {
           <BackButton onClick={() => set({ stage: 'profile' })} />
           <StepBar step={2} />
           <p className="eyebrow">Step 2 of 4</p>
-          <h1 className="title">Your trip</h1>
-          <p className="muted">Join the trip your friends set up, or start one and invite them.</p>
+          <h1 className="title">Start your trip</h1>
         </div>
 
         <section className="card stack" aria-labelledby="invite-h">
