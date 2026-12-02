@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import type { Member, Weights } from '../types'
+import type { LatLng, Member, Weights } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
@@ -15,7 +15,8 @@ import { WhySheet } from '../components/WhySheet'
 import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
-import { distanceKm } from '../model/features'
+import { distanceKm, featuresOf } from '../model/features'
+import { HereChip, HereSheet, pinLabel } from '../components/HerePicker'
 import { leadOf } from '../model/booking'
 import { ChevronIcon } from '../components/Icons'
 import '../styles/ranking.css'
@@ -35,8 +36,15 @@ const listStyle = { listStyle: 'none', margin: 0, padding: 0, gap: 10 } as const
 
 export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const { state, set, restaurants } = useStore()
-  const group = useGroup()
+  const base = useGroup()
+  const stay = base.hotel
+  // with a pin, "near" and walking times are measured from the pin; the weights learned from swipes stay as they are
+  const group = useMemo(() => state.here
+    ? { ...base, hotel: state.here, features: Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, state.here!)])) }
+    : base, [base, state.here, restaurants])
   const { members, weights, features, actor } = group
+  const [picking, setPicking] = useState(false)
+  const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants) } })
   const [view, setView] = useState<'list' | 'map'>('list')
   // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
@@ -132,6 +140,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             <div style={{ width: 132 }}><Segmented label="View" value={view} onChange={setView} options={[{ value: 'list', label: 'List' }, { value: 'map', label: 'Map' }]} /></div>
           </div>
 
+          <HereChip here={state.here} stay={stay} onOpen={() => setPicking(true)} onReset={() => set({ here: null })} />
+
           <div className="stack" style={{ gap: 6 }}>
             <p className="label" id="rankfor-h">Rank for</p>
             <Segmented label="Rank for" value={scope} onChange={setScope}
@@ -140,7 +150,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
           {/* who the app has a clear picture of comes first: it says how far to trust everything below */}
           {scope === 'group' && (
-            <GroupProgress members={included} features={features} actorId={actor.id} left={left} onSwipeMore={goToSwipe} defaultOpen={tooEarly} />
+            <GroupProgress members={included} features={base.features} actorId={actor.id} left={left} onSwipeMore={goToSwipe} />
           )}
 
           {scope === 'group' && (
@@ -194,8 +204,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             </div>
           ) : (
             <div style={{ flex: '1 0 auto', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={group.hotel} onOpen={setOpenId} />
-              <p className="tiny muted">All {browseOpen.length} places your group can eat at. H is where you stay. Tap a pin for details.</p>
+              <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
+              <p className="tiny muted">All {browseOpen.length} places your group can eat at. H is where you stay. Press and hold the map to drop your own pin.</p>
             </div>
           )
         ) : view === 'list' ? (
@@ -265,12 +275,16 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           </div>
         ) : (
           <div style={{ flex: '1 0 auto', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <MapView ranked={ranked} hotel={group.hotel} onOpen={setOpenId} />
-            <p className="tiny muted">Top {Math.min(15, ranked.length)} of {ranked.length}. H is where you stay. Tap a number for details.</p>
+            <MapView ranked={ranked} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
+            <p className="tiny muted">Top {Math.min(15, ranked.length)} of {ranked.length}. H is where you stay. Tap a number for details, press and hold the map to drop your own pin.</p>
           </div>
         )}
       </div>
       <AnimatePresence>
+        {picking && (
+          <HereSheet here={state.here} stay={stay} restaurants={restaurants} onPick={(p) => set({ here: p })}
+            onReset={() => set({ here: null })} onClose={() => setPicking(false)} />
+        )}
         {scope === 'browse' && openPlace && (
           <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}
             note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)} />

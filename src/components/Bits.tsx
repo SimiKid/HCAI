@@ -4,11 +4,11 @@ import { FoodAvatar, avatarParts } from './FoodAvatar'
 import { ChevronIcon, ChevronLeftIcon, InfoIcon } from './Icons'
 
 /** A row that shows its content on a tap. Keeps long or secondary content one step away. */
-export function Fold({ title, children, defaultOpen = false }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+export function Fold({ title, children, defaultOpen = false, className }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean; className?: string }) {
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
   return (
-    <div className="fold">
+    <div className={className ? `fold ${className}` : 'fold'}>
       <button type="button" className="fold-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="grow">{title}</span>
         <ChevronIcon size={18} style={{ flex: 'none', transform: open ? 'rotate(90deg)' : undefined }} />

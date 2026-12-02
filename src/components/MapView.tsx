@@ -6,10 +6,14 @@ import { LEAD_LABEL, type Lead } from '../model/booking'
 const MAX_PINS = 15
 
 /** Places on the map. Ranked lists get numbered pins for their top places, Browse gets plain pins for every place. */
-export function MapView({ ranked, hotel, onOpen, numbered = true }: {
+export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPin }: {
   ranked: { restaurant: Restaurant; lead: Lead }[]
   hotel: LatLng & { label: string }
   onOpen: (id: string) => void
+  /** Where you dropped a pin, drawn as a location dot next to the stay. */
+  here?: (LatLng & { label: string }) | null
+  /** Press and hold the map (or right-click) to drop a pin there. */
+  onDropPin?: (p: LatLng) => void
   numbered?: boolean
 }) {
   const max = numbered ? MAX_PINS : ranked.length
@@ -18,6 +22,8 @@ export function MapView({ ranked, hotel, onOpen, numbered = true }: {
   const layer = useRef<L.LayerGroup | null>(null)
   const open = useRef(onOpen)
   open.current = onOpen
+  const drop = useRef(onDropPin)
+  drop.current = onDropPin
 
   useEffect(() => {
     if (!el.current) return
@@ -29,6 +35,10 @@ export function MapView({ ranked, hotel, onOpen, numbered = true }: {
     }).addTo(m)
     layer.current = L.layerGroup().addTo(m)
     map.current = m
+    // Leaflet fires contextmenu on a long press on touch screens and on a right-click with a mouse
+    m.on('contextmenu', (e: L.LeafletMouseEvent) => {
+      drop.current?.({ latitude: Math.round(e.latlng.lat * 1e5) / 1e5, longitude: Math.round(e.latlng.lng * 1e5) / 1e5 })
+    })
     return () => { m.remove(); map.current = null }
   }, [])
 
@@ -38,6 +48,13 @@ export function MapView({ ranked, hotel, onOpen, numbered = true }: {
     if (!m || !g) return
     g.clearLayers()
     const points: L.LatLngExpression[] = [[hotel.latitude, hotel.longitude]]
+    if (here) {
+      points.push([here.latitude, here.longitude])
+      L.marker([here.latitude, here.longitude], {
+        icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        title: `Your pin: ${here.label}`, keyboard: false, zIndexOffset: 2000,
+      }).addTo(g)
+    }
     L.marker([hotel.latitude, hotel.longitude], {
       icon: L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [30, 30], iconAnchor: [15, 15] }),
       title: `Your stay: ${hotel.label}`,
@@ -63,7 +80,7 @@ export function MapView({ ranked, hotel, onOpen, numbered = true }: {
       m.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 })
     }, 60)
     return () => clearTimeout(t)
-  }, [ranked, hotel, numbered, max])
+  }, [ranked, hotel, here, numbered, max])
 
   return <div className="map" ref={el} role="application" aria-label={numbered ? `Map of the top ${Math.min(MAX_PINS, ranked.length)} places` : `Map of ${ranked.length} places`} />
 }

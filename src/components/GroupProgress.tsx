@@ -45,16 +45,16 @@ export function GroupProgress({ members, features, actorId, left, onSwipeMore, d
   }
 
   const title = (
-    <span className="stack" style={{ gap: 8 }}>
-      <span>Clear picture of {members.length - open.length} of {members.length} people</span>
-      <span className="progress-track" aria-hidden="true">
+    <span className="row" style={{ gap: 10 }}>
+      <span className="grow">Clear picture of {members.length - open.length} of {members.length} people</span>
+      <span className="progress-track mini" aria-hidden="true">
         {members.map((m) => <i key={m.id} className={open.includes(m) ? '' : 'on'} />)}
       </span>
     </span>
   )
 
   return (
-    <Fold title={title} defaultOpen={defaultOpen}>
+    <Fold title={title} defaultOpen={defaultOpen} className="compact">
       <div className="stack" style={{ gap: 12 }}>
         <p className="small muted">More swipes make the ranking more reliable. Nobody gets a bigger vote.</p>
         {open.map((m) => (

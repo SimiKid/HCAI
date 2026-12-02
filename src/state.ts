@@ -1,4 +1,4 @@
-import type { Allergy, Budget, Diet, MustHave, PersonalTrip, Stay, Swipe, TripPref } from './types'
+import type { Allergy, Budget, Diet, MustHave, PersonalTrip, Place, Stay, Swipe, TripPref } from './types'
 import type { GroupRule } from './model/rank'
 
 /** Shared by the whole group. Whoever starts the trip sets it, people who join get it filled in. */
@@ -42,6 +42,8 @@ export interface State {
   swipes: Record<string, Swipe[]>
   muted: Record<string, string[]>
   pin: { restaurantId: string; by: string } | null
+  /** Where you are right now, if you dropped a pin. Walking times on Restaurants start here instead of the stay. Only on this phone, never shared. */
+  here: Place | null
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -71,6 +73,7 @@ export const initialState: State = {
   swipes: {},
   muted: {},
   pin: null,
+  here: null,
   showPopularWith: false,
   share: {},
   rule: 'average',
@@ -156,6 +159,8 @@ export function migrateState(raw: unknown): State {
     swipes: isObj(s.swipes) ? s.swipes : {},
     muted,
     pin: isObj(s.pin) ? s.pin : null,
+    here: isObj(s.here) && typeof s.here.label === 'string' && Number.isFinite(s.here.latitude) && Number.isFinite(s.here.longitude)
+      ? { label: s.here.label, latitude: s.here.latitude as number, longitude: s.here.longitude as number } : null,
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',
@@ -192,6 +197,7 @@ export function startNewTrip(s: State): Partial<State> {
     personal: {},
     swipes: {},
     pin: null,
+    here: null,
     rule: initialState.rule,
     actingAs: 'me',
   }

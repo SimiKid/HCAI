@@ -64,9 +64,16 @@ All listed features are in scope for the prototype.
      early first", groups the list by that, earliest first, and keeps the
      group order inside each group.
    - Group progress: who the app has a clear picture of (20 swipes), and a
-     nudge for the others.
+     nudge for the others. A small one-line row, closed by default.
    - The user can re-rank the list with their own preferences.
    - Map view of the results.
+   - "Near your stay" chip at the top: tap to drop your own pin on a map or
+     pick an area, or press and hold the results map. Walking times, "near"
+     in the ranking and Browse's Closest then start from the pin (blue dot).
+     Swipes stay valid: only distances change, the learned weights do not.
+     The pin is only on this phone, never changes the group's stay, resets
+     with x or "Back to stay", and is cleared on a new trip. The Swipe deck
+     keeps measuring from the stay.
    - Shows the average demographic that likes each restaurant.
    - Dictatorship mode: one user pins a restaurant to the top of the list.
    - People filter: "Who counts in this ranking". Every seat at the table has

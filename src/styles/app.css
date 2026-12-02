@@ -443,3 +443,24 @@ h1, h2, h3, p { margin: 0; }
   html.standalone .phone:has(.welcome)::after { filter: invert(1) brightness(2); }
   html.standalone #root:has(.welcome)::after { background: #fff; }
 }
+/* a quiet one-line fold, for status that is good to know but not the point of the screen */
+.fold.compact .fold-head { min-height: 44px; padding: 6px 14px; font-size: 0.875rem; }
+.fold.compact .fold-body { padding: 0 14px 14px; }
+.progress-track.mini { width: 64px; flex: none; gap: 3px; }
+.progress-track.mini i { height: 5px; }
+/* "you are here": the familiar blue location dot with a soft halo */
+.map-pin.here { width: 22px; height: 22px; background: #0a84ff; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(10, 132, 255, 0.18), 0 2px 6px rgba(0,0,0,0.35); }
+
+/* Restaurants: where walking times start */
+.here-row { display: flex; align-items: center; gap: 6px; }
+.here-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 0 12px;
+  border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600;
+  transition: transform 100ms ease-out;
+}
+.here-chip:active { transform: scale(0.97); }
+.here-chip.on { background: #e5f1ff; color: #0a5bc4; }
+.here-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.here-sub { font-weight: 500; font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
+.here-reset { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink-2); }
+@media (prefers-color-scheme: dark) { .here-chip.on { background: #0b2a4a; color: #7cb8ff; } }

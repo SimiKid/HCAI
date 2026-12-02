@@ -30,8 +30,13 @@ export const LockIcon = () => (
   </svg>
 )
 
-/** A small map of the city. A tap moves the pin of the stay. */
-function StayMap({ point, onPick }: { point: LatLng; onPick: (p: LatLng) => void }) {
+/** A small map of the city. A tap moves the pin: the stay (H), or where you are right now. */
+export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcelona. Tap where you stay.' }: {
+  point: LatLng
+  onPick: (p: LatLng) => void
+  marker?: 'stay' | 'here'
+  label?: string
+}) {
   const el = useRef<HTMLDivElement>(null)
   const pin = useRef<L.Marker | null>(null)
   const pick = useRef(onPick)
@@ -48,7 +53,9 @@ function StayMap({ point, onPick }: { point: LatLng; onPick: (p: LatLng) => void
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(m)
     pin.current = L.marker(p, {
-      icon: L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [30, 30], iconAnchor: [15, 15] }),
+      icon: marker === 'here'
+        ? L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+        : L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [30, 30], iconAnchor: [15, 15] }),
       interactive: false,
       keyboard: false,
     }).addTo(m)
@@ -58,13 +65,19 @@ function StayMap({ point, onPick }: { point: LatLng; onPick: (p: LatLng) => void
     // wait one frame so the container has its final size
     const t = setTimeout(() => m.invalidateSize(), 60)
     return () => { clearTimeout(t); m.remove(); pin.current = null }
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     pin.current?.setLatLng([point.latitude, point.longitude])
   }, [point.latitude, point.longitude])
 
-  return <div className="stay-map" ref={el} role="application" aria-label="Map of Barcelona. Tap where you stay." />
+  useEffect(() => {
+    pin.current?.setIcon(marker === 'here'
+      ? L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+      : L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [30, 30], iconAnchor: [15, 15] }))
+  }, [marker])
+
+  return <div className="stay-map" ref={el} role="application" aria-label={label} />
 }
 
 /** A preset area, or a custom name and a tap on the map. */
