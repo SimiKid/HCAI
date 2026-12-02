@@ -49,7 +49,7 @@ const PAGES: Page[] = [
   {
     where: { label: 'Restaurants', Icon: ListIcon },
     title: 'You decide, I help you book',
-    says: ['You can overrule me at any time.', 'Found your place? Book the table right here.'],
+    says: ['I suggest, and you can overrule me at any time.', "Found your place? Then I'll book it for you."],
   },
 ]
 
