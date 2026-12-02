@@ -112,7 +112,7 @@ function PersonFields() {
   return (
     <>
       <div className="field">
-        <span className="label" id="avatar-label">Who are you at the table?</span>
+        <span className="label" id="avatar-label">Choose your avatar</span>
         <div className="avatar-stage">
           <motion.span key={state.avatar} className="avatar-big" style={{ background: character?.bg ?? 'var(--surface)' }}
             initial={{ scale: 0.7, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 14 }}>
@@ -189,8 +189,6 @@ export function ProfileSetup() {
             <StepBar step={1} />
             <p className="eyebrow">Step 1 of 4</p>
             <h1 className="title">About you</h1>
-            <p className="muted">A face for the group, and what you can eat.</p>
-            <p className="small muted">These count for all your trips. Wishes for one trip, like local food, no pizza or healthy, come later.</p>
           </div>
           <PersonFields />
         </div>

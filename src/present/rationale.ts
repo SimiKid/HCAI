@@ -167,7 +167,7 @@ export const SCREENS: ScreenRationale[] = [
     id: 'setup-profile', chip: '1 About you', title: 'Setup 1 · About you',
     principles: [
       { id: 'FAIR-10', how: 'Diet and allergies are fixed choices. Later they remove a place for the whole group instead of being averaged against everyone\'s taste.' },
-      { id: 'MM-01', how: '"These count for all your trips" separates the person from one trip, so a lasting need is not mixed up with a weekend wish.' },
+      { id: 'MM-01', how: 'Step 1 only asks about the person (avatar, name, diet, allergies). Wishes for one trip come later, so a lasting need is not mixed up with a weekend wish.' },
       { id: 'FAIR-17', how: 'Only a first name, a food avatar, diet and allergies. No photo, age or gender, and Profile can reset or delete it all.' },
     ],
     interviews: ['diets'],
