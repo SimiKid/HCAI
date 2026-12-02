@@ -184,7 +184,7 @@ export function ProfileSetup() {
   return (
     <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-trip' }) }}>
       {/* Charles stays with you: a small round window that floats in the corner while you fill this in */}
-      <CharlesFloat />
+      <CharlesFloat on={[...state.diets, ...state.allergies, ...state.customDiets, ...state.customAllergies].join()} />
       <div className="screen">
         <div className="stack" style={{ gap: 24 }}>
           <div className="stack" style={{ gap: 8 }}>

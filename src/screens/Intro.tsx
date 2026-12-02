@@ -12,6 +12,8 @@ interface Page {
   /** Where in the app this happens, shown as a small tag. */
   where?: { label: string; Icon: typeof CardsIcon }
   title: string
+  /** A short exclamation right at his head ("Perfect!"). Not part of the explanation below. */
+  shout?: string
   /** Charles first acknowledges what you just told him. {name} is the member's first name. */
   ack?: string
   /** What Charles says, in short sentences. */
@@ -22,7 +24,8 @@ interface Page {
 const PAGES: Page[] = [
   {
     title: 'Meet Charles, your personal AI butler for finding and booking the right restaurants',
-    says: ['Good evening! Let me show you how I work.', "I'll guide you step by step."],
+    shout: 'Good evening!',
+    says: ['Let me show you how I work.', "I'll guide you step by step."],
   },
   {
     where: { label: 'Profile', Icon: UserIcon },
@@ -32,22 +35,26 @@ const PAGES: Page[] = [
   {
     where: { label: 'Our trip', Icon: GroupIcon },
     title: 'Then, start or join a trip',
-    ack: 'Great, {name}, that is all I need about you. Now to the next point!',
+    shout: 'Aaah, excellent!',
+    ack: 'Thank you, {name}. Now to the next point!',
     says: ['Travel with friends, or plan it yourself.', 'Join with an invite or a trip code, or start a new trip.'],
   },
   {
     where: { label: 'Swipe', Icon: CardsIcon },
-    ack: 'Great, I have noted your wishes. Now to the next point!',
+    shout: 'Perfect!',
+    ack: 'I have noted your wishes. Now to the next point!',
     title: 'Swipe, and I learn your taste',
     says: ['I show you restaurants. You like them, skip them, or say you don\'t mind.', 'With every swipe I know your taste a little better.'],
   },
   {
     where: { label: 'Restaurants', Icon: ListIcon },
+    shout: 'Marvellous!',
     title: 'I bring your group together',
     says: ['I combine the taste of everyone in your group.', 'Then I rank the restaurants that fit you all.', 'Everyone counts the same.'],
   },
   {
     where: { label: 'Restaurants', Icon: ListIcon },
+    shout: 'Voilà!',
     title: 'You decide, I help you book',
     says: ['I suggest, and you can overrule me at any time.', "Found your place? Then I'll book it for you."],
   },
@@ -58,6 +65,7 @@ type Stage = State['stage']
 // once you are on a trip, Charles is back to ask what you wish for there
 const WISHES: Page = {
   where: { label: 'Our trip', Icon: GroupIcon },
+  shout: 'Splendid!',
   title: `Ahh, we're going to ${TRIP_CITY}!`,
   says: ['Wonderful choice. I know some lovely places there.', 'Do you have any wishes for this trip? Paella, a cosy place, a budget?', 'Tell me on the next page. It stays between you and me.'],
 }
@@ -104,6 +112,15 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
             <motion.div className="intro-charles-wrap" layoutId="charles" transition={{ type: 'spring', bounce: 0.15, duration: 0.55 }}>
               <div className="intro-charles"><Charles size={150} /></div>
             </motion.div>
+            {/* a short exclamation right at his head, apart from what he explains below */}
+            <AnimatePresence mode="wait">
+              {page.shout && (
+                <motion.span key={page.shout} className="charles-shout" initial={{ opacity: 0, scale: 0.4, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 4 }}
+                  exit={{ opacity: 0, scale: 0.6 }} transition={{ type: 'spring', bounce: 0.45, duration: 0.5, delay: 0.1 }}>
+                  {page.shout}
+                </motion.span>
+              )}
+            </AnimatePresence>
             <p className="intro-name">Charles <span>your AI butler</span></p>
           </div>
           <AnimatePresence mode="wait" initial={false}>

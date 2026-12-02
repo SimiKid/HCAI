@@ -144,3 +144,32 @@
 .charles-float .charles { box-shadow: none; }
 .intro-charles-wrap { position: relative; z-index: 1; border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .charles-float-in { animation: none; } }
+/* a short exclamation right at Charles's head: a little bubble with its tail towards him */
+.intro-stage { width: 100%; }
+.charles-shout { position: absolute; z-index: 2; right: 2px; top: clamp(4px, calc(4vh - 6px), 30px); padding: 6px 12px; border-radius: 16px 16px 16px 4px; background: #1F1E33; color: #fff; font-size: 0.875rem; font-weight: 700; white-space: nowrap; transform-origin: 0 100%; box-shadow: 0 6px 14px rgba(31, 30, 51, 0.25); }
+.charles-shout.small { right: 50px; top: 4px; font-size: 0.75rem; padding: 5px 10px; border-radius: 14px 14px 4px 14px; transform-origin: 100% 100%; }
+/* the Charles pages always fit one screen. Sizes follow the height of the screen itself (container units), not the
+   window, so it also holds inside the phone frame on a laptop: he and his ring scale, and a short screen tightens the text */
+.screen-form.intro { container-type: size; }
+.intro-screen { overflow: hidden; --cs: clamp(80px, 19cqh, 150px); }
+.intro-charles .charles { width: var(--cs) !important; height: var(--cs) !important; }
+.intro-ring { top: -2px; width: calc(var(--cs) + 24px); height: calc(var(--cs) + 24px); margin-left: calc(var(--cs) / -2 - 12px); }
+.intro-stage { padding-top: 10px; }
+.intro-stage::before { height: calc(var(--cs) + 90px); }
+.intro-page { min-height: 0; }
+.charles-shout { top: 0; }
+@container (max-height: 720px) {
+  .intro-body { gap: 8px; padding-bottom: 8px; }
+  .intro-stage { gap: 6px; }
+  .intro-page { gap: 8px; }
+  .intro-title { font-size: 1.375rem; }
+  .intro-title.first { font-size: 1.25rem; }
+  .intro-bubbles { gap: 6px; margin-top: 2px; }
+  .intro-bubble { padding: 9px 13px; font-size: 0.9375rem; }
+}
+@container (max-height: 610px) {
+  .intro-screen { --cs: clamp(64px, 15cqh, 96px); }
+  .intro-where { display: none; }
+  .intro-title { font-size: 1.25rem; }
+  .intro-bubble { padding: 8px 12px; font-size: 0.875rem; }
+}

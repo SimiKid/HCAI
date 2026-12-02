@@ -446,7 +446,7 @@ export function TripDetails() {
   const starter = members.find((m) => m.id === DEMO_TRIP.invitedBy) ?? members.find((m) => m.simulated)
   return (
     <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-app' }) }}>
-      <CharlesFloat />
+      <CharlesFloat on={JSON.stringify(personalOf(state, 'me'))} />
       <div className="screen">
         <div className="stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>

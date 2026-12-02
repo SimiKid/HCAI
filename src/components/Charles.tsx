@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 
 const NAVY = '#1F1E33'
 const SKIN = '#F6B98A'
@@ -60,11 +61,33 @@ export function Charles({ size = 132, still }: { size?: number; still?: boolean 
  * you fill things in. It shares its layout id with the big Charles of the intro pages: going from one to the other,
  * he shrinks into this window or grows out of it instead of just appearing.
  */
-export function CharlesFloat() {
+export function CharlesFloat({ on, shouts = ['Noted!', 'Perfect!', 'Aaah, excellent!', 'Very good!'] }: {
+  /** When this value changes (something was picked or added), Charles reacts with a short exclamation at his head. */
+  on?: unknown
+  shouts?: string[]
+}) {
+  const [shout, setShout] = useState<{ text: string; n: number } | null>(null)
+  const first = useRef(true)
+  const count = useRef(0)
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    const n = count.current++
+    setShout({ text: shouts[n % shouts.length], n })
+    const t = setTimeout(() => setShout(null), 1500)
+    return () => clearTimeout(t)
+  }, [on]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <motion.span className="charles-float" layoutId="charles" role="img" aria-label="Charles, your AI butler, is with you"
       transition={{ type: 'spring', bounce: 0.15, duration: 0.55 }}>
       <span className="charles-float-in"><Charles size={44} /></span>
+      <AnimatePresence>
+        {shout && (
+          <motion.span key={shout.n} className="charles-shout small" aria-hidden="true" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }} transition={{ type: 'spring', bounce: 0.45, duration: 0.4 }}>
+            {shout.text}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.span>
   )
 }
