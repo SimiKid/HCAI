@@ -102,8 +102,25 @@
 
 /* the intro: Charles explains the app, one idea per page */
 .intro-screen { display: flex; flex-direction: column; }
-.intro-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 18px; padding: clamp(12px, 6vh, 56px) 0 16px; }
-.intro-page { min-height: 250px; }
+.intro-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 4px 0 16px; }
+/* his stage: a soft mint glow and a dashed ring, like a spotlight */
+.intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: clamp(8px, 4vh, 36px); }
+.intro-stage::before { content: ''; position: absolute; top: -10px; left: 50%; width: 320px; height: 240px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(197, 230, 214, 0.75), transparent); z-index: 0; pointer-events: none; }
+.intro-ring { position: absolute; top: clamp(-4px, calc(4vh - 12px), 24px); left: 50%; width: 174px; height: 174px; margin-left: -87px; border-radius: 50%; border: 2px dashed rgba(31, 30, 51, 0.18); animation: intro-spin 40s linear infinite; }
+@keyframes intro-spin { to { transform: rotate(360deg); } }
+.intro-charles { position: relative; z-index: 1; animation: bob 3.4s ease-in-out infinite; }
+.intro-name { position: relative; z-index: 1; margin: 0; padding: 4px 12px; border-radius: 999px; background: #1F1E33; color: #fff; font-size: 0.8125rem; font-weight: 700; }
+.intro-name span { font-weight: 500; opacity: 0.75; margin-left: 4px; }
+.intro-page { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; min-height: 260px; text-align: center; }
+.intro-where { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--lav-soft); color: var(--lav-ink); font-size: 0.8125rem; font-weight: 600; }
+.intro-title { margin: 0; font-family: var(--display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+.intro-title.first { font-size: 1.5rem; }
+/* speech bubbles: left-aligned like messages from Charles, the first one with a tail */
+.intro-bubbles { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; margin-top: 6px; }
+.intro-bubble { position: relative; margin: 0; max-width: 92%; padding: 12px 16px; border-radius: 6px 20px 20px 20px; background: #E3F3EA; color: #14261d; text-align: left; font-size: 1.0625rem; line-height: 1.35; transform-origin: 0 0; }
+.intro-bubble.tail { border-radius: 20px 20px 20px 20px; }
+.intro-bubble.tail::before { content: ''; position: absolute; left: 22px; top: -9px; width: 18px; height: 12px; background: inherit; clip-path: polygon(0 100%, 55% 0, 100% 100%); }
+@media (prefers-color-scheme: dark) { .intro-bubble { background: #1d3a2d; color: #e6f5ee; } .intro-ring { border-color: rgba(255, 255, 255, 0.2); } }
 .charles { display: block; border-radius: 50%; box-shadow: 0 12px 28px rgba(31, 30, 51, 0.18); }
 .charles svg { display: block; width: 100%; height: 100%; }
 .charles g, .charles path.charles-stache { transform-box: fill-box; transform-origin: center; }
@@ -120,14 +137,7 @@
 @keyframes charles-tie { 0%, 62%, 78%, 100% { transform: scale(1); } 70% { transform: scale(1.12); } }
 .charles.still * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .charles * { animation: none !important; } }
-.intro-charles { animation: bob 3.4s ease-in-out infinite; }
-.intro-page { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; text-align: center; }
-.intro-where { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--lav-soft); color: var(--lav-ink); font-size: 0.8125rem; font-weight: 600; }
-.intro-title { margin: 0; font-family: var(--display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
-.intro-title.first { font-size: 1.5rem; }
-.intro-bubble { position: relative; width: 100%; padding: 16px 18px; border-radius: 22px; background: var(--surface); text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 1.0625rem; line-height: 1.4; }
-.intro-bubble p { margin: 0; }
 .intro-dots { display: flex; justify-content: center; gap: 6px; }
 .intro-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); transition: width 200ms ease-out, background-color 200ms; }
 .intro-dots i.on { width: 20px; border-radius: 4px; background: var(--crimson); }
-@media (prefers-reduced-motion: reduce) { .intro-charles { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .intro-charles, .intro-ring { animation: none; } }

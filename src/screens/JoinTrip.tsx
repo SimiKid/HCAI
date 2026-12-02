@@ -296,7 +296,7 @@ export function TripEntry() {
     <div className="screen">
       <div className="stack" style={{ gap: 24 }}>
         <div className="stack" style={{ gap: 8 }}>
-          <BackButton onClick={() => set({ stage: 'profile' })} />
+          <BackButton onClick={() => set({ stage: 'intro-trip' })} />
           <StepBar step={2} />
           <p className="eyebrow">Step 2 of 4</p>
           <h1 className="title">Start your trip</h1>
@@ -444,7 +444,7 @@ export function TripDetails() {
   const owner = state.trip.role === 'owner'
   const starter = members.find((m) => m.id === DEMO_TRIP.invitedBy) ?? members.find((m) => m.simulated)
   return (
-    <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'ready' }) }}>
+    <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-app' }) }}>
       <div className="screen">
         <div className="stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>

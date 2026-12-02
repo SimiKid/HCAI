@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '../store'
+import type { State } from '../state'
 import { Charles } from '../components/Charles'
 import { BackButton } from '../components/Bits'
 import { CardsIcon, GroupIcon, ListIcon, UserIcon } from '../components/Icons'
@@ -18,7 +19,7 @@ interface Page {
 const PAGES: Page[] = [
   {
     title: 'Meet Charles, your personal AI butler for finding and booking the right restaurants',
-    says: ['Good evening! Let me show you how I work.', 'It takes one minute.'],
+    says: ['Good evening! Let me show you how I work.', "I'll guide you step by step."],
   },
   {
     where: { label: 'Profile', Icon: UserIcon },
@@ -47,42 +48,64 @@ const PAGES: Page[] = [
   },
 ]
 
-/** After "Get started": Charles, the AI butler, explains the app step by step. One idea per page, Charles on every page. */
-export function Intro() {
+type Stage = State['stage']
+/** The three parts of the intro: which pages, where Back leaves to, where it ends, and the last button. */
+const PARTS: Record<'me' | 'trip' | 'app', { pages: Page[]; back: Stage; next: Stage; go: string }> = {
+  me: { pages: PAGES.slice(0, 2), back: 'welcome', next: 'profile', go: 'Create my profile' },
+  trip: { pages: PAGES.slice(2, 3), back: 'profile', next: 'trip', go: 'Set up my trip' },
+  app: { pages: PAGES.slice(3), back: 'details', next: 'ready', go: "Let's go" },
+}
+
+/**
+ * Charles, the AI butler, explains the app step by step, each part right before the screen it is about:
+ * himself and the profile, then the trip, then swiping, the group ranking and booking. One idea per page.
+ */
+export function Intro({ part }: { part: keyof typeof PARTS }) {
   const { set } = useStore()
+  const { pages, back, next, go } = PARTS[part]
   const [i, setI] = useState(0)
-  const page = PAGES[i]
-  const last = i === PAGES.length - 1
-  const done = () => set({ stage: 'profile' })
+  const page = pages[i]
+  const last = i === pages.length - 1
+  const first = part === 'me' && i === 0
+  const done = () => set({ stage: next })
   return (
     <div className="screen-form intro">
       <div className="screen intro-screen">
         <div className="row between">
-          <BackButton onClick={() => (i === 0 ? set({ stage: 'welcome' }) : setI(i - 1))} />
+          <BackButton onClick={() => (i === 0 ? set({ stage: back }) : setI(i - 1))} />
           {!last && <button type="button" className="link" onClick={done}>Skip</button>}
         </div>
 
         <div className="intro-body">
-          <div className="intro-charles"><Charles size={140} /></div>
+          {/* Charles on his stage, with a name tag, so it is always clear who is talking */}
+          <div className="intro-stage">
+            <span className="intro-ring" aria-hidden="true" />
+            <div className="intro-charles"><Charles size={150} /></div>
+            <p className="intro-name">Charles <span>your AI butler</span></p>
+          </div>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={i} className="intro-page"
-              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-              transition={{ type: 'spring', bounce: 0, duration: 0.3 }}>
+            <motion.div key={i} className="intro-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
               {page.where && <p className="intro-where"><page.where.Icon size={14} />{page.where.label}</p>}
-              <h1 className={i === 0 ? 'intro-title first' : 'intro-title'}>{page.title}</h1>
-              {/* what Charles says: a speech bubble with its tail towards him */}
-              <div className="intro-bubble">
-                {page.says.map((s) => <p key={s}>{s}</p>)}
+              <h1 className={first ? 'intro-title first' : 'intro-title'}>{page.title}</h1>
+              {/* what Charles says: one bubble per sentence, popping in one after another from his side */}
+              <div className="intro-bubbles">
+                {page.says.map((line, n) => (
+                  <motion.p key={line} className={n === 0 ? 'intro-bubble tail' : 'intro-bubble'}
+                    initial={{ opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ type: 'spring', bounce: 0.25, duration: 0.45, delay: 0.15 + n * 0.35 }}>
+                    {line}
+                  </motion.p>
+                ))}
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
       <div className="screen-foot stack" style={{ gap: 12 }}>
-        <div className="intro-dots" role="img" aria-label={`Step ${i + 1} of ${PAGES.length}`}>
-          {PAGES.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}
+        <div className="intro-dots" role="img" aria-label={`Step ${i + 1} of ${pages.length}`} style={pages.length < 2 ? { visibility: 'hidden' } : undefined}>
+          {pages.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}
         </div>
-        <button className="btn primary" onClick={() => (last ? done() : setI(i + 1))}>{last ? 'Create my profile' : 'Next'}</button>
+        <button className="btn primary" onClick={() => (last ? done() : setI(i + 1))}>{last ? go : 'Next'}</button>
       </div>
     </div>
   )

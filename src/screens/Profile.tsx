@@ -181,7 +181,7 @@ export function ProfileSetup() {
     if (!state.avatar) set({ avatar: randomAvatar() })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'trip' }) }}>
+    <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-trip' }) }}>
       <div className="screen">
         <div className="stack" style={{ gap: 24 }}>
           <div className="stack" style={{ gap: 8 }}>
