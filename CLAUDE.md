@@ -1,6 +1,6 @@
 ## Product
 
-Name: Forkcast (working title was Restaurant Tinder). A group picks a restaurant by swiping on
+Name: Charles, after its AI butler (earlier names: Forkcast, Restaurant Tinder). A group picks a restaurant by swiping on
 restaurant pictures. The app ranks restaurants for the whole group.
 
 ### User journey

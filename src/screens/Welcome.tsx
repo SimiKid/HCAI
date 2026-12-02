@@ -3,6 +3,7 @@ import type { Member } from '../types'
 import { useStore } from '../store'
 import { GroupTable, type Reaction } from '../components/GroupTable'
 import { CardsIcon, ForkIcon, HeartIcon, ListIcon } from '../components/Icons'
+import { Charles } from '../components/Charles'
 import '../styles/setup.css'
 
 // the cast on the welcome screen: five characters around one table
@@ -48,10 +49,12 @@ export function Welcome() {
         {floats[0] && <img className="welcome-float" src={floats[0]} alt="" style={{ width: 108, height: 108, left: -46, top: '5%' }} />}
         {floats[1] && <img className="welcome-float" src={floats[1]} alt="" style={{ width: 92, height: 92, right: -36, top: '12%', animationDelay: '-2s' }} />}
         {floats[2] && <img className="welcome-float" src={floats[2]} alt="" style={{ width: 84, height: 84, right: -14, bottom: '-3%', animationDelay: '-4s' }} />}
+        {/* Charles already stands by the table, like a maître d' */}
+        <span className="welcome-charles" style={{ left: `calc(50% - ${Math.round(size * 0.13)}px)`, top: `calc(50% + ${Math.round(size * 0.3)}px)` }}><Charles size={Math.round(size * 0.26)} /></span>
         <GroupTable members={CAST} size={size} seat={Math.round(size * 0.21)} plate={plates[i]} plateKey={String(i)} reactions={reactions} />
       </div>
       <div className="stack welcome-text">
-        <p className="welcome-brand"><ForkIcon size={18} />Forkcast</p>
+        <p className="welcome-brand"><ForkIcon size={18} />Charles</p>
         <h1 className="welcome-title">Dinner,<br />decided <em>together.</em></h1>
         {/* @hcai AMR-01 The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for */}
         <p className="welcome-tagline">Let AI learn your taste and guide your group</p>

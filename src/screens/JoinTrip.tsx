@@ -356,7 +356,7 @@ export function InviteCard({ code }: { code: string }) {
   }
   const share = async () => {
     try {
-      await navigator.share({ title: 'Forkcast', text: `Join our trip with the code ${code}`, url: link })
+      await navigator.share({ title: 'Charles', text: `Join our trip with the code ${code}`, url: link })
     } catch {
       /* closed the share sheet: nothing to do */
     }

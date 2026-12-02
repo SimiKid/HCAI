@@ -96,7 +96,7 @@ function Present() {
         <p className="phone-title">{name ? `${name}'s phone` : 'The phone'}</p>
         <div className="phone-box" style={{ width: (PHONE_W + 2 * BEZEL) * scale, height: (PHONE_H + 2 * BEZEL) * scale }}>
           <div className="phone-frame" style={{ transform: `scale(${scale})` }}>
-            <iframe ref={frame} src="./" title="Forkcast app" width={PHONE_W} height={PHONE_H} onLoad={hello} />
+            <iframe ref={frame} src="./" title="Charles app" width={PHONE_W} height={PHONE_H} onLoad={hello} />
           </div>
         </div>
       </section>

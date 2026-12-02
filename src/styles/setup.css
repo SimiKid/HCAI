@@ -191,3 +191,7 @@
 @media (prefers-reduced-motion: reduce) { .charles-says-face { animation: none; } }
 .charles-peek.on-map { top: auto; bottom: 26px; right: -10px; z-index: 650; }
 .charles-peek.on-map .charles-shout.small { white-space: nowrap; right: 50px; }
+/* welcome: Charles stands by the table */
+.welcome-charles { position: absolute; z-index: 2; border-radius: 50%; animation: bob 3.4s ease-in-out infinite; }
+.welcome-charles .charles { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 12px 24px rgba(60, 0, 20, 0.35); }
+@media (prefers-reduced-motion: reduce) { .welcome-charles { animation: none; } }
