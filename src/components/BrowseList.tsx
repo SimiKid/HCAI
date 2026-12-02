@@ -42,15 +42,17 @@ interface Props {
   sort: BrowseSort
   onSort: (s: BrowseSort) => void
   onOpen: (id: string) => void
+  /** A line for a place this member booked, or undefined. */
+  booked?: (id: string) => string | undefined
 }
 
 // @hcai HCAI-02 Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
 /** Every place, unranked, for exploring on your own. */
-export function BrowseList({ restaurants, members, viewer, from, sort, onSort, onOpen }: Props) {
+export function BrowseList({ restaurants, members, viewer, from, sort, onSort, onOpen, booked }: Props) {
   const [showClosed, setShowClosed] = useState(false)
   const { open, closed } = useMemo(() => browsePlaces(restaurants, members, sort, from), [restaurants, members, sort, from])
   const row = (r: Restaurant, off = false) => (
-    <BrowseRow key={r.id} r={r} km={distanceKm(from, r.location)} liked={swipeOn(viewer, r.id) === true} off={off} onOpen={() => onOpen(r.id)} />
+    <BrowseRow key={r.id} r={r} km={distanceKm(from, r.location)} liked={swipeOn(viewer, r.id) === true} off={off} booked={booked?.(r.id)} onOpen={() => onOpen(r.id)} />
   )
   return (
     <div className="stack" style={{ gap: 10 }}>
@@ -90,7 +92,7 @@ function SortChips({ value, onChange }: { value: BrowseSort; onChange: (s: Brows
   )
 }
 
-function BrowseRow({ r, km, liked, off, onOpen }: { r: Restaurant; km: number; liked: boolean; off: boolean; onOpen: () => void }) {
+function BrowseRow({ r, km, liked, off, booked, onOpen }: { r: Restaurant; km: number; liked: boolean; off: boolean; booked?: string; onOpen: () => void }) {
   return (
     <li>
       <button className={off ? 'rank-row browse off' : 'rank-row browse'} onClick={onOpen}>
@@ -106,7 +108,7 @@ function BrowseRow({ r, km, liked, off, onOpen }: { r: Restaurant; km: number; l
             <span className="fact"><StarIcon size={12} />{r.rating.toFixed(1)}</span>
           </span>
           <span className="meta"><span className="fact"><WalkIcon size={14} />{walk(km)}</span></span>
-          <LeadLine lead={leadOf(r)} />
+          {booked ? <span className="booked-tag">{booked}</span> : <LeadLine lead={leadOf(r)} />}
         </span>
       </button>
     </li>

@@ -4,7 +4,7 @@ import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
-import { byLead, LEAD_LABEL } from '../model/booking'
+import { byLead, dayLabel, LEAD_LABEL } from '../model/booking'
 import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
 import { Avatar, InfoHeading, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
@@ -15,6 +15,7 @@ import { WhySheet } from '../components/WhySheet'
 import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
+import { BookingSheet } from '../components/BookingSheet'
 import { distanceKm, featuresOf } from '../model/features'
 import { HereEditor, RadiusPicker, defaultHere, pinLabel } from '../components/HerePicker'
 import { nearHere } from '../model/here'
@@ -41,6 +42,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const { members, weights, features, actor } = group
   const [editingHere, setEditingHere] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
+  const [bookingId, setBookingId] = useState<string | null>(null)
+  const bookingPlace = restaurants.find((r) => r.id === bookingId)
+  const bookedLabel = (id: string) => { const b = state.bookings[id]; return b ? `Booked · ${dayLabel(b.day)}, ${b.time}` : undefined }
   // what to go back to on Cancel
   const [beforeEdit, setBeforeEdit] = useState<State['here']>(null)
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
@@ -134,7 +138,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const row = (item: Ranked) => (
     <RankRow key={item.restaurant.id} rank={ranked.indexOf(item) + 1} item={item} whyLine={whyLine(item)}
       liked={swipeOn(actor, item.restaurant.id) === true} mine={mineFor(item)} barPercent={barPercent(item.groupScore)}
-      front={item.restaurant.id === frontId} pinnedBy={pinnedBy} onOpen={() => setOpenId(item.restaurant.id)} />
+      front={item.restaurant.id === frontId} pinnedBy={pinnedBy} booked={bookedLabel(item.restaurant.id)} onOpen={() => setOpenId(item.restaurant.id)} />
   )
   const pinnedRows = ranked.filter((r) => r.pinned)
 
@@ -247,7 +251,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
         {scope === 'browse' ? (
           <div style={{ marginTop: 16 }}>
-            <BrowseList restaurants={nearby} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
+            <BrowseList restaurants={nearby} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} booked={bookedLabel} />
           </div>
         ) : (
           <div className="stack" style={{ marginTop: 16, gap: 10 }}>
@@ -321,11 +325,15 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         )}
         {scope === 'browse' && openPlace && (
           <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}
-            note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)} />
+            note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)}
+            onBook={() => setBookingId(openPlace.id)} bookLabel={state.bookings[openPlace.id] ? 'Your booking' : 'Book a table'} />
         )}
         {scope !== 'browse' && openIndex >= 0 && (
           <WhySheet item={ranked[openIndex]} rank={openIndex + 1} input={input} group={group} party={party}
-            canPin={scope === 'group'} onClose={() => setOpenId(null)} />
+            canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)} />
+        )}
+        {bookingPlace && (
+          <BookingSheet key="booking" restaurant={bookingPlace} members={members} onClose={() => setBookingId(null)} />
         )}
       </AnimatePresence>
     </>

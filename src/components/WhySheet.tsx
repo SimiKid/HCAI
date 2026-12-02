@@ -20,10 +20,11 @@ interface Props {
   party: number
   canPin: boolean
   onClose: () => void
+  onBook: () => void
 }
 
 /** "The bill": why a place is where it is, itemised per person like a restaurant receipt. */
-export function WhySheet({ item, rank, input, group, party, canPin, onClose }: Props) {
+export function WhySheet({ item, rank, input, group, party, canPin, onClose, onBook }: Props) {
   const { state, set } = useStore()
   const r = item.restaurant
   const x = group.features[r.id]
@@ -186,14 +187,18 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose }: P
           <DataNote restaurant={r} />
 
           {/* the one action of this sheet stays in reach at the bottom, however long the bill is */}
-          {canPin && !item.pinned && (
-            <div className="sheet-foot">
-              <button className="btn primary" onClick={() => { set({ pin: { restaurantId: r.id, by: group.actor.id } }); onClose() }}>
-                <CrownIcon size={20} />Pin to the top for everyone
-              </button>
-              <p className="tiny muted">Dictator mode: your name shows on it, and anyone can undo it.</p>
-            </div>
-          )}
+          {/* the actions of this sheet stay in reach at the bottom, however long the bill is: book first, pinning second */}
+          <div className="sheet-foot">
+            <button className="btn primary" onClick={onBook}>{state.bookings[r.id] ? 'Your booking' : 'Book a table'}</button>
+            {canPin && !item.pinned && (
+              <>
+                <button className="btn" onClick={() => { set({ pin: { restaurantId: r.id, by: group.actor.id } }); onClose() }}>
+                  <CrownIcon size={20} />Pin to the top for everyone
+                </button>
+                <p className="tiny muted">Dictator mode: your name shows on it, and anyone can undo it.</p>
+              </>
+            )}
+          </div>
         </div>
       </motion.div>
     </>

@@ -53,6 +53,18 @@ All listed features are in scope for the prototype.
      likes are only ever a count, never names or faces.
 
 4. Restaurants (the ranked list, and every place to browse)
+   - Booking: every place sheet (the bill in Group and Me, the place sheet in
+     Browse all) has "Book a table", which opens a booking sheet on top:
+     people (starts at the table size), one of the trip's days, a time (sample
+     times; a time too small for the party shows "full for 5"), and an
+     optional note with the group's diets and allergies, never names. Then
+     "Review booking", a summary, and Confirm; nothing is booked before.
+     Done shows a reference, "Share with the group" (share sheet or copy) and
+     "Cancel booking" with a second step. An easy walk-in place first offers
+     "We'll walk in" when the group fits, with "Book a table anyway". Booked
+     places show "Booked · Fri 20 Nov, 20:00" in the list instead of the lead
+     time. Bookings are per trip, on this phone, and sample: nothing reaches a
+     restaurant. No phone flow, because the data has no phone numbers.
    - "Rank for": Group (default), Me, or Browse all. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
      member's own taste alone. Browse all is every place,
@@ -136,8 +148,8 @@ All listed features are in scope for the prototype.
 - The full note on sample data is in Group, "About this data". Cards and
   sheets stay short and keep the photo credits.
 - Booking data per place is a sample: walk-in chance and lead time. Easy
-  walk-in reads "Walk in", otherwise the lead time. No dates or nights to
-  pick anywhere. "Book early first" is a second sort on top of the group
+  walk-in reads "Walk in", otherwise the lead time. The lists never ask
+  for a date; only the booking sheet picks a day. "Book early first" is a second sort on top of the group
   ranking, never a change to it: rows keep their group rank number, the
   front-runner marker stays on the overall number one and a pinned place
   stays on top. Off by default, saved per phone.

@@ -20,10 +20,14 @@ interface Props {
   onUnsure?: () => void
   /** A line above the facts, for example "You liked this". */
   note?: string
+  /** Shows a Book button; Book is left out on the swipe deck, where the choice is like or skip. */
+  onBook?: () => void
+  /** Label of the Book button. */
+  bookLabel?: string
 }
 
 /** A closer look at one place: from the swipe deck before deciding, or from the Restaurants tab. */
-export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note }: Props) {
+export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note, onBook, bookLabel = 'Book a table' }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
@@ -76,6 +80,7 @@ export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onD
               <button className="btn primary" onClick={() => onDecide(true)}><HeartIcon size={20} />Like</button>
             </div>
           )}
+          {onBook && <button className="btn primary" onClick={onBook}>{bookLabel}</button>}
           <DataNote restaurant={r} />
         </div>
       </motion.div>

@@ -1,5 +1,6 @@
 import type { Allergy, Budget, Diet, Here, MustHave, PersonalTrip, Stay, Swipe, TripPref } from './types'
 import type { GroupRule } from './model/rank'
+import type { Booking } from './model/booking'
 import { DEFAULT_WALK, MAX_WALK, MIN_WALK } from './model/here'
 
 /** Shared by the whole group. Whoever starts the trip sets it, people who join get it filled in. */
@@ -45,6 +46,8 @@ export interface State {
   pin: { restaurantId: string; by: string } | null
   /** Where you are right now, if you dropped a pin, and how far you want to walk from it. Only on this phone, never shared. */
   here: Here | null
+  /** Tables this member booked on this trip, by restaurant id. Sample: nothing reaches a real restaurant. */
+  bookings: Record<string, Booking>
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -75,6 +78,7 @@ export const initialState: State = {
   muted: {},
   pin: null,
   here: null,
+  bookings: {},
   showPopularWith: false,
   share: {},
   rule: 'average',
@@ -164,6 +168,7 @@ export function migrateState(raw: unknown): State {
       ? { label: s.here.label, latitude: s.here.latitude as number, longitude: s.here.longitude as number,
           walkMin: s.here.walkMin === null ? null : Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK,
           atStay: s.here.atStay === true } : null,
+    bookings: isObj(s.bookings) ? (s.bookings as Record<string, Booking>) : {},
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',
@@ -201,6 +206,7 @@ export function startNewTrip(s: State): Partial<State> {
     swipes: {},
     pin: null,
     here: null,
+    bookings: {},
     rule: initialState.rule,
     actingAs: 'me',
   }

@@ -513,3 +513,34 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-color-scheme: dark) { .radius-panel { background: rgba(28, 27, 34, 0.94); } }
 @media (prefers-reduced-transparency: reduce) { .radius-panel { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .drop-pin svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
+
+/* booking: a sheet over the place sheet */
+.backdrop.over { z-index: 1002; }
+.sheet.over { z-index: 1003; }
+.book-lead { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.book-field { display: flex; flex-direction: column; gap: 8px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 4px; border-radius: 999px; background: var(--surface); }
+.stepper button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.stepper button:disabled { opacity: 0.35; }
+.stepper span { min-width: 36px; text-align: center; font-weight: 700; font-size: 1.0625rem; }
+.slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slot {
+  min-height: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink);
+  font: inherit; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+}
+.slot small { font-size: 0.6875rem; font-weight: 500; color: var(--ink-2); }
+.slot:disabled { opacity: 0.5; text-decoration: line-through; }
+.slot:disabled small { text-decoration: none; }
+.slot[aria-checked='true'] { background: var(--crimson); border-color: var(--crimson); color: var(--on-crimson); }
+.book-note { display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; }
+.book-note input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--crimson); flex: none; }
+.book-card { padding: 14px 16px; border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.book-card.done { flex-direction: row; align-items: flex-start; gap: 12px; background: #e6f5ef; }
+.book-card.warn { background: var(--warn-soft); }
+.book-done-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--good); color: #fff; }
+.book-sum { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9375rem; }
+.book-sum li { display: flex; justify-content: space-between; gap: 12px; }
+.book-sum span { color: var(--ink-2); }
+.book-sum b { text-align: right; }
+.booked-tag { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #e6f5ef; color: var(--good); font-size: 0.75rem; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .book-card.done, .booked-tag { background: #10372d; } }

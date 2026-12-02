@@ -36,6 +36,8 @@ interface Props {
   liked?: boolean
   /** The viewer's own must-have this place matches, for example 'Matches your must-have "tapas"'. */
   mine?: string
+  /** A table this member booked here, for example "Booked · Fri 21 Nov, 21:00". */
+  booked?: string
   onOpen: () => void
 }
 
@@ -43,7 +45,7 @@ interface Props {
  * One place in the list. The row answers "what is it, how early to book, how well does it fit, and why".
  * Area, rating and table times are one tap away in the bill.
  */
-export function RankRow({ rank, item, whyLine, pinnedBy, unranked, front, barPercent, liked, mine, onOpen }: Props) {
+export function RankRow({ rank, item, whyLine, pinnedBy, unranked, front, barPercent, liked, mine, booked, onOpen }: Props) {
   const r = item.restaurant
   const match = matchLevel(item.groupScore)
   const cls = ['rank-row', item.pinned && 'pinned', front && 'is-front'].filter(Boolean).join(' ')
@@ -64,7 +66,7 @@ export function RankRow({ rank, item, whyLine, pinnedBy, unranked, front, barPer
             <span>{CUISINE_LABEL[r.primaryType]}</span>
             <span aria-label={`Price level ${r.priceLevel} of 4`}>{price(r.priceLevel)}</span>
           </span>
-          <LeadLine lead={item.lead} />
+          {booked ? <span className="booked-tag">{booked}</span> : <LeadLine lead={item.lead} />}
           {item.pinned ? (
             <span className="match row" style={{ gap: 6, color: 'var(--crimson-text)' }}>
               <CrownIcon size={16} />Pinned by {pinnedBy?.name ?? 'someone'}

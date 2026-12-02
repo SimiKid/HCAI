@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-30 of 117 principles applied, 40 tags in the code.
+30 of 117 principles applied, 42 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -39,6 +39,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-05 Match relevant social norms
 
+- `src/model/booking.ts:57` The note to the restaurant lists the group's diets and allergies together, never whose they are
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
 - `src/screens/JoinTrip.tsx:467` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/screens/Swipe.tsx:88` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
@@ -50,11 +51,11 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-10 Scope services when in doubt
 
 - `src/components/Waiting.tsx:31` Someone with fewer than 8 swipes sits greyed at the table and is left out of the ranking until the app knows them; a tap says why and offers a nudge or "count them anyway"
-- `src/screens/Ranking.tsx:86` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
+- `src/screens/Ranking.tsx:91` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 
 #### AMR-11 Make clear why the system did what it did
 
-- `src/components/WhySheet.tsx:100` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
+- `src/components/WhySheet.tsx:101` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
 
 #### AMR-15 Encourage granular feedback
 
@@ -69,7 +70,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### MM-01 Three models must line up
 
-- `src/state.ts:6` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
+- `src/state.ts:7` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
 
 #### MM-03 Make the AI's model of the user visible
 
@@ -84,23 +85,24 @@ analysis finding it answers. Edit this section by hand.
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:250` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:275` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
 
 ### Norman's design principles (self-study week, Norman 2013)
 
 #### NOR-05 Constraints
 
+- `src/components/BookingSheet.tsx:17` Booking takes two steps: choose, then a review that says exactly what will be sent, and nothing is booked before Confirm
 - `src/screens/Profile.tsx:43` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
 
 ### Fairness, accountability, ethics (L06)
 
 #### FAIR-01 Accountability
 
-- `src/components/WhySheet.tsx:72` A pinned place carries the name of who pinned it and says that it overrides the ranking
+- `src/components/WhySheet.tsx:73` A pinned place carries the name of who pinned it and says that it overrides the ranking
 
 #### FAIR-03 Corrigibility
 
-- `src/components/WhySheet.tsx:80` Anyone in the group can undo a pin with one tap, so the group keeps the last word
+- `src/components/WhySheet.tsx:81` Anyone in the group can undo a pin with one tap, so the group keeps the last word
 
 #### FAIR-04 Procedural vs. distributive justice: equality or equity
 
@@ -113,7 +115,7 @@ analysis finding it answers. Edit this section by hand.
 #### FAIR-10 Aggregation bias
 
 - `src/model/rank.ts:78` Diets and allergies are a veto, not a taste: one member who cannot eat there removes the place for the group
-- `src/components/BrowseList.tsx:65` Places someone cannot eat at stay visible for exploring, greyed out, and never say whose diet or allergy it is
+- `src/components/BrowseList.tsx:67` Places someone cannot eat at stay visible for exploring, greyed out, and never say whose diet or allergy it is
 
 #### FAIR-13 Harm types
 
@@ -125,7 +127,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:154` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:177` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
@@ -135,7 +137,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### XAI-09 Choose the explanation format on purpose
 
-- `src/components/WhySheet.tsx:85` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
+- `src/components/WhySheet.tsx:86` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
 
 #### XAI-10 Unwarranted faith in numbers
 
@@ -150,10 +152,10 @@ analysis finding it answers. Edit this section by hand.
 #### HCAI-02 High control and high automation together
 
 - `src/model/here.ts:18` A pin or the stay with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
-- `src/components/BrowseList.tsx:47` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
+- `src/components/BrowseList.tsx:49` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
 - `src/components/HerePicker.tsx:153` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
-- `src/screens/Ranking.tsx:48` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
-- `src/screens/Ranking.tsx:73` The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
+- `src/screens/Ranking.tsx:53` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+- `src/screens/Ranking.tsx:78` The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
 
 ### Horvitz 1999, Principles of mixed-initiative user interfaces (reading, week 4)
 
@@ -165,11 +167,11 @@ analysis finding it answers. Edit this section by hand.
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:155` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:178` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 
-- `src/components/RankRow.tsx:56` Number one is marked as the front-runner, a row like the others and not a decision: choosing stays with the group
+- `src/components/RankRow.tsx:58` Number one is marked as the front-runner, a row like the others and not a decision: choosing stays with the group
 
 ### Not applied yet
 
