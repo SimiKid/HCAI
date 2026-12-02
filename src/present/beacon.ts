@@ -6,8 +6,8 @@ import { useEffect } from 'react'
  */
 
 export const SCREEN_IDS = [
-  'welcome', 'setup-profile', 'setup-trip', 'invite', 'details', 'ready',
-  'swipe', 'ranking', 'bill', 'our-trip', 'profile',
+  'welcome', 'meet-charles', 'setup-profile', 'setup-trip', 'create-trip', 'details', 'ready',
+  'swipe', 'ranking', 'bill', 'booking', 'visit', 'our-trip', 'profile',
 ] as const
 export type ScreenId = (typeof SCREEN_IDS)[number]
 
@@ -16,7 +16,8 @@ export const isScreenId = (x: unknown): x is ScreenId => typeof x === 'string' &
 const embedded = typeof window !== 'undefined' && window.parent !== window
 
 let base: ScreenId | null = null
-let overlay: ScreenId | null = null
+// sheets can sit on top of each other (the booking over the bill): the one opened last is the one that shows
+const overlays: ScreenId[] = []
 let sent: ScreenId | null = null
 let queued = false
 
@@ -26,7 +27,7 @@ function schedule() {
   queued = true
   queueMicrotask(() => {
     queued = false
-    const screen = overlay ?? base
+    const screen = overlays[overlays.length - 1] ?? base
     if (!screen || screen === sent) return
     sent = screen
     window.parent.postMessage({ type: 'forkcast-screen', screen }, location.origin)
@@ -54,10 +55,11 @@ export function useScreenBeacon(screen: ScreenId) {
 /** A sheet on top of the screen, for as long as it is open. */
 export function useOverlayBeacon(screen: ScreenId) {
   useEffect(() => {
-    overlay = screen
+    overlays.push(screen)
     schedule()
     return () => {
-      if (overlay === screen) overlay = null
+      const i = overlays.lastIndexOf(screen)
+      if (i >= 0) overlays.splice(i, 1)
       schedule()
     }
   }, [screen])

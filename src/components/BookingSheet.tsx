@@ -6,6 +6,7 @@ import { bookingRef, dayLabel, dietNote, tripDays, type Booking } from '../model
 import { Charles } from './Charles'
 import { Dots, Mine, Says, pop } from './Chat'
 import { XIcon } from './Icons'
+import { useOverlayBeacon } from '../present/beacon'
 
 interface Props {
   restaurant: Restaurant
@@ -23,6 +24,7 @@ type Step = 'walkin' | 'size' | 'day' | 'time' | 'note' | 'confirm' | 'working' 
 /** Booking as a conversation: Charles asks, the member taps an answer, he reads it back, books, and confirms. */
 export function BookingSheet({ restaurant: r, members, onClose, onVisited }: Props) {
   const { state, set } = useStore()
+  useOverlayBeacon('booking')
   const days = tripDays(state.trip.from, state.trip.to)
   const existing = state.bookings[r.id]
   const walkIn = r.sample.booking.walkIn === 'easy'

@@ -127,6 +127,15 @@ export const PRINCIPLES: Record<string, Principle> = {
     { cite: 'Speith 2022', says: 'Local explanations cover one prediction, global ones the overall behaviour.' },
     { cite: 'Lecture 7, p.22 to 23', says: 'Both kinds answer different questions.' },
   ] },
+  'HCAI-03': { id: 'HCAI-03', name: 'Charles acts only with a yes', sources: [
+    { cite: 'Sheridan and Verplank, in Lecture 7, p.45', says: 'Automation has levels, from no help at all to acting without the human. The level is a design choice.' },
+  ] },
+  'HOR-05': { id: 'HOR-05', name: 'Ask, but only when it is worth it', sources: [
+    { cite: 'Horvitz 1999', says: 'Use a short dialog to resolve what the system is unsure about, and weigh the value of the answer against the interruption.' },
+  ] },
+  'AMR-13': { id: 'AMR-13', name: 'Learn from what really happened', sources: [
+    amershi(13, 'Personalise over time from what people actually do.'),
+  ] },
   'MM-03': { id: 'MM-03', name: 'Show and fix what the app thinks of you', sources: [
     { cite: 'Lecture 4, p.9', says: 'The system\'s model of the user should be visible, so the user\'s mental model can match it.' },
     { cite: 'Shneiderman and Maes 1997', says: 'The agent\'s model of the user should be visible and editable.' },
@@ -152,8 +161,8 @@ export const SCREENS: ScreenRationale[] = [
   {
     id: 'welcome', chip: 'Welcome', title: 'Welcome',
     principles: [
-      { id: 'AMR-01', how: 'Before asking for anything, the first screen says what Forkcast does. It learns each taste from swipes and turns them into one ranked list for the group.' },
-      { id: 'HCAI-01', how: '"Dinner, decided together" and "Guides your group" keep the decision with the people. The app proposes, it does not pick.' },
+      { id: 'AMR-01', how: 'Before asking for anything, the first screen says what Charles does. He learns each taste from swipes and turns them into one ranked list for the group.' },
+      { id: 'HCAI-01', how: '"Dinner, decided together" and "Guides your group" keep the decision with the people. Charles stands at the foot of the table as the host, a step outside the circle, and never gets a heart. He serves the group, he does not vote.' },
       { id: 'MM-02', how: 'Three steps tell the whole story at once. Everyone swipes, tastes add up, one ranked list.' },
     ],
     interviews: ['dinner', 'reserve'],
@@ -161,6 +170,20 @@ export const SCREENS: ScreenRationale[] = [
       { who: 'organiser', line: 'Sees right away that the app takes the "where do we eat" work off them.' },
       { who: 'late', line: 'Opens the link and knows in a few seconds what they are joining.' },
       { who: 'chat', line: 'Fewer long threads about where to eat and who books.' },
+    ],
+  },
+  {
+    id: 'meet-charles', chip: 'Charles', title: 'Meet Charles',
+    principles: [
+      { id: 'AMR-01', how: 'Charles introduces each part right before it, one idea per page, in short sentences. What he learns from, what he does with it, and what he will never do ("I will never suggest a place you can\'t eat at").' },
+      { id: 'HCAI-01', how: 'He says it himself. "I suggest, and you can overrule me at any time." He helps to book, the group chooses the place.' },
+      { id: 'MM-02', how: 'The AI gets one face and one voice, so it is always clear who is talking and what comes from the AI. His pages and the forms share one step counter and read as one flow of four steps.' },
+    ],
+    interviews: ['firstMover'],
+    stakeholders: [
+      { who: 'member', line: 'Knows what the AI does before giving it any data, and can skip the introduction.' },
+      { who: 'organiser', line: 'Gets a helper for the work that used to fall on one person.' },
+      { who: 'late', line: 'Gets the same short introduction as everyone else, however late they join.' },
     ],
   },
   {
@@ -180,25 +203,26 @@ export const SCREENS: ScreenRationale[] = [
   {
     id: 'setup-trip', chip: '2 Your trip', title: 'Setup 2 · Your trip',
     principles: [
-      { id: 'PROC-01', how: 'Trips in our interviews start in a chat. So there are three ways in that fit it. Accept the invitation, type a code, or start a trip and share it.' },
+      { id: 'PROC-01', how: 'Trips in our interviews start in a chat. So there are three ways in that fit it. Accept the invitation, type a code, or start a trip with Charles and share it.' },
       { id: 'NOR-05', how: 'Join stays off until a code is typed, an invite link fills the code in, and a wrong code says to check it with whoever invited you.' },
     ],
     interviews: ['chat', 'stall'],
     stakeholders: [
       { who: 'late', line: 'One tap on the invitation, the code is already filled in.' },
-      { who: 'organiser', line: 'Starting a trip takes one tap and gives a code to share.' },
+      { who: 'organiser', line: 'One tap hands over to Charles, who asks where and when and then gives a code to share.' },
       { who: 'chat', line: 'The invite link goes back to where the trip was proposed.' },
     ],
   },
   {
-    id: 'invite', chip: '2 Invite', title: 'Setup 2 · Invite your group',
+    id: 'create-trip', chip: '2 New trip', title: 'Setup 2 · Charles sets up the trip',
     principles: [
-      { id: 'PROC-01', how: 'The trip code and invite link are made to be pasted into the group chat, and everyone who joins swipes on their own phone.' },
-      { id: 'NOR-04', how: 'Copying confirms "Invite link copied." and the list counts up as friends join ("2 of 4 friends joined").' },
+      { id: 'HCAI-03', how: 'Charles asks where the group stays and when, one thing at a time, and reads it back. Answers stay in the thread and a tap changes one. No trip and no code exist before "Create the trip".' },
+      { id: 'MM-01', how: 'He only asks for what the whole group shares, the stay and the dates, and says that everyone who joins will see it. Private wishes come in the next step.' },
+      { id: 'NOR-04', how: 'After the yes he says "One moment", hands over the code and the invite link, confirms "Invite link copied." and counts friends in as they join.' },
     ],
-    interviews: ['firstMover'],
+    interviews: ['firstMover', 'stall'],
     stakeholders: [
-      { who: 'organiser', line: 'Shares one link instead of collecting everyone\'s wishes by message.' },
+      { who: 'organiser', line: 'Answers two questions instead of filling in a form, and shares one link instead of collecting wishes by message.' },
       { who: 'late', line: 'Can still be invited later, from Our trip.' },
       { who: 'quiet', line: 'Swipes on their own phone, so their say does not depend on speaking up in the chat.' },
     ],
@@ -206,13 +230,13 @@ export const SCREENS: ScreenRationale[] = [
   {
     id: 'details', chip: '3 Details', title: 'Setup 3 · The trip and you',
     principles: [
-      { id: 'MM-01', how: 'The stay and dates are set once by whoever started the trip and show filled in for everyone else. Personal wishes sit in their own block below.' },
+      { id: 'MM-01', how: 'The stay and dates were set once, in the conversation with Charles, and show as the same short summary for everyone, the starter included. Personal wishes sit in their own block below.' },
       { id: 'AMR-05', how: '"Everyone sets their own. Only you see yours." Mood, own words, must-haves and budget stay private. The group only sees the combined ranking.' },
       { id: 'MM-04', how: 'Swipes cannot see a budget or a craving. Anything the member adds in their own words ("paella"), local ideas for the city and a top price fill that gap, for this member only.' },
     ],
     interviews: ['localWish'],
     stakeholders: [
-      { who: 'organiser', line: 'Sets the stay and dates once. Nobody has to ask again.' },
+      { who: 'organiser', line: 'Told Charles the stay and dates once. Nobody has to ask again.' },
       { who: 'late', line: 'Finds the trip filled in and only adds their own wishes.' },
       { who: 'quiet', line: 'Can ask for cheap or no pizza without saying it in front of everyone.' },
     ],
@@ -243,9 +267,9 @@ export const SCREENS: ScreenRationale[] = [
     ],
   },
   {
-    id: 'ranking', chip: 'Ranking', title: 'Ranking',
+    id: 'ranking', chip: 'Restaurants', title: 'Restaurants',
     principles: [
-      { id: 'HCAI-02', how: 'The list ranks itself, and people steer it in three ways. Leave someone out at the table, switch to Mine to re-rank for yourself, or pin a place.' },
+      { id: 'HCAI-02', how: 'Charles says in one sentence what the list is right now (for whom, how many, how far), and people steer it. Leave someone out at the table, switch to Me, pin a place, or Browse all, where he stays out.' },
       { id: 'AMR-10', how: 'Until everyone has 8 swipes there is no front-runner, only a shortlist of three in no order, with group progress on top and a nudge.' },
       { id: 'FAIR-16', how: 'Every seat shows a check or a cross. A tap leaves that person out and the list re-ranks at once, so anyone can see whose taste shapes it.' },
     ],
@@ -271,6 +295,34 @@ export const SCREENS: ScreenRationale[] = [
     ],
   },
   {
+    id: 'booking', chip: 'Booking', title: 'Book a table with Charles',
+    principles: [
+      { id: 'HCAI-03', how: 'Charles asks how many, which day and what time, reads the order back and books only on "Book it". Afterwards he shows the reference, and cancelling asks once more.' },
+      { id: 'NOR-05', how: 'One question at a time, answered by a tap. Tables too small for the party are crossed out, and at an easy walk-in place he first says there is no need to book.' },
+      { id: 'AMR-05', how: 'He asks before telling the restaurant about diets and allergies, shows the exact words, and never mentions names.' },
+    ],
+    interviews: ['reserve', 'bookingWays'],
+    stakeholders: [
+      { who: 'organiser', line: 'The booking is a short chat and can be shared with the group in one tap.' },
+      { who: 'diet', line: 'The restaurant hears what the table needs, never whose need it is.' },
+      { who: 'restaurants', line: 'Would get party size, time and needs in one message. In the prototype nothing reaches a restaurant, and it says so.' },
+    ],
+  },
+  {
+    id: 'visit', chip: 'After the visit', title: 'After the visit · How was it?',
+    principles: [
+      { id: 'HOR-05', how: 'A liked picture is not a good dinner, so Charles asks. Once per table, only after the dinner is over, in at most four taps. "Not now", "Don\'t ask me about this one" and "It was fine" end it and teach nothing.' },
+      { id: 'AMR-13', how: 'A visit is the strongest signal. "Loved it" or "Not for me" counts three times as much as a swipe, on the same nameable parts (food, vibe, price, location), and replaces the swipe on that place.' },
+      { id: 'FAIR-17', how: 'He reads the answer back with what it will do and learns only on "Yes, remember it". Only this member sees it, and Undo here or Forget in Profile brings the old taste back.' },
+    ],
+    interviews: ['afar'],
+    stakeholders: [
+      { who: 'member', line: 'Their taste rests on a real dinner, and they see at once what it changed.' },
+      { who: 'quiet', line: 'Can say "not for me" without the group ever seeing it.' },
+      { who: 'restaurants', line: 'One bad evening changes one member\'s taste. It never changes the place\'s data or anyone else\'s ranking.' },
+    ],
+  },
+  {
     id: 'our-trip', chip: 'Our trip', title: 'Our trip',
     principles: [
       { id: 'DM-02', how: 'One overview with the stay and dates, a map of the places around where the group stays and the people. The long texts open on a tap.' },
@@ -287,7 +339,7 @@ export const SCREENS: ScreenRationale[] = [
   {
     id: 'profile', chip: 'Profile', title: 'Profile',
     principles: [
-      { id: 'MM-03', how: '"What the app thinks you like" shows the app\'s picture of you as chips, with how sure it is. Tap a chip and the app forgets it.' },
+      { id: 'MM-03', how: '"What the app thinks you like" shows the app\'s picture of you as chips, with how sure it is. Tap a chip and the app forgets it. Visits you told Charles about are listed below it, each with Forget.' },
       { id: 'FAIR-17', how: 'Showing your reasons by name is off by default. "Reset what the app learned" and "Delete my profile" are always here.' },
       { id: 'MM-01', how: '"Your trips" lists the current and past trips. A new trip keeps the person and starts swipes and wishes fresh.' },
     ],

@@ -19,7 +19,7 @@ import './styles/dashboard-swipe.css'
 
 // screen names for a presentation page: setup steps and tabs share some words, so setup gets its own
 const SETUP_SCREEN: Record<Exclude<State['stage'], 'app'>, ScreenId> = {
-  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-wishes': 'details', 'intro-app': 'ready', trip: 'setup-trip', create: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
+  welcome: 'welcome', intro: 'meet-charles', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-wishes': 'details', 'intro-app': 'ready', trip: 'setup-trip', create: 'create-trip', invite: 'create-trip', details: 'details', ready: 'ready',
 }
 const TAB_SCREEN: Record<Tab, ScreenId> = { swipe: 'swipe', ranking: 'ranking', trip: 'our-trip', profile: 'profile' }
 

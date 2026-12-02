@@ -21,7 +21,7 @@ const ROLE_COLOR: Record<Role, string> = {
   chat: 'var(--ink)',
 }
 
-const SETUP: ScreenId[] = ['welcome', 'setup-profile', 'setup-trip', 'invite', 'details', 'ready']
+const SETUP: ScreenId[] = ['welcome', 'meet-charles', 'setup-profile', 'setup-trip', 'create-trip', 'details', 'ready']
 
 function savedName(): string {
   try {

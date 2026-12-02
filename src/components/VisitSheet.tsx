@@ -10,6 +10,7 @@ import { WRONGS, WRONG_LABEL, visitLine, visitSwipes, type Visit, type VisitRati
 import { Charles } from './Charles'
 import { Mine, Says } from './Chat'
 import { XIcon } from './Icons'
+import { useOverlayBeacon } from '../present/beacon'
 
 interface Props {
   restaurant: Restaurant
@@ -45,6 +46,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 export function VisitSheet({ restaurant: r, booking, onClose }: Props) {
   const { state, set } = useStore()
   const { actor, features } = useGroup()
+  useOverlayBeacon('visit')
   const saved = state.visits[r.id]
   const answered = saved && saved.status !== 'skipped' ? saved : undefined
 
