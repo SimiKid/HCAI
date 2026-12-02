@@ -18,7 +18,7 @@ import './styles/dashboard-swipe.css'
 
 // screen names for a presentation page: setup steps and tabs share some words, so setup gets its own
 const SETUP_SCREEN: Record<Exclude<State['stage'], 'app'>, ScreenId> = {
-  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-app': 'ready', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
+  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-wishes': 'details', 'intro-app': 'ready', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
 }
 const TAB_SCREEN: Record<Tab, ScreenId> = { swipe: 'swipe', ranking: 'ranking', trip: 'our-trip', profile: 'profile' }
 
@@ -50,6 +50,7 @@ function Shell() {
   // Charles introduces each part right before it: himself and the profile, then the trip, then swiping, ranking and booking
   if (state.stage === 'intro') return <div className="phone"><Intro key="me" part="me" /></div>
   if (state.stage === 'intro-trip') return <div className="phone"><Intro key="trip" part="trip" /></div>
+  if (state.stage === 'intro-wishes') return <div className="phone"><Intro key="wishes" part="wishes" /></div>
   if (state.stage === 'intro-app') return <div className="phone"><Intro key="app" part="app" /></div>
   if (state.stage === 'profile') return <div className="phone"><ProfileSetup /></div>
   if (state.stage === 'trip') return <div className="phone"><TripEntry /></div>

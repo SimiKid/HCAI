@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '../store'
 import type { State } from '../state'
+import { TRIP_CITY } from '../data/local'
 import { Charles } from '../components/Charles'
 import { BackButton } from '../components/Bits'
 import { CardsIcon, GroupIcon, ListIcon, UserIcon } from '../components/Icons'
@@ -29,7 +30,7 @@ const PAGES: Page[] = [
   {
     where: { label: 'Our trip', Icon: GroupIcon },
     title: 'Then, start or join a trip',
-    says: ['Travel with friends, or plan it yourself.', 'Add what you wish for on this trip, like paella or a cosy place.', 'Only you and I see your wishes.'],
+    says: ['Travel with friends, or plan it yourself.', 'Join with an invite or a trip code, or start a new trip.'],
   },
   {
     where: { label: 'Swipe', Icon: CardsIcon },
@@ -50,9 +51,17 @@ const PAGES: Page[] = [
 
 type Stage = State['stage']
 /** The three parts of the intro: which pages, where Back leaves to, where it ends, and the last button. */
-const PARTS: Record<'me' | 'trip' | 'app', { pages: Page[]; back: Stage; next: Stage; go: string }> = {
+// once you are on a trip, Charles is back to ask what you wish for there
+const WISHES: Page = {
+  where: { label: 'Our trip', Icon: GroupIcon },
+  title: `Ahh, we're going to ${TRIP_CITY}!`,
+  says: ['Wonderful choice. I know some lovely places there.', 'Do you have any wishes for this trip? Paella, a cosy place, a budget?', 'Tell me on the next page. It stays between you and me.'],
+}
+
+const PARTS: Record<'me' | 'trip' | 'wishes' | 'app', { pages: Page[]; back: Stage | 'trip-or-invite'; next: Stage; go: string }> = {
   me: { pages: PAGES.slice(0, 2), back: 'welcome', next: 'profile', go: 'Create my profile' },
   trip: { pages: PAGES.slice(2, 3), back: 'profile', next: 'trip', go: 'Set up my trip' },
+  wishes: { pages: [WISHES], back: 'trip-or-invite', next: 'details', go: 'Tell Charles my wishes' },
   app: { pages: PAGES.slice(3), back: 'details', next: 'ready', go: "Let's go" },
 }
 
@@ -61,8 +70,10 @@ const PARTS: Record<'me' | 'trip' | 'app', { pages: Page[]; back: Stage; next: S
  * himself and the profile, then the trip, then swiping, the group ranking and booking. One idea per page.
  */
 export function Intro({ part }: { part: keyof typeof PARTS }) {
-  const { set } = useStore()
-  const { pages, back, next, go } = PARTS[part]
+  const { state, set } = useStore()
+  const { pages, back: backTo, next, go } = PARTS[part]
+  // whoever started the trip came from the invite step, a joiner from the trip step
+  const back: Stage = backTo === 'trip-or-invite' ? (state.trip.role === 'owner' ? 'invite' : 'trip') : backTo
   const [i, setI] = useState(0)
   const page = pages[i]
   const last = i === pages.length - 1

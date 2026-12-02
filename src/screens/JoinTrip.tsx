@@ -8,6 +8,7 @@ import { patchPersonal, patchTrip, personalOf, useGroup, useStore } from '../sto
 import { Avatar, BackButton, StepBar, price } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { GroupTable } from '../components/GroupTable'
+import { CharlesFloat } from '../components/Charles'
 import '../styles/setup.css'
 
 export const TRIP_PREFS: { value: TripPref; label: string }[] = [
@@ -285,7 +286,7 @@ export function TripEntry() {
   const [error, setError] = useState('')
 
   const join = (c: string) =>
-    set({ stage: 'details', trip: { ...state.trip, code: c, role: 'guest', stay: DEMO_TRIP.stay, from: DEMO_TRIP.from, to: DEMO_TRIP.to } })
+    set({ stage: 'intro-wishes', trip: { ...state.trip, code: c, role: 'guest', stay: DEMO_TRIP.stay, from: DEMO_TRIP.from, to: DEMO_TRIP.to } })
   const submitCode = () => {
     const c = code.trim().toUpperCase()
     if (validCode(c)) join(c)
@@ -412,7 +413,7 @@ export function InviteStep() {
           </ul>
           <p className="small muted">In this prototype the friends are simulated and join by themselves.</p>
         </section>
-        <button className="btn primary" onClick={() => set({ stage: 'details' })}>Continue</button>
+        <button className="btn primary" onClick={() => set({ stage: 'intro-wishes' })}>Continue</button>
       </div>
     </div>
   )
@@ -445,10 +446,11 @@ export function TripDetails() {
   const starter = members.find((m) => m.id === DEMO_TRIP.invitedBy) ?? members.find((m) => m.simulated)
   return (
     <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-app' }) }}>
+      <CharlesFloat />
       <div className="screen">
         <div className="stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>
-            <BackButton onClick={() => set({ stage: owner ? 'invite' : 'trip' })} />
+            <BackButton onClick={() => set({ stage: 'intro-wishes' })} />
             <StepBar step={3} />
             <p className="eyebrow">Step 3 of 4 · Trip {state.trip.code}</p>
             <h1 className="title">{owner ? 'Set up the trip' : 'You are in'}</h1>

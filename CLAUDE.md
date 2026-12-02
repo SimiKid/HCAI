@@ -15,7 +15,9 @@ All listed features are in scope for the prototype.
      in its own speech bubble that pops in after the other.
    - He introduces each part right before it: "Meet Charles" and "First,
      tell me about you", then the profile screen; "Then, start or join a
-     trip", then the trip screens; swiping, the group ranking and "You
+     trip", then the trip screens; once you are on a trip, "Ahh, we're
+     going to Barcelona!" asks for wishes or a budget, then the wishes step
+     (where he also floats in the corner, as on the profile step); swiping, the group ranking and "You
      decide, I help you book" (he only suggests, can be wrong, says why, can
      be overruled), then "You are all set". Back, Skip and Next.
 
