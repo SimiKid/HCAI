@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { VIBES, type Member, type Restaurant } from '../types'
 import data from '../data/restaurants.barcelona.json'
-import { moreSwipes, simulatedMembers } from '../data/members'
+import { deckOrder, moreSwipes, simulatedMembers } from '../data/members'
 import { resolveStay } from '../data/source'
 import { initialState, migrateState, startNewTrip, STATE_VERSION } from '../state'
-import { distanceKm, featuresOf } from './features'
+import { CUISINE_LABEL, distanceKm, featuresOf } from './features'
 import { byLead, LEAD_LABEL, LEADS, leadOf } from './booking'
 import { matchText, personalFit } from './musthave'
 import { confidence, learn, priorWeights, score, tasteProfile, update } from './learn'
@@ -21,13 +21,23 @@ const member = (over: Partial<Member>): Member => ({
 })
 
 describe('data', () => {
-  it('has 40 restaurants with a photo, rating and review count', () => {
-    expect(restaurants).toHaveLength(40)
+  it('has 400 restaurants with photos, a rating and a review count', () => {
+    expect(restaurants).toHaveLength(400)
+    expect(new Set(restaurants.map((r) => r.id)).size).toBe(400)
     for (const r of restaurants) {
-      expect(r.photos[0].src).toMatch(/^\/photos\//)
+      expect(r.photos.length).toBeGreaterThanOrEqual(2)
+      for (const p of r.photos) expect(p.src).toMatch(/^\/photos\//)
+      expect(new Set(r.photos.map((p) => p.src)).size).toBe(r.photos.length)
       expect(r.rating).toBeGreaterThanOrEqual(4)
       expect(r.userRatingCount).toBeGreaterThan(0)
+      expect(CUISINE_LABEL[r.primaryType]).toBeTruthy()
     }
+  })
+
+  it('covers the whole city, not only the centre', () => {
+    expect(new Set(restaurants.map((r) => r.neighbourhood)).size).toBeGreaterThan(40)
+    const far = restaurants.filter((r) => distanceKm(hotel, r.location) > 3)
+    expect(far.length).toBeGreaterThan(100)
   })
 })
 
@@ -97,7 +107,7 @@ describe('group ranking', () => {
     const veg = member({ id: 'b', diets: ['vegetarian'], allergies: ['nuts'] })
     const { ranked, blocked } = rankGroup({ restaurants, members: [a, veg], weights, features })
     expect(blocked.length).toBeGreaterThan(0)
-    expect(ranked.length + blocked.length).toBe(40)
+    expect(ranked.length + blocked.length).toBe(restaurants.length)
     for (const r of ranked) expect(conflictsFor(r.restaurant, veg)).toHaveLength(0)
   })
 
@@ -134,7 +144,7 @@ describe('group ranking', () => {
     const vegan = member({ id: 'v', diets: ['vegan'], allergies: ['nuts'] })
     const places = groupPlaces(restaurants, [a, vegan])
     expect(places.length).toBeGreaterThan(0)
-    expect(places.length).toBeLessThan(8)
+    expect(places.length).toBeLessThan(restaurants.length / 2)
     for (const r of places) expect(conflictsFor(r, vegan)).toHaveLength(0)
     expect(leftToSwipe(a, places)).toBe(places.length)
     const done = member({ id: 'a', swipes: places.map((r) => ({ restaurantId: r.id, liked: true })) })
@@ -273,6 +283,15 @@ describe('simulated members', () => {
       expect(likes).toBeGreaterThan(0)
       expect(likes).toBeLessThan(m.swipes.length)
     }
+  })
+
+  it('the deck starts near the stay and the friends swipe on its first cards', () => {
+    const deck = deckOrder(restaurants, features)
+    expect(deck).toHaveLength(restaurants.length)
+    const km = deck.map((r) => distanceKm(hotel, r.location))
+    expect(Math.max(...km.slice(0, 30))).toBeLessThan(Math.min(...km.slice(-30)))
+    const start = new Set(deck.slice(0, 60).map((r) => r.id))
+    for (const m of simulatedMembers(restaurants, features)) for (const s of m.swipes) expect(start.has(s.restaurantId)).toBe(true)
   })
 
   it('a nudge adds new places only and is the same on every run', () => {

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { Because, Restaurant, Swipe } from '../types'
 import { useGroup, useStore } from '../store'
-import { shuffled } from '../data/members'
+import { deckOrder } from '../data/members'
 import { distanceKm, featureLabel } from '../model/features'
 import { swipeEffect } from '../model/explain'
 import { confidence, learn } from '../model/learn'
@@ -46,8 +46,8 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
   const dietKey = members.map((m) => [...m.diets, ...m.allergies].join(',')).join('|')
   const deck = useMemo(
     // a place that one member cannot eat at never reaches the group ranking, so nobody spends a swipe on it
-    () => groupPlaces(shuffled(restaurants, 7), members),
-    [restaurants, dietKey], // eslint-disable-line react-hooks/exhaustive-deps
+    () => groupPlaces(deckOrder(restaurants, features), members),
+    [restaurants, features, dietKey], // eslint-disable-line react-hooks/exhaustive-deps
   )
   const mine = state.swipes[actor.id] ?? []
   // the next cards are the places not swiped yet, so the deck ends after one pass and never repeats

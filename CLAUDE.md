@@ -65,7 +65,11 @@ All listed features are in scope for the prototype.
      sample review quote, and how early to reserve. The second slide
      is a mini map with the place and the group's stay.
    - The deck only has places that every group member can eat at. It ends
-     after one pass and does not repeat.
+     after one pass and does not repeat. Its order is the same for the whole
+     group: places within about 20 minutes' walk of the stay first, then the
+     wider area, then the rest of the city, shuffled inside each band. The
+     simulated friends swipe within the first 60 cards, so table matches
+     still happen with 400 places.
    - Table match: after your own like, a full-screen moment shows when at
      least two others liked the same place and nobody skipped it. Others'
      likes are only ever a count, never names or faces.
@@ -141,10 +145,16 @@ All listed features are in scope for the prototype.
 
 ### Decisions
 
-- Restaurant pictures and data: a fixed set of 40 real Barcelona restaurants
-  stored in the repo, with free-licence photos. Ratings, review counts,
-  reservation times and demographics are sample values and labelled as such.
-  No scraping. All screens read through the `RestaurantSource` interface in
+- Restaurant pictures and data: a fixed set of 400 real Barcelona restaurants
+  stored in the repo, spread over the whole city (58 neighbourhoods, 21
+  cuisines), with free-licence photos. Names, positions, streets and cuisines
+  come from OpenStreetMap. Ratings, review counts, price levels, reservation
+  times and demographics are sample values and labelled as such. The first 40
+  places are hand-made; the other 360 are built by
+  `scripts/build-dataset.py` with fixed seeds, from
+  `scripts/dataset/osm-selected.json` and a pool of photos per cuisine
+  (`scripts/dataset/photo-pool.json`), so a photo shows the type of food and
+  is shared by several places. No scraping. All screens read through the `RestaurantSource` interface in
   `src/data/source.ts`, with field names that follow Google Places, so a
   Google Places source can replace the fixed file later.
 - Prototype: mobile web app without a backend. One real user swipes, the other

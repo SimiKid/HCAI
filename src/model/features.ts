@@ -32,12 +32,19 @@ export const CUISINE_LABEL: Record<string, string> = {
   pizza: 'Pizza',
   japanese: 'Japanese',
   ramen: 'Ramen',
-  burger: 'Veggie burgers',
+  burger: 'Burgers',
   mexican: 'Mexican',
   indian: 'Indian',
   vegan: 'Plant-based',
   lebanese: 'Lebanese',
   steak: 'Grill',
+  chinese: 'Chinese',
+  thai: 'Thai',
+  korean: 'Korean',
+  peruvian: 'Peruvian',
+  mediterranean: 'Mediterranean',
+  greek: 'Greek',
+  turkish: 'Turkish',
 }
 
 /** Chip label for each vibe tag. */
@@ -55,7 +62,7 @@ export const VIBE_LABEL: Record<Vibe, string> = {
 }
 
 /** Cuisines named after a place or a people: they keep their capital letter inside a sentence. */
-const PROPER_CUISINES = new Set(['catalan', 'spanish', 'italian', 'japanese', 'mexican', 'indian', 'lebanese'])
+const PROPER_CUISINES = new Set(['catalan', 'spanish', 'italian', 'japanese', 'mexican', 'indian', 'lebanese', 'chinese', 'thai', 'korean', 'peruvian', 'mediterranean', 'greek', 'turkish'])
 
 /**
  * Plain words for a feature, as [when liked, when skipped].

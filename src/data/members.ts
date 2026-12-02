@@ -66,6 +66,30 @@ export function shuffled<T>(items: T[], seed: number): T[] {
   return a
 }
 
+/** How many cards from the start of the deck the simulated friends have been swiping in. Keeps them on the same places as the real member. */
+const FRIENDS_POOL = 60
+
+/**
+ * The order of the swipe deck, the same for everyone on the trip: places within a short walk of the stay first,
+ * then the wider area, then the rest of the city. Inside each band the order is a fixed shuffle.
+ * With hundreds of places this keeps the first cards relevant and makes the group swipe on the same ones.
+ */
+export function deckOrder(restaurants: Restaurant[], features: Record<string, Features>): Restaurant[] {
+  // `near` is 1 at the stay and 0 from 2.5 km on: 0.4 is about 1.5 km, a 20 minute walk
+  const band = (r: Restaurant) => {
+    const near = features[r.id]?.near ?? 0
+    return near >= 0.4 ? 0 : near > 0 ? 1 : 2
+  }
+  const order = shuffled(restaurants, 7)
+  return [0, 1, 2].flatMap((b) => order.filter((r) => band(r) === b))
+}
+
+/** The cards one simulated friend goes through, in their own order: first the start of the shared deck, then the rest. */
+function cardsFor(p: Persona, restaurants: Restaurant[], features: Record<string, Features>): Restaurant[] {
+  const deck = deckOrder(restaurants, features)
+  return [...shuffled(deck.slice(0, FRIENDS_POOL), p.seed), ...deck.slice(FRIENDS_POOL)]
+}
+
 /**
  * More swipes for a simulated member, as if a nudge made them pick up their phone.
  * Continues in the member's own card order and gives the same result on every run.
@@ -80,7 +104,7 @@ export function moreSwipes(
   const p = PERSONAS.find((x) => x.id === memberId)
   if (!p) return []
   const rnd = mulberry32(p.seed * 104729 + seen.length)
-  return shuffled(restaurants, p.seed)
+  return cardsFor(p, restaurants, features)
     .filter((r) => !seen.includes(r.id))
     .slice(0, count)
     .map((r) => ({ restaurantId: r.id, liked: score(p.taste, features[r.id]) + (rnd() - 0.5) * 0.3 > 0.5 }))
@@ -90,7 +114,7 @@ export function moreSwipes(
 export function simulatedMembers(restaurants: Restaurant[], features: Record<string, Features>): Member[] {
   return PERSONAS.map((p) => {
     const rnd = mulberry32(p.seed * 7919)
-    const seen = shuffled(restaurants, p.seed).slice(0, p.swipeCount)
+    const seen = cardsFor(p, restaurants, features).slice(0, p.swipeCount)
     const swipes: Swipe[] = seen.map((r) => ({
       restaurantId: r.id,
       // a little noise: people do not swipe perfectly in line with their taste
