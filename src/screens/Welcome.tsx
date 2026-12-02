@@ -61,7 +61,7 @@ export function Welcome() {
           <li><ListIcon size={22} />One ranked list for the whole group</li>
         </ol>
         <p className="welcome-sub">No more group-chat chaos or last-minute booking stress.</p>
-        <button className="btn on-crimson" onClick={() => set({ stage: 'profile' })}>Get started</button>
+        <button className="btn on-crimson" onClick={() => set({ stage: 'intro' })}>Get started</button>
       </div>
     </div>
   )

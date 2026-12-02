@@ -5,6 +5,7 @@ import { restaurantSource } from './data/source'
 import { StoreProvider, useStore } from './store'
 import { TabBar, type Tab } from './components/TabBar'
 import { Welcome } from './screens/Welcome'
+import { Intro } from './screens/Intro'
 import { ProfileSetup } from './screens/Profile'
 import { InviteStep, ReadyStep, TripDetails, TripEntry } from './screens/JoinTrip'
 import { SwipeScreen } from './screens/Swipe'
@@ -17,7 +18,7 @@ import './styles/dashboard-swipe.css'
 
 // screen names for a presentation page: setup steps and tabs share some words, so setup gets its own
 const SETUP_SCREEN: Record<Exclude<State['stage'], 'app'>, ScreenId> = {
-  welcome: 'welcome', profile: 'setup-profile', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
+  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
 }
 const TAB_SCREEN: Record<Tab, ScreenId> = { swipe: 'swipe', ranking: 'ranking', trip: 'our-trip', profile: 'profile' }
 
@@ -46,6 +47,7 @@ function Shell() {
   }
   useScreenBeacon(state.stage === 'app' ? TAB_SCREEN[tab] : SETUP_SCREEN[state.stage])
   if (state.stage === 'welcome') return <div className="phone"><Welcome /></div>
+  if (state.stage === 'intro') return <div className="phone"><Intro /></div>
   if (state.stage === 'profile') return <div className="phone"><ProfileSetup /></div>
   if (state.stage === 'trip') return <div className="phone"><TripEntry /></div>
   if (state.stage === 'invite') return <div className="phone"><InviteStep /></div>

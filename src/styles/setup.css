@@ -99,3 +99,35 @@
 .pick-input .btn { width: auto; flex: none; }
 .private-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; }
 .private-head .privacy-hint { display: flex; align-items: center; gap: 6px; }
+
+/* the intro: Charles explains the app, one idea per page */
+.intro-screen { display: flex; flex-direction: column; }
+.intro-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 18px; padding: clamp(12px, 6vh, 56px) 0 16px; }
+.intro-page { min-height: 250px; }
+.charles { display: block; border-radius: 50%; box-shadow: 0 12px 28px rgba(31, 30, 51, 0.18); }
+.charles svg { display: block; width: 100%; height: 100%; }
+.charles g, .charles path.charles-stache { transform-box: fill-box; transform-origin: center; }
+/* Charles is alive: he sways, blinks, lifts his eyebrows and twitches his moustache, each on its own beat */
+.charles-head { transform-origin: 50% 90%; animation: charles-sway 5s ease-in-out infinite; }
+.charles-eyes { animation: charles-blink 4.2s infinite; }
+.charles-brows { animation: charles-brows 6s ease-in-out infinite; }
+.charles-stache { animation: charles-stache 5s ease-in-out infinite; }
+.charles-tie { animation: charles-tie 5s ease-in-out infinite; }
+@keyframes charles-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes charles-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes charles-brows { 0%, 58%, 76%, 100% { transform: translateY(0); } 64%, 70% { transform: translateY(-2.5px); } }
+@keyframes charles-stache { 0%, 60%, 80%, 100% { transform: rotate(0); } 65% { transform: rotate(-5deg); } 70% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
+@keyframes charles-tie { 0%, 62%, 78%, 100% { transform: scale(1); } 70% { transform: scale(1.12); } }
+.charles.still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .charles * { animation: none !important; } }
+.intro-charles { animation: bob 3.4s ease-in-out infinite; }
+.intro-page { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; text-align: center; }
+.intro-where { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--lav-soft); color: var(--lav-ink); font-size: 0.8125rem; font-weight: 600; }
+.intro-title { margin: 0; font-family: var(--display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+.intro-title.first { font-size: 1.5rem; }
+.intro-bubble { position: relative; width: 100%; padding: 16px 18px; border-radius: 22px; background: var(--surface); text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 1.0625rem; line-height: 1.4; }
+.intro-bubble p { margin: 0; }
+.intro-dots { display: flex; justify-content: center; gap: 6px; }
+.intro-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); transition: width 200ms ease-out, background-color 200ms; }
+.intro-dots i.on { width: 20px; border-radius: 4px; background: var(--crimson); }
+@media (prefers-reduced-motion: reduce) { .intro-charles { animation: none; } }

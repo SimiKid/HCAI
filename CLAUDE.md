@@ -8,6 +8,15 @@ restaurant pictures. The app ranks restaurants for the whole group.
 Each step has a core flow and the prototype features that belong to it.
 All listed features are in scope for the prototype.
 
+0. Meet Charles (after "Get started")
+   - Charles is the app's AI, a butler: our own drawing (bald, side tufts,
+     big moustache, bow tie, mint circle) who sways, blinks, lifts his
+     eyebrows and twitches his moustache. Six short pages, Charles on each,
+     speaking in the first person in plain words: meet him, profile, trip and
+     wishes, swiping, the group ranking, and "you decide, I help you book"
+     (he only suggests, can be wrong, says why, can be overruled). Back, Skip
+     and Next; the last button is "Create my profile".
+
 1. Create a profile
    - Questions about the user.
    - Core person information: allergies, diets.

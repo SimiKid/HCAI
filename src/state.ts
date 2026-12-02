@@ -25,7 +25,7 @@ export interface PastTrip {
 export interface State {
   /** Shape version of the saved state, see migrateState(). */
   v: number
-  stage: 'welcome' | 'profile' | 'trip' | 'invite' | 'details' | 'ready' | 'app'
+  stage: 'welcome' | 'intro' | 'profile' | 'trip' | 'invite' | 'details' | 'ready' | 'app'
   name: string
   avatar: string
   diets: Diet[]
@@ -87,7 +87,7 @@ export const initialState: State = {
 
 // 'treat' (Happy to splurge) is no longer offered, so an old saved one is dropped instead of steering the ranking unseen
 const MOODS: TripPref[] = ['traditional', 'trendy', 'local', 'near']
-const STAGES: State['stage'][] = ['welcome', 'profile', 'trip', 'invite', 'details', 'ready', 'app']
+const STAGES: State['stage'][] = ['welcome', 'intro', 'profile', 'trip', 'invite', 'details', 'ready', 'app']
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
