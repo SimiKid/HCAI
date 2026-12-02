@@ -64,14 +64,17 @@ All listed features are in scope for the prototype.
      early first", groups the list by that, earliest first, and keeps the
      group order inside each group.
    - Group progress lives on the table: every seat shows its swipe count top
-     right, grey under 8 (rough guess), lavender to 19, green from 20 (clear
-     picture). Someone under 8 sits greyed and is left out of the ranking by
+     right; badge and avatar rim go from white at 0 swipes to full purple at
+     20 (clear picture), in proportion. Someone under 8 sits greyed and is left out of the ranking by
      default; a line names who. Tapping a grey seat opens "Not enough swipes
      yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - The user can re-rank the list with their own preferences.
    - Map view of the results.
-   - Location bar at the top with a "Change location" button. The sheet has
+   - Location card at the top: a small map snippet (stay, pin, circle) and a
+     "Change location" button. The radius also works on the stay itself, and
+     the slider ends in "Any distance" (the default). Snapping only follows a
+     plain drag, never a zoom, and only within 150 m. The sheet has
      a pin fixed in the middle of the map: you move the map under it with a
      finger and pinch to zoom (zoom keeps the centre). Dragged close to the
      hotel it snaps onto it (a small vibration where supported); "Reset to

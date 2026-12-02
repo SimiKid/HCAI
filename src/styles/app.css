@@ -505,3 +505,13 @@ h1, h2, h3, p { margin: 0; }
 .panpin-shadow { position: absolute; left: 50%; bottom: -3px; width: 10px; height: 4px; margin-left: -5px; border-radius: 50%; background: rgba(0,0,0,0.35); transition: transform 160ms ease-out, opacity 160ms; }
 .panpin-pin.lifted .panpin-shadow { transform: scale(1.6); opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) { .panpin-pin svg, .panpin-shadow { transition: none; } .panpin-pin.lifted svg { transform: none; } }
+.range-ends { display: flex; justify-content: space-between; margin-top: -2px; }
+/* the location card: a map snippet on top, then where and the button */
+.here-card { border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.here-card.on { background: #e5f1ff; }
+.here-card .here-bar { background: transparent; border-radius: 0; }
+.here-snippet-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.here-snippet { height: 96px; pointer-events: none; z-index: 0; position: relative; }
+@media (prefers-color-scheme: dark) { .here-card.on { background: #0b2a4a; } }
+.here-card.on .here-bar, .here-card.on .here-text { color: #0a5bc4; }
+@media (prefers-color-scheme: dark) { .here-card.on .here-bar, .here-card.on .here-text { color: #7cb8ff; } }

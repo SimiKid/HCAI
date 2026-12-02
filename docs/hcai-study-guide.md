@@ -149,9 +149,9 @@ analysis finding it answers. Edit this section by hand.
 
 #### HCAI-02 High control and high automation together
 
-- `src/model/here.ts:16` A pin with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
+- `src/model/here.ts:18` A pin or the stay with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
 - `src/components/BrowseList.tsx:47` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
-- `src/components/HerePicker.tsx:130` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
+- `src/components/HerePicker.tsx:182` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
 - `src/screens/Ranking.tsx:52` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
 - `src/screens/Ranking.tsx:81` The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
 

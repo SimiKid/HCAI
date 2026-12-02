@@ -85,13 +85,14 @@
 .rk-who #rule-panel { align-self: stretch; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .rk-who .rk-rule { align-self: center; }
-/* swipe count on each seat: grey for a rough guess, lavender while getting clearer, green once the app has a clear picture */
+/* swipe count on each seat: white at 0 swipes to full purple at 20, in proportion (--fill is set per seat).
+   The rim around the avatar takes the same colour. Light badges keep a thin outline so white still reads as a badge. */
+.gtable-seat.counted { --conf: color-mix(in srgb, var(--lav-ink) var(--fill, 0%), #fff); --conf-ink: var(--lav-ink); }
+.gtable-seat.counted.deep { --conf-ink: #fff; }
+.gtable-seat.counted .avatar { box-shadow: 0 0 0 3px var(--conf), 0 0 0 4px var(--line) !important; }
 .gtable-count {
   position: absolute; top: -6px; right: -8px; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px;
   display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; line-height: 1;
-  box-shadow: 0 0 0 2px var(--bg); z-index: 1;
+  background: var(--conf); color: var(--conf-ink); box-shadow: 0 0 0 1px var(--line), 0 0 0 3px var(--bg); z-index: 1;
 }
-.gtable-count.low { background: var(--surface-2); color: var(--ink-2); }
-.gtable-count.medium { background: var(--lav); color: #fff; }
-.gtable-count.high { background: var(--good); color: #fff; }
 .gtable-seat.waiting .avatar { outline-style: dotted; }

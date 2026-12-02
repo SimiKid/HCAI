@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { motion } from 'framer-motion'
 import type { Here, LatLng, Place, Restaurant } from '../types'
 import { distanceKm } from '../model/features'
-import { DEFAULT_WALK, MAX_WALK, MIN_WALK, nearHere, radiusKm } from '../model/here'
+import { ANY_STOP, DEFAULT_WALK, MIN_WALK, nearHere, radiusKm } from '../model/here'
 import { PinIcon, XIcon } from './Icons'
 
 /** A name for a dropped pin: the neighbourhood of the nearest place in the data, so it reads like a map app. */
@@ -13,27 +13,71 @@ export function pinLabel(p: LatLng, restaurants: Restaurant[]): string {
   return best ? `Pin in ${best.neighbourhood}` : 'Your pin'
 }
 
-/** The one-line chip on Restaurants: where walking times start right now, and the radius. A tap opens the picker. */
+/** A small map that only shows where Restaurants measures from: the stay, your pin and the circle. Tap it to change. */
+function HereSnippet({ here, stay }: { here: Here | null; stay: Place }) {
+  const el = useRef<HTMLDivElement>(null)
+  const map = useRef<L.Map | null>(null)
+  const layer = useRef<L.LayerGroup | null>(null)
+  useEffect(() => {
+    if (!el.current) return
+    const m = L.map(el.current, {
+      zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false,
+      doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25,
+    })
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m)
+    layer.current = L.layerGroup().addTo(m)
+    map.current = m
+    return () => { m.remove(); map.current = null }
+  }, [])
+  useEffect(() => {
+    const m = map.current
+    const g = layer.current
+    if (!m || !g) return
+    g.clearLayers()
+    const centre = here ?? stay
+    L.marker([stay.latitude, stay.longitude], { icon: L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(g)
+    if (here && !here.atStay)
+      L.marker([here.latitude, here.longitude], { icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(g)
+    const t = setTimeout(() => {
+      m.invalidateSize()
+      if (here?.walkMin) {
+        L.circle([centre.latitude, centre.longitude], { radius: radiusKm(here.walkMin) * 1000, className: 'here-circle', interactive: false }).addTo(g)
+        m.fitBounds(L.latLng(centre.latitude, centre.longitude).toBounds(radiusKm(here.walkMin) * 2000), { padding: [6, 6] })
+      } else m.setView([centre.latitude, centre.longitude], 14)
+    }, 40)
+    return () => clearTimeout(t)
+  }, [here, stay])
+  return <div className="here-snippet" ref={el} aria-hidden="true" />
+}
+
+/** The location card on Restaurants: a map snippet of where walking times start and the radius, and a button to change it. */
 export function HereChip({ here, stay, onOpen, onReset }: { here: Here | null; stay: Place; onOpen: () => void; onReset: () => void }) {
+  const walk = here?.walkMin ? ` · ${here.walkMin} min walk` : ' · any distance'
   return (
-    <div className={here ? 'here-bar on' : 'here-bar'}>
-      <PinIcon size={18} />
-      <span className="grow here-where">
-        <span className="here-text">{here ? here.label : stay.label}</span>
-        <span className="here-sub">{here ? `Your pin · ${here.walkMin} min walk` : 'Your stay'}</span>
-      </span>
-      {here && (
-        <button type="button" className="here-reset" onClick={onReset} aria-label={`Remove your pin, back to your stay ${stay.label}`}>
-          <XIcon size={16} />
-        </button>
-      )}
-      <button type="button" className="btn slim here-change" onClick={onOpen} aria-haspopup="dialog">Change location</button>
+    <div className={here ? 'here-card on' : 'here-card'}>
+      <button type="button" className="here-snippet-btn" onClick={onOpen} aria-label="Map of where the list starts. Change location">
+        <HereSnippet here={here} stay={stay} />
+      </button>
+      <div className="here-bar">
+        <PinIcon size={18} />
+        <span className="grow here-where">
+          <span className="here-text">{here && !here.atStay ? here.label : stay.label}</span>
+          <span className="here-sub">{here && !here.atStay ? 'Your pin' : 'Your stay'}{walk}</span>
+        </span>
+        {here && (
+          <button type="button" className="here-reset" onClick={onReset} aria-label={`Reset to your stay ${stay.label}, any distance`}>
+            <XIcon size={16} />
+          </button>
+        )}
+        <button type="button" className="btn slim here-change" onClick={onOpen} aria-haspopup="dialog">Change location</button>
+      </div>
     </div>
   )
 }
 
-// within this many screen pixels of the stay, the map pulls the pin onto it
+// within this many screen pixels (and at most this far on the ground) of the stay, the map pulls the pin onto it
 const SNAP_PX = 36
+const SNAP_KM = 0.15
 // the map only offers Barcelona, the one city in the prototype
 const CITY_BOUNDS = L.latLngBounds([41.32, 2.05], [41.47, 2.25])
 const round = (n: number) => Math.round(n * 1e5) / 1e5
@@ -43,10 +87,15 @@ const round = (n: number) => Math.round(n * 1e5) / 1e5
  * like choosing a pickup point. Near the stay the map snaps onto it. Reports where the pin rests once the map stops:
  * a point, or null when it sits on the stay.
  */
-function PanPinMap({ stay, start, walkMin, onSettle }: {
+function PanPinMap({ stay, start, walkMin, atStay, fitTick, onSettle }: {
   stay: Place
   start: LatLng
+  /** Radius of the circle in walking minutes, null for none. */
   walkMin: number | null
+  /** True when the pin should sit on the stay; turning true glides the map back there. */
+  atStay: boolean
+  /** Changes when the slider moved: the map zooms so the whole circle shows. */
+  fitTick: number
   onSettle: (p: LatLng | null) => void
 }) {
   const el = useRef<HTMLDivElement>(null)
@@ -55,7 +104,6 @@ function PanPinMap({ stay, start, walkMin, onSettle }: {
   const settle = useRef(onSettle)
   settle.current = onSettle
   const [lifted, setLifted] = useState(false)
-  const prevWalk = useRef<number | null>(walkMin)
 
   useEffect(() => {
     if (!el.current) return
@@ -70,25 +118,29 @@ function PanPinMap({ stay, start, walkMin, onSettle }: {
       interactive: false, keyboard: false,
     }).addTo(m)
     circle.current = L.circle(m.getCenter(), { radius: 0, className: 'here-circle', interactive: false }).addTo(m)
-    // only a drag by hand can snap onto the stay; zooming (pinch or slider) keeps the centre and never snaps
+    // Only a plain drag by hand can snap onto the stay. Any zoom in the same gesture (a pinch, the slider) rules it out,
+    // because zooming out brings the stay close on screen without anyone moving the pin.
     let dragged = false
-    m.on('dragstart', () => { dragged = true })
+    let zoomed = false
+    m.on('dragstart', () => { dragged = true; zoomed = false })
+    m.on('zoomstart', () => { zoomed = true })
     m.on('movestart', () => setLifted(true))
     // the circle stays glued to the pin while the map moves
     m.on('move', () => circle.current?.setLatLng(m.getCenter()))
     m.on('moveend', () => {
       setLifted(false)
-      const hotel = m.latLngToContainerPoint([stay.latitude, stay.longitude])
-      const gap = hotel.distanceTo(m.latLngToContainerPoint(m.getCenter()))
-      const byHand = dragged
+      const c = m.getCenter()
+      const gap = m.latLngToContainerPoint([stay.latitude, stay.longitude]).distanceTo(m.latLngToContainerPoint(c))
+      const near = distanceKm(stay, { latitude: c.lat, longitude: c.lng }) < SNAP_KM
+      const snap = dragged && !zoomed && gap >= 0.5 && gap < SNAP_PX && near
       dragged = false
-      if (byHand && gap >= 0.5 && gap < SNAP_PX) {
+      zoomed = false
+      if (snap) {
         // magnetic: close to the stay, the map slides the rest of the way and gives a small tick
         navigator.vibrate?.(8)
         m.panTo([stay.latitude, stay.longitude], { animate: true, duration: 0.2 })
         return
       }
-      const c = m.getCenter()
       settle.current(gap < 0.5 ? null : { latitude: round(c.lat), longitude: round(c.lng) })
     })
     map.current = m
@@ -96,25 +148,25 @@ function PanPinMap({ stay, start, walkMin, onSettle }: {
     return () => { clearTimeout(t); m.remove(); map.current = null; circle.current = null }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the circle shows the walking radius around a pin; on the stay there is none
+  // the circle shows the walking radius, around a pin or around the stay
+  useEffect(() => {
+    circle.current?.setRadius(walkMin ? radiusKm(walkMin) * 1000 : 0)
+  }, [walkMin])
+
+  // only the slider zooms, so the whole circle shows; dropping a pin never moves the map under your finger
   useEffect(() => {
     const c = circle.current
     const m = map.current
-    c?.setRadius(walkMin ? radiusKm(walkMin) * 1000 : 0)
-    // only the slider zooms (so the whole circle shows); dropping the first pin never moves the map under your finger.
-    // Zooming keeps the centre, so the pin stays where it is.
-    const fromSlider = prevWalk.current !== null && walkMin !== null && prevWalk.current !== walkMin
-    prevWalk.current = walkMin
-    if (c && m && fromSlider) m.setZoom(Math.min(m.getBoundsZoom(c.getBounds().pad(0.08)), 16), { animate: true })
-  }, [walkMin])
+    if (fitTick && c && m && walkMin) m.setZoom(Math.min(m.getBoundsZoom(c.getBounds().pad(0.08)), 16), { animate: true })
+  }, [fitTick]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // "Reset" from outside: glide back to the stay
+  // "Reset to hotel" from outside: glide back to the stay
   useEffect(() => {
-    if (walkMin === null && map.current) {
-      const c = map.current.getCenter()
-      if (c.lat !== stay.latitude || c.lng !== stay.longitude) map.current.panTo([stay.latitude, stay.longitude], { animate: true })
-    }
-  }, [walkMin, stay.latitude, stay.longitude])
+    const m = map.current
+    if (!atStay || !m) return
+    const c = m.getCenter()
+    if (c.lat !== stay.latitude || c.lng !== stay.longitude) m.panTo([stay.latitude, stay.longitude], { animate: true })
+  }, [atStay, stay.latitude, stay.longitude])
 
   return (
     <div className="panpin">
@@ -140,14 +192,24 @@ export function HereSheet({ here, stay, restaurants, places, onChange, onReset, 
   onClose: () => void
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const [fitTick, setFitTick] = useState(0)
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-  const walkMin = here?.walkMin ?? DEFAULT_WALK
-  const inside = here ? nearHere(places, here).length : places.length
+  const atStay = !here || !!here.atStay
+  const walkMin = here ? here.walkMin : null
+  const inside = nearHere(places, here).length
+  const stayHere = (w: number): Here => ({ latitude: stay.latitude, longitude: stay.longitude, label: stay.label, walkMin: w, atStay: true })
+  // the slider's last stop is "Any distance"
+  const setWalk = (v: number) => {
+    const w = v >= ANY_STOP ? null : v
+    if (w !== null) setFitTick((t) => t + 1)
+    if (atStay) return w === null ? onReset() : onChange(stayHere(w))
+    onChange({ ...here!, walkMin: w })
+  }
   return (
     <>
       <motion.div className="backdrop" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
@@ -158,17 +220,22 @@ export function HereSheet({ here, stay, restaurants, places, onChange, onReset, 
           <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label="Close"><XIcon size={20} /></button>
         </div>
         <div className="stack" style={{ gap: 14 }}>
-          <PanPinMap stay={stay} start={here ?? stay} walkMin={here ? walkMin : null}
-            onSettle={(p) => (p ? onChange({ ...p, label: pinLabel(p, restaurants), walkMin }) : onReset())} />
-          <p className="small strong" role="status" style={{ marginTop: -4 }}>{here ? here.label : `At ${stay.label}, your stay`}</p>
+          <PanPinMap stay={stay} start={here ?? stay} walkMin={walkMin} atStay={atStay} fitTick={fitTick}
+            onSettle={(p) => {
+              // on the stay: keep the radius if there is one; a new pin away from it starts with a 15 min walk
+              if (!p) return walkMin === null ? onReset() : onChange(stayHere(walkMin))
+              onChange({ ...p, label: pinLabel(p, restaurants), walkMin: atStay && walkMin === null ? DEFAULT_WALK : walkMin })
+            }} />
+          <p className="small strong" role="status" style={{ marginTop: -4 }}>{atStay ? `At ${stay.label}, your stay` : here!.label}</p>
           <div className="stack" style={{ gap: 6 }}>
             <div className="row between">
-              <label className="label" htmlFor="walk">Within {walkMin} min walk</label>
+              <label className="label" htmlFor="walk">{walkMin === null ? 'Any distance' : `Within ${walkMin} min walk`}</label>
               <span className="small muted">{inside} {inside === 1 ? 'place' : 'places'}</span>
             </div>
-            <input id="walk" className="range" type="range" min={MIN_WALK} max={MAX_WALK} step={5} value={walkMin} disabled={!here}
-              onChange={(e) => here && onChange({ ...here, walkMin: Number(e.target.value) })} />
-            {!here && <p className="tiny muted">At your stay every place shows. Move the map to set a pin and a radius.</p>}
+            <input id="walk" className="range" type="range" min={MIN_WALK} max={ANY_STOP} step={5} value={walkMin ?? ANY_STOP}
+              aria-valuetext={walkMin === null ? 'Any distance' : `${walkMin} minutes walk`}
+              onChange={(e) => setWalk(Number(e.target.value))} />
+            <div className="range-ends tiny muted" aria-hidden="true"><span>{MIN_WALK} min</span><span>Any</span></div>
           </div>
           <div className="row">
             <button className="btn" disabled={!here} onClick={onReset}>Reset to hotel</button>

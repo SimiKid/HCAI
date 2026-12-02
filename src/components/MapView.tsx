@@ -49,12 +49,16 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
     if (!m || !g) return
     g.clearLayers()
     const points: L.LatLngExpression[] = [[hotel.latitude, hotel.longitude]]
-    if (here) {
+    if (here && here.walkMin !== null) {
       // the circle you drew: places outside it are not listed
       L.circle([here.latitude, here.longitude], { radius: radiusKm(here.walkMin) * 1000, className: 'here-circle', interactive: false }).addTo(g)
       // bounds from the centre and radius, which works before the map has a view
       const b = L.latLng(here.latitude, here.longitude).toBounds(radiusKm(here.walkMin) * 2000)
       points.push(b.getNorthWest(), b.getSouthEast())
+    }
+    // a dropped pin gets the blue dot; a radius around the stay needs none, the H is already there
+    if (here && !here.atStay) {
+      points.push([here.latitude, here.longitude])
       L.marker([here.latitude, here.longitude], {
         icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
         title: `Your pin: ${here.label}`, keyboard: false, zIndexOffset: 2000,

@@ -162,7 +162,8 @@ export function migrateState(raw: unknown): State {
     pin: isObj(s.pin) ? s.pin : null,
     here: isObj(s.here) && typeof s.here.label === 'string' && Number.isFinite(s.here.latitude) && Number.isFinite(s.here.longitude)
       ? { label: s.here.label, latitude: s.here.latitude as number, longitude: s.here.longitude as number,
-          walkMin: Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK } : null,
+          walkMin: s.here.walkMin === null ? null : Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK,
+          atStay: s.here.atStay === true } : null,
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',

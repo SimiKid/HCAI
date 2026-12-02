@@ -18,8 +18,11 @@ export interface LatLng {
 /** A point the group measures walking times from, with a name to show. */
 export type Place = LatLng & { label: string }
 
-/** A pin the member dropped, and how many minutes they want to walk from it. */
-export type Here = Place & { walkMin: number }
+/**
+ * Where Restaurants measures from when it is not simply "the stay, any distance": a dropped pin, or the stay itself
+ * with a walking radius (atStay). walkMin null means any distance.
+ */
+export type Here = Place & { walkMin: number | null; atStay?: boolean }
 
 /** Where the group stays: one of the preset areas, or a custom address or map tap. */
 export type Stay =

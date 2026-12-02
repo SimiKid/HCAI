@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import type { Member } from '../types'
 import type { MatchLevel } from '../model/explain'
 import { Avatar } from './Bits'
-import { confidence } from '../model/learn'
 import { CheckIcon, ForkIcon, HeartIcon, XIcon } from './Icons'
 
 export type Reaction = MatchLevel | 'liked'
@@ -69,7 +68,7 @@ export function GroupTable({
           <>
             <Avatar member={m} size={seat} />
             {/* a tappable seat always shows its state: a check when the person counts, a cross when left out */}
-            {n !== undefined && <span className={`gtable-count ${confidence(n).level}`}>{n}</span>}
+            {n !== undefined && <span className="gtable-count">{n}</span>}
             {isWaiting ? null : isOff ? (
               <span className="gtable-badge out" style={{ width: seat * 0.5, height: seat * 0.5 }}><XIcon size={seat * 0.3} strokeWidth={2.6} /></span>
             ) : interactive ? (
@@ -83,8 +82,10 @@ export function GroupTable({
           </>
         )
         return (
-          <motion.div key={`${m.id}-${animateKey}-${r ?? ''}`} className={isWaiting ? 'gtable-seat off waiting' : isOff ? 'gtable-seat off' : 'gtable-seat'}
-            style={{ left: x, top: y, width: seat, height: seat }}
+          <motion.div key={`${m.id}-${animateKey}-${r ?? ''}`}
+            className={['gtable-seat', isOff && 'off', isWaiting && 'waiting', n !== undefined && 'counted', n !== undefined && n >= 10 && 'deep'].filter(Boolean).join(' ')}
+            // white at 0 swipes, full purple at 20 (a clear picture), in between in proportion
+            style={{ left: x, top: y, width: seat, height: seat, ...(n !== undefined ? { '--fill': `${Math.round(Math.min(1, n / 20) * 100)}%` } as CSSProperties : {}) }}
             initial={{ scale: animateKey || r ? 0.5 : 1 }} animate={{ scale: r === 'liked' ? [0.5, 1.3, 1] : 1 }}
             transition={{ delay: animateKey ? 0.15 + i * 0.08 : 0, type: r === 'liked' ? 'tween' : 'spring', stiffness: 300, damping: 16, duration: 0.45 }}>
             {interactive ? (
