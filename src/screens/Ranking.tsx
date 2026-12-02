@@ -16,7 +16,7 @@ import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { distanceKm, featuresOf } from '../model/features'
-import { HereChip, HereSheet, pinLabel } from '../components/HerePicker'
+import { HereEditor, HereLine, pinLabel } from '../components/HerePicker'
 import { DEFAULT_WALK, nearHere } from '../model/here'
 import { leadOf } from '../model/booking'
 import { CardsIcon, ChevronIcon } from '../components/Icons'
@@ -44,11 +44,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     ? { ...base, hotel: state.here, features: Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, state.here!)])) }
     : base, [base, state.here, restaurants])
   const { members, weights, features, actor } = group
-  const [picking, setPicking] = useState(false)
+  const [editingHere, setEditingHere] = useState(false)
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: state.here?.walkMin ?? DEFAULT_WALK } })
   // with a pin, only the places inside its circle are listed, ranked or shown on the map
   const nearby = useMemo(() => nearHere(restaurants, state.here), [restaurants, state.here])
-  const [view, setView] = useState<'list' | 'map'>('list')
   // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
   const [sort, setSort] = useState<BrowseSort>('near')
@@ -148,14 +147,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
   return (
     <>
-      <div className="screen" style={view === 'map' ? { display: 'flex', flexDirection: 'column' } : undefined}>
+      <div className="screen">
         <div className="stack" style={{ gap: 12 }}>
           <h1 className="title">Restaurants</h1>
-
-          <HereChip here={state.here} stay={stay} onOpen={() => setPicking(true)} onReset={() => set({ here: null })} />
-          {state.here && nearby.length === 0 && (
-            <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {state.here.walkMin} min of your pin. Make the circle bigger or move the pin.</p>
-          )}
 
           <div className="rank-for">
             <span className="label">Rank for</span>
@@ -223,25 +217,32 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           {scope === 'browse'
             ? <h2 className="h2">{countLabel(browseOpen.length)}</h2>
             : <InfoHeading title={countLabel(ranked.length)} info="The bar compares each place with the best and the worst in this list. Tap a place to see its bill." />}
-          <div className="view-toggle" role="group" aria-label="View">
-            <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
-            <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
-          </div>
         </div>
 
-        {scope === 'browse' ? (
-          view === 'list' ? (
-            <div style={{ marginTop: 8 }}>
-              <BrowseList restaurants={nearby} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
-            </div>
+        {/* one map, always there: the places, the stay, your pin and its circle. Change location turns it into pin mode in place. */}
+        <section className="results-map stack" aria-label="Map and location">
+          <HereLine here={state.here} stay={stay} editing={editingHere} onEdit={() => setEditingHere(true)} />
+          {editingHere ? (
+            <HereEditor here={state.here} stay={stay} restaurants={restaurants} places={places} onChange={(here) => set({ here })}
+              onReset={() => set({ here: null })} onDone={() => setEditingHere(false)} />
           ) : (
-            <div style={{ flex: '1 0 auto', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
-              <p className="tiny muted">Places your whole group can eat at. H is where you stay. Press and hold the map to drop your own pin.</p>
-            </div>
-          )
-        ) : view === 'list' ? (
-          <div className="stack" style={{ marginTop: 8, gap: 10 }}>
+            <>
+              {scope === 'browse'
+                ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
+                : <MapView ranked={ranked} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />}
+              {state.here && nearby.length === 0
+                ? <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {state.here.walkMin} min. Make the circle bigger or move the pin.</p>
+                : <p className="tiny muted">{scope === 'browse' ? 'Every place your group can eat at.' : `Numbers are the top ${Math.min(15, ranked.length)}.`} H is where you stay. Press and hold the map to drop a pin.</p>}
+            </>
+          )}
+        </section>
+
+        {scope === 'browse' ? (
+          <div style={{ marginTop: 16 }}>
+            <BrowseList restaurants={nearby} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
+          </div>
+        ) : (
+          <div className="stack" style={{ marginTop: 16, gap: 10 }}>
             {tooEarly && (
               <>
                 <TooEarly waiting={waiting} left={left} />
@@ -302,11 +303,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               </div>
             )}
           </div>
-        ) : (
-          <div style={{ flex: '1 0 auto', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <MapView ranked={ranked} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
-            <p className="tiny muted">Top {Math.min(15, ranked.length)} of {ranked.length}. H is where you stay. Tap a number for details, press and hold the map to drop your own pin.</p>
-          </div>
         )}
       </div>
       <AnimatePresence>
@@ -314,10 +310,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           <WaitingSheet member={waitingMember} isYou={waitingMember.id === actor.id} nudged={nudged.includes(waitingMember.id)}
             onNudge={() => nudge(waitingMember)} onSwipeMore={goToSwipe}
             onCountAnyway={() => setForcedIn([...forcedIn, waitingMember.id])} onClose={() => setWaitingOpen(null)} />
-        )}
-        {picking && (
-          <HereSheet here={state.here} stay={stay} restaurants={restaurants} places={places} onChange={(here) => set({ here })}
-            onReset={() => set({ here: null })} onClose={() => setPicking(false)} />
         )}
         {scope === 'browse' && openPlace && (
           <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}

@@ -70,22 +70,23 @@ All listed features are in scope for the prototype.
      yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - The user can re-rank the list with their own preferences.
-   - Map view of the results.
-   - Location card at the top: a small map snippet (stay, pin, circle) and a
-     "Change location" button. The radius also works on the stay itself, and
-     the slider ends in "Any distance" (the default). Snapping only follows a
-     plain drag, never a zoom, and only within 150 m. The sheet has
-     a pin fixed in the middle of the map: you move the map under it with a
-     finger and pinch to zoom (zoom keeps the centre). Dragged close to the
-     hotel it snaps onto it (a small vibration where supported); "Reset to
-     hotel" glides back. Or press and hold the results map. A slider sets how far you want to walk
-     (5 to 30 min, default 15); the circle shows on both maps and only places
-     inside it are listed in Group, Me and Browse all. Walking times, "near"
-     in the ranking and Browse's Closest start from the pin (blue dot).
-     Swipes stay valid: only distances change, the learned weights do not.
-     The pin is only on this phone, never changes the group's stay, resets
-     with x or "Back to stay", and is cleared on a new trip. The Swipe deck
-     keeps measuring from the stay.
+   - One map, always shown under the place count, with the list underneath:
+     places (numbered top 15 in Group and Me, plain pins in Browse), the
+     stay (H), your pin (blue dot) and its circle. There is no List / Map
+     switch.
+   - A location line above the map ("Barri Gòtic · Your stay · any
+     distance") has "Change location", which turns that same map into pin
+     mode in place: a pin fixed in the middle, you move the map under it with
+     a finger and pinch to zoom (zoom keeps the centre). Dragged within 150 m
+     of the hotel it snaps onto it (small vibration where supported); a zoom
+     never snaps. A slider sets the walking radius, 5 to 30 min or "Any
+     distance" (the default), also on the stay itself. "Reset to hotel" and
+     "Done". Press and hold the map also drops a pin.
+   - Only places inside the circle are listed in Group, Me and Browse all.
+     Walking times, "near" in the ranking and Browse's Closest start from the
+     pin. Swipes stay valid: only distances change, the learned weights do
+     not. The pin is only on this phone, never changes the group's stay, and
+     is cleared on a new trip. The Swipe deck keeps measuring from the stay.
    - Shows the average demographic that likes each restaurant.
    - Dictatorship mode: one user pins a restaurant to the top of the list.
    - People filter: "Who counts in this ranking". Every seat at the table has

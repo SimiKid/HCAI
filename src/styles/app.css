@@ -452,19 +452,9 @@ h1, h2, h3, p { margin: 0; }
 /* "you are here": the familiar blue location dot with a soft halo */
 .map-pin.here { width: 22px; height: 22px; background: #0a84ff; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(10, 132, 255, 0.18), 0 2px 6px rgba(0,0,0,0.35); }
 
-/* Restaurants: where walking times start */
-.here-row { display: flex; align-items: center; gap: 6px; }
-.here-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 0 12px;
-  border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600;
-  transition: transform 100ms ease-out;
-}
-.here-chip:active { transform: scale(0.97); }
-.here-chip.on { background: #e5f1ff; color: #0a5bc4; }
 .here-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .here-sub { font-weight: 500; font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
 .here-reset { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink-2); }
-@media (prefers-color-scheme: dark) { .here-chip.on { background: #0b2a4a; color: #7cb8ff; } }
 /* the circle around your pin: soft blue fill, dashed edge */
 .here-circle { fill: #0a84ff; fill-opacity: 0.1; stroke: #0a84ff; stroke-width: 2; stroke-opacity: 0.7; stroke-dasharray: 6 5; }
 /* walking-radius slider */
@@ -476,15 +466,7 @@ h1, h2, h3, p { margin: 0; }
 .rank-for .label { flex: none; font-size: 0.875rem; }
 .rank-for .seg { flex: 1; padding: 3px; }
 .rank-for .seg button { min-height: 34px; font-size: 0.8125rem; border-radius: 10px; }
-/* the count and List / Map as plain text, right above the places */
 .results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; min-height: 40px; }
-.view-toggle { display: flex; align-items: center; gap: 2px; flex: none; }
-.view-toggle button {
-  min-height: 36px; padding: 0 8px; border: 0; background: none; border-radius: 8px;
-  font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-2);
-}
-.view-toggle button[aria-pressed='true'] { color: var(--crimson-text); font-weight: 700; }
-.view-toggle button + button::before { content: '·'; margin-right: 10px; color: var(--ink-2); font-weight: 400; }
 /* where walking times start, with a clear button to change it */
 .here-bar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: var(--r-card); background: var(--surface); color: var(--ink-2); }
 .here-bar.on { background: #e5f1ff; color: #0a5bc4; }
@@ -506,12 +488,6 @@ h1, h2, h3, p { margin: 0; }
 .panpin-pin.lifted .panpin-shadow { transform: scale(1.6); opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) { .panpin-pin svg, .panpin-shadow { transition: none; } .panpin-pin.lifted svg { transform: none; } }
 .range-ends { display: flex; justify-content: space-between; margin-top: -2px; }
-/* the location card: a map snippet on top, then where and the button */
-.here-card { border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
-.here-card.on { background: #e5f1ff; }
-.here-card .here-bar { background: transparent; border-radius: 0; }
-.here-snippet-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.here-snippet { height: 96px; pointer-events: none; z-index: 0; position: relative; }
-@media (prefers-color-scheme: dark) { .here-card.on { background: #0b2a4a; } }
-.here-card.on .here-bar, .here-card.on .here-text { color: #0a5bc4; }
-@media (prefers-color-scheme: dark) { .here-card.on .here-bar, .here-card.on .here-text { color: #7cb8ff; } }
+/* the one map on Restaurants, with the location line above and the list underneath */
+.results-map { gap: 10px; margin-top: 8px; }
+.results-map .map { height: 260px; min-height: 0; }

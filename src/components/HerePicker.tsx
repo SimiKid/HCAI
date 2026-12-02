@@ -1,78 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
-import { motion } from 'framer-motion'
+
 import type { Here, LatLng, Place, Restaurant } from '../types'
 import { distanceKm } from '../model/features'
 import { ANY_STOP, DEFAULT_WALK, MIN_WALK, nearHere, radiusKm } from '../model/here'
-import { PinIcon, XIcon } from './Icons'
+import { PinIcon } from './Icons'
 
 /** A name for a dropped pin: the neighbourhood of the nearest place in the data, so it reads like a map app. */
 export function pinLabel(p: LatLng, restaurants: Restaurant[]): string {
   let best: Restaurant | null = null
   for (const r of restaurants) if (!best || distanceKm(p, r.location) < distanceKm(p, best.location)) best = r
   return best ? `Pin in ${best.neighbourhood}` : 'Your pin'
-}
-
-/** A small map that only shows where Restaurants measures from: the stay, your pin and the circle. Tap it to change. */
-function HereSnippet({ here, stay }: { here: Here | null; stay: Place }) {
-  const el = useRef<HTMLDivElement>(null)
-  const map = useRef<L.Map | null>(null)
-  const layer = useRef<L.LayerGroup | null>(null)
-  useEffect(() => {
-    if (!el.current) return
-    const m = L.map(el.current, {
-      zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false,
-      doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25,
-    })
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m)
-    layer.current = L.layerGroup().addTo(m)
-    map.current = m
-    return () => { m.remove(); map.current = null }
-  }, [])
-  useEffect(() => {
-    const m = map.current
-    const g = layer.current
-    if (!m || !g) return
-    g.clearLayers()
-    const centre = here ?? stay
-    L.marker([stay.latitude, stay.longitude], { icon: L.divIcon({ className: '', html: '<div class="map-pin hotel">H</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(g)
-    if (here && !here.atStay)
-      L.marker([here.latitude, here.longitude], { icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(g)
-    const t = setTimeout(() => {
-      m.invalidateSize()
-      if (here?.walkMin) {
-        L.circle([centre.latitude, centre.longitude], { radius: radiusKm(here.walkMin) * 1000, className: 'here-circle', interactive: false }).addTo(g)
-        m.fitBounds(L.latLng(centre.latitude, centre.longitude).toBounds(radiusKm(here.walkMin) * 2000), { padding: [6, 6] })
-      } else m.setView([centre.latitude, centre.longitude], 14)
-    }, 40)
-    return () => clearTimeout(t)
-  }, [here, stay])
-  return <div className="here-snippet" ref={el} aria-hidden="true" />
-}
-
-/** The location card on Restaurants: a map snippet of where walking times start and the radius, and a button to change it. */
-export function HereChip({ here, stay, onOpen, onReset }: { here: Here | null; stay: Place; onOpen: () => void; onReset: () => void }) {
-  const walk = here?.walkMin ? ` · ${here.walkMin} min walk` : ' · any distance'
-  return (
-    <div className={here ? 'here-card on' : 'here-card'}>
-      <button type="button" className="here-snippet-btn" onClick={onOpen} aria-label="Map of where the list starts. Change location">
-        <HereSnippet here={here} stay={stay} />
-      </button>
-      <div className="here-bar">
-        <PinIcon size={18} />
-        <span className="grow here-where">
-          <span className="here-text">{here && !here.atStay ? here.label : stay.label}</span>
-          <span className="here-sub">{here && !here.atStay ? 'Your pin' : 'Your stay'}{walk}</span>
-        </span>
-        {here && (
-          <button type="button" className="here-reset" onClick={onReset} aria-label={`Reset to your stay ${stay.label}, any distance`}>
-            <XIcon size={16} />
-          </button>
-        )}
-        <button type="button" className="btn slim here-change" onClick={onOpen} aria-haspopup="dialog">Change location</button>
-      </div>
-    </div>
-  )
 }
 
 // within this many screen pixels (and at most this far on the ground) of the stay, the map pulls the pin onto it
@@ -179,9 +117,32 @@ function PanPinMap({ stay, start, walkMin, atStay, fitTick, onSettle }: {
   )
 }
 
+/** The line above the map: where walking times start, the radius, and the button to change it. */
+export function HereLine({ here, stay, editing, onEdit }: {
+  here: Here | null
+  stay: Place
+  editing: boolean
+  onEdit: () => void
+}) {
+  const walk = here?.walkMin ? ` · ${here.walkMin} min walk` : ' · any distance'
+  return (
+    <div className={here ? 'here-bar on' : 'here-bar'}>
+      <PinIcon size={18} />
+      <span className="grow here-where">
+        <span className="here-text">{here && !here.atStay ? here.label : stay.label}</span>
+        <span className="here-sub">{here && !here.atStay ? 'Your pin' : 'Your stay'}{walk}</span>
+      </span>
+      {!editing && <button type="button" className="btn slim here-change" onClick={onEdit}>Change location</button>}
+    </div>
+  )
+}
+
 // @hcai HCAI-02 A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
-/** Move the map under a fixed pin and set how far you want to walk. Only changes this phone's view, never the group's stay. */
-export function HereSheet({ here, stay, restaurants, places, onChange, onReset, onClose }: {
+/**
+ * The results map in pin mode, in the same spot: move the map under a fixed pin, set how far you want to walk,
+ * then Done. Only changes this phone's view, never the group's stay.
+ */
+export function HereEditor({ here, stay, restaurants, places, onChange, onReset, onDone }: {
   here: Here | null
   stay: Place
   restaurants: Restaurant[]
@@ -189,16 +150,9 @@ export function HereSheet({ here, stay, restaurants, places, onChange, onReset, 
   places: Restaurant[]
   onChange: (h: Here) => void
   onReset: () => void
-  onClose: () => void
+  onDone: () => void
 }) {
-  const closeRef = useRef<HTMLButtonElement>(null)
   const [fitTick, setFitTick] = useState(0)
-  useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
   const atStay = !here || !!here.atStay
   const walkMin = here ? here.walkMin : null
   const inside = nearHere(places, here).length
@@ -211,38 +165,28 @@ export function HereSheet({ here, stay, restaurants, places, onChange, onReset, 
     onChange({ ...here!, walkMin: w })
   }
   return (
-    <>
-      <motion.div className="backdrop" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.div className="sheet" role="dialog" aria-modal="true" aria-labelledby="here-h"
-        initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', bounce: 0, duration: 0.35 }}>
-        <div className="sheet-top" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 className="h2" id="here-h">Change location</h2>
-          <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label="Close"><XIcon size={20} /></button>
+    <div className="stack here-editor" style={{ gap: 12 }}>
+      <PanPinMap stay={stay} start={here ?? stay} walkMin={walkMin} atStay={atStay} fitTick={fitTick}
+        onSettle={(p) => {
+          // on the stay: keep the radius if there is one; a new pin away from it starts with a 15 min walk
+          if (!p) return walkMin === null ? onReset() : onChange(stayHere(walkMin))
+          onChange({ ...p, label: pinLabel(p, restaurants), walkMin: atStay && walkMin === null ? DEFAULT_WALK : walkMin })
+        }} />
+      <p className="tiny muted" style={{ marginTop: -4 }}>Move the map under the pin. Near the H it snaps to your stay.</p>
+      <div className="stack" style={{ gap: 6 }}>
+        <div className="row between">
+          <label className="label" htmlFor="walk">{walkMin === null ? 'Any distance' : `Within ${walkMin} min walk`}</label>
+          <span className="small muted" role="status">{inside} {inside === 1 ? 'place' : 'places'}</span>
         </div>
-        <div className="stack" style={{ gap: 14 }}>
-          <PanPinMap stay={stay} start={here ?? stay} walkMin={walkMin} atStay={atStay} fitTick={fitTick}
-            onSettle={(p) => {
-              // on the stay: keep the radius if there is one; a new pin away from it starts with a 15 min walk
-              if (!p) return walkMin === null ? onReset() : onChange(stayHere(walkMin))
-              onChange({ ...p, label: pinLabel(p, restaurants), walkMin: atStay && walkMin === null ? DEFAULT_WALK : walkMin })
-            }} />
-          <p className="small strong" role="status" style={{ marginTop: -4 }}>{atStay ? `At ${stay.label}, your stay` : here!.label}</p>
-          <div className="stack" style={{ gap: 6 }}>
-            <div className="row between">
-              <label className="label" htmlFor="walk">{walkMin === null ? 'Any distance' : `Within ${walkMin} min walk`}</label>
-              <span className="small muted">{inside} {inside === 1 ? 'place' : 'places'}</span>
-            </div>
-            <input id="walk" className="range" type="range" min={MIN_WALK} max={ANY_STOP} step={5} value={walkMin ?? ANY_STOP}
-              aria-valuetext={walkMin === null ? 'Any distance' : `${walkMin} minutes walk`}
-              onChange={(e) => setWalk(Number(e.target.value))} />
-            <div className="range-ends tiny muted" aria-hidden="true"><span>{MIN_WALK} min</span><span>Any</span></div>
-          </div>
-          <div className="row">
-            <button className="btn" disabled={!here} onClick={onReset}>Reset to hotel</button>
-            <button className="btn primary" onClick={onClose}>Done</button>
-          </div>
-        </div>
-      </motion.div>
-    </>
+        <input id="walk" className="range" type="range" min={MIN_WALK} max={ANY_STOP} step={5} value={walkMin ?? ANY_STOP}
+          aria-valuetext={walkMin === null ? 'Any distance' : `${walkMin} minutes walk`}
+          onChange={(e) => setWalk(Number(e.target.value))} />
+        <div className="range-ends tiny muted" aria-hidden="true"><span>{MIN_WALK} min</span><span>Any</span></div>
+      </div>
+      <div className="row">
+        <button className="btn" disabled={!here} onClick={onReset}>Reset to hotel</button>
+        <button className="btn primary" onClick={onDone}>Done</button>
+      </div>
+    </div>
   )
 }
