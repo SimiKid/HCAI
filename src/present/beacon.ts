@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
 /**
- * Tells a presentation page which screen is showing, so it can show the matching design rationale.
- * Only active when the app runs inside an iframe on the same origin. Otherwise every call does nothing.
+ * Tells whoever shows the design rationale which screen is showing: the presentation page around the
+ * app (an iframe on the same origin), or the rationale panel on the same page. With neither, every call does nothing.
  */
 
 export const SCREEN_IDS = [
@@ -20,17 +20,19 @@ let base: ScreenId | null = null
 const overlays: ScreenId[] = []
 let sent: ScreenId | null = null
 let queued = false
+let watcher: ((screen: ScreenId) => void) | null = null
 
 // changes in one render (and StrictMode's double effects) are sent once, after they settle
 function schedule() {
-  if (!embedded || queued) return
+  if ((!embedded && !watcher) || queued) return
   queued = true
   queueMicrotask(() => {
     queued = false
     const screen = overlays[overlays.length - 1] ?? base
     if (!screen || screen === sent) return
     sent = screen
-    window.parent.postMessage({ type: 'forkcast-screen', screen }, location.origin)
+    if (embedded) window.parent.postMessage({ type: 'forkcast-screen', screen }, location.origin)
+    else watcher?.(screen)
   })
 }
 
@@ -42,6 +44,16 @@ if (embedded) {
     sent = null
     schedule()
   })
+}
+
+/** For a panel on the same page: called with the current screen now and on every change. */
+export function watchScreen(cb: (screen: ScreenId) => void): () => void {
+  watcher = cb
+  sent = null
+  schedule()
+  return () => {
+    if (watcher === cb) watcher = null
+  }
 }
 
 /** The screen that fills the phone. */

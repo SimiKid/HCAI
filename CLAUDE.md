@@ -250,6 +250,10 @@ All listed features are in scope for the prototype.
   Group.
 - Onboarding: the Back button is a pill with a chevron at the top left of
   each setup step.
+- On a laptop the app sits in a phone frame in the middle. A "Design
+  rationale" button top right opens the rationale next to it and the phone
+  moves to the left; closed by default, so a tester tries the app first. A
+  phone never shows the button. `present.html` stays as its own page.
 - The explanation of a rank is "the bill": a receipt with one line per person
   and the group result as the total.
 

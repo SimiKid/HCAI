@@ -1,0 +1,77 @@
+/* The design rationale next to the app's own phone frame. Laptop only; a phone never sees it. Always light, like a slide. */
+.dock, .dock-toggle { display: none; }
+
+@media (min-width: 1000px) and (min-height: 700px) {
+  html.standalone body { display: flex; justify-content: center; align-items: center; }
+  html.standalone #root { flex: none; }
+
+  .dock, .dock-toggle {
+    color-scheme: light;
+    --crimson: #e0144c;
+    --crimson-text: #d0103f;
+    --crimson-soft: #fde7ed;
+    --lav: #8b6fe8;
+    --lav-soft: #ede8ff;
+    --lav-ink: #4b2fb8;
+    --ink: #15141a;
+    --ink-2: #5a5966;
+    --line: #e2e2e9;
+    --good: #17755f;
+    --gold: #b88a12;
+    --blue: #2f6fb3;
+    --card: #ffffff;
+    --note: #fff3bf;
+    --display: 'Bricolage Grotesque', 'Poppins', system-ui, sans-serif;
+    --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 2000;
+    min-height: 40px;
+    padding: 6px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(21, 20, 26, 0.08);
+  }
+  .dock-toggle:hover { border-color: var(--lav); }
+
+  /* closed it takes no room, so the phone stays in the middle; opened it grows and the phone slides left */
+  .dock {
+    display: block;
+    flex: 0 1 0px;
+    min-width: 0;
+    max-width: 0;
+    height: 100vh;
+    margin-left: 0;
+    padding: 68px 0 24px;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: flex-grow 0.45s ease, max-width 0.45s ease, margin-left 0.45s ease, opacity 0.3s ease, visibility 0s 0.45s;
+  }
+  html.rationale-open body { padding: 0 32px 0 45px; }
+  html.rationale-open .dock {
+    flex-grow: 1;
+    max-width: 980px;
+    margin-left: 53px;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* the content has its final width from the start, so the text does not rewrap while the panel opens */
+  .dock-inner { width: min(980px, calc(100vw - 393px - 130px)); height: 100%; display: flex; }
+  .dock ul { margin: 0; }
+}
