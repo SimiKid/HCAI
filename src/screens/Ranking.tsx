@@ -164,12 +164,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           </div>
 
           {scope === 'group' && (
-            <section className="rk-who" aria-labelledby="who-h">
+            <section className="rk-who" aria-label="Who counts in this ranking">
               {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
-              <div id="who-h">
-                <InfoHeading level="label" title="Who counts in this ranking"
-                  info="Tap a person to leave them out, tap again to bring them back. Everyone counts the same, however much they swiped." />
-              </div>
               {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
               <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
                 counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}

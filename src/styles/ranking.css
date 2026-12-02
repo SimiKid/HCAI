@@ -91,8 +91,9 @@
 .gtable-seat.counted.deep { --conf-ink: #fff; }
 .gtable-seat.counted .avatar { box-shadow: 0 0 0 3px var(--conf), 0 0 0 4px var(--line) !important; }
 .gtable-count {
-  position: absolute; top: -6px; right: -8px; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px;
+  position: absolute; top: -6px; right: -10px; min-width: 22px; height: 20px; padding: 0 6px 0 5px; border-radius: 10px; gap: 2px; grid-auto-flow: column;
   display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; line-height: 1;
   background: var(--conf); color: var(--conf-ink); box-shadow: 0 0 0 1px var(--line), 0 0 0 3px var(--bg); z-index: 1;
 }
 .gtable-seat.waiting .avatar { outline-style: dotted; }
+.rk-who { padding-top: 10px; }
