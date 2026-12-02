@@ -177,3 +177,12 @@
 .charles-peek { position: absolute; right: -14px; top: 18px; z-index: 30; pointer-events: none; }
 .charles-peek .charles { box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(31, 30, 51, 0.3); }
 .charles-peek .charles-shout.small { right: 58px; top: -6px; font-size: 0.8125rem; }
+/* Charles on Restaurants: his explanation card, and the corner he waits in afterwards */
+.charles-card { display: flex; gap: 10px; align-items: flex-start; }
+.charles-card-face { flex: none; border-radius: 50%; }
+.charles-card .intro-bubble { font-size: 0.9375rem; padding: 10px 14px; max-width: 100%; }
+.charles-card .intro-bubble.tail-left { border-radius: 4px 18px 18px 18px; }
+.charles-corner { flex: none; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: 0 0 0 2px var(--bg), 0 4px 12px rgba(31, 30, 51, 0.22); }
+.charles-corner .charles, .charles-card-face .charles { box-shadow: none; }
+.charles-peek.on-map { top: auto; bottom: 26px; right: -10px; z-index: 650; }
+.charles-peek.on-map .charles-shout.small { white-space: nowrap; right: 50px; }

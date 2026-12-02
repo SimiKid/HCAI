@@ -48,6 +48,8 @@ export interface State {
   here: Here | null
   /** Tables this member booked on this trip, by restaurant id. Sample: nothing reaches a real restaurant. */
   bookings: Record<string, Booking>
+  /** True once Charles's explanation on Restaurants was closed with "Got it". He then waits in the corner. */
+  seenRestaurantsTip: boolean
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -79,6 +81,7 @@ export const initialState: State = {
   pin: null,
   here: null,
   bookings: {},
+  seenRestaurantsTip: false,
   showPopularWith: false,
   share: {},
   rule: 'average',
@@ -169,6 +172,7 @@ export function migrateState(raw: unknown): State {
           walkMin: s.here.walkMin === null ? null : Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK,
           atStay: s.here.atStay === true } : null,
     bookings: isObj(s.bookings) ? (s.bookings as Record<string, Booking>) : {},
+    seenRestaurantsTip: s.seenRestaurantsTip === true,
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',

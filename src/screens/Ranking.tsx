@@ -1,5 +1,6 @@
-import { useMemo, useState, type CSSProperties } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Charles } from '../components/Charles'
 import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
@@ -44,6 +45,14 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const [tableOpen, setTableOpen] = useState(false)
   const [bookingId, setBookingId] = useState<string | null>(null)
   const [tablesOpen, setTablesOpen] = useState(false)
+  // Charles looks in at the map for a moment after the area or radius changed
+  const [mapPeek, setMapPeek] = useState(0)
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const peekMap = () => {
+    setMapPeek((n) => n + 1)
+    clearTimeout(peekTimer.current)
+    peekTimer.current = setTimeout(() => setMapPeek(0), 2400)
+  }
   const bookingPlace = restaurants.find((r) => r.id === bookingId)
   // every booking on this trip, soonest first
   const myTables = Object.values(state.bookings)
@@ -152,7 +161,28 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     <>
       <div className="screen">
         <div className="stack" style={{ gap: 12 }}>
-          <h1 className="title">Restaurants</h1>
+          <div className="row between">
+            <h1 className="title">Restaurants</h1>
+            {/* once the explanation is closed, Charles waits here; a tap brings it back */}
+            {state.seenRestaurantsTip && (
+              <motion.button type="button" className="charles-corner" layoutId="charles-r" aria-label="Charles: what am I looking at?"
+                onClick={() => set({ seenRestaurantsTip: false })} transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}>
+                <Charles size={40} />
+              </motion.button>
+            )}
+          </div>
+
+          {/* @hcai AMR-01 On first sight of the list Charles says what it is: his suggestions for the whole group, and how to look elsewhere */}
+          {!state.seenRestaurantsTip && (
+            <section className="charles-card" aria-label="Charles explains this page">
+              <motion.span layoutId="charles-r" className="charles-card-face" transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}><Charles size={64} /></motion.span>
+              <div className="stack" style={{ gap: 6, flex: 1 }}>
+                <p className="intro-bubble tail-left">These are my suggestions, fitted to your <b>whole</b> group.</p>
+                <p className="intro-bubble">Want another area? Tap <b>Change location</b> on the map and move it. I'll suggest again for your group's taste.</p>
+                <button type="button" className="btn slim primary" style={{ alignSelf: 'flex-start' }} onClick={() => set({ seenRestaurantsTip: true })}>Got it</button>
+              </div>
+            </section>
+          )}
 
           {/* the tables already booked, where they were booked; a tap opens the booking to share or cancel */}
           {myTables.length > 0 && (
@@ -258,7 +288,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         <section className="results-map stack" aria-label="Map and location">
           {editingHere ? (
             <HereEditor here={here} stay={stay} restaurants={restaurants} onChange={(h) => set({ here: h })}
-              onReset={() => set({ here: null })} onConfirm={() => setEditingHere(false)}
+              onReset={() => set({ here: null })} onConfirm={() => { setEditingHere(false); peekMap() }}
               onCancel={() => { set({ here: beforeEdit }); setEditingHere(false) }} />
           ) : (
             <>
@@ -270,8 +300,18 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
                     <PinIcon size={16} />Change location
                   </button>
-                  <RadiusPicker walkMin={here.walkMin} onChange={(w) => set({ here: { ...here, walkMin: w } })} />
+                  <RadiusPicker walkMin={here.walkMin} onChange={(w) => { set({ here: { ...here, walkMin: w } }); peekMap() }} />
                 </div>
+                {/* after a new area or radius, Charles looks in to say the list followed */}
+                <AnimatePresence>
+                  {mapPeek > 0 && (
+                    <motion.div key={mapPeek} className="charles-peek on-map" aria-hidden="true" initial={{ x: 90, rotate: 12 }} animate={{ x: 0, rotate: -6 }}
+                      exit={{ x: 100, rotate: 12 }} transition={{ type: 'spring', bounce: 0.3, duration: 0.5 }}>
+                      <span className="charles-shout small">Here's what fits your group there!</span>
+                      <Charles size={56} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
               {nearby.length === 0 && (
                 <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {here.walkMin} min. Pick a bigger radius or move the pin.</p>
