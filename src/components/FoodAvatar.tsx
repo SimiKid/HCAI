@@ -158,6 +158,72 @@ export const CHARACTERS: Character[] = [
       </>
     ),
   },
+  {
+    id: 'drumstick', label: 'Chicken drumstick', bg: '#FFE6CF', y: 29, gap: 6, top: 10, hw: 15,
+    body: (
+      <>
+        <path d="M41 43l10 10" stroke="#FBF6EA" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="50" cy="56" r="4" fill="#FBF6EA" />
+        <circle cx="55" cy="51" r="4" fill="#FBF6EA" />
+        <path d="M30 9c11 0 20 9 20 20 0 9-6 17-14 19-4 1-7 0-10-1C17 44 10 37 10 28 10 17 19 9 30 9z" fill="#C97A2E" />
+        <path d="M17 22a13 13 0 0 1 8-8" stroke="#E8A458" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      </>
+    ),
+  },
+  {
+    id: 'steak', label: 'Steak', bg: '#FFDCDC', y: 35, gap: 7, top: 14, hw: 18,
+    body: (
+      <>
+        <path d="M13 28c1-10 9-16 20-16s19 6 20 17c1 12-5 22-15 25-9 3-19 0-23-8-3-5-3-12-2-18z" fill="#F6D9C2" />
+        <path d="M17 29c1-8 7-13 16-13s15 5 16 14c1 10-4 18-12 20-7 2-15 0-18-6-3-5-3-10-2-15z" fill="#C8463F" />
+        <path d="M22 24q5-5 11-5" stroke="#E57B73" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        <path d="M26 47q6 3 12 0" stroke="#F6D9C2" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      </>
+    ),
+  },
+  {
+    id: 'burger', label: 'Burger', bg: '#FFF0C7', y: 23, gap: 6, top: 11, hw: 15,
+    body: (
+      <>
+        <rect x="12" y="43" width="40" height="11" rx="5.5" fill="#E3A14B" />
+        <rect x="10" y="36" width="44" height="8" rx="4" fill="#7A4628" />
+        <path d="M11 37l8 6 6-6z" fill="#FFC531" />
+        <path d="M9 33q4 5 8 0t8 0 8 0 8 0 8 0 6 0v3H9z" fill="#5DAA4A" />
+        <path d="M11 32a21 20 0 0 1 42 0z" fill="#E3A14B" />
+        <path d="M22 16l1.5 1M32 14l1.5 1M42 16l1.5 1" stroke="#FFF3D6" strokeWidth="1.8" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    id: 'hotdog', label: 'Hot dog', bg: '#FFE9C9', y: 30, gap: 7, top: 21, hw: 22,
+    body: (
+      <>
+        <rect x="8" y="27" width="48" height="24" rx="12" fill="#E9B46A" />
+        <rect x="4" y="22" width="56" height="17" rx="8.5" fill="#C8553A" />
+        <path d="M10 27q4-3 9-3" stroke="#E58C74" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M14 45q3-4 6 0t6 0 6 0 6 0 6 0 6 0" stroke="#FFC531" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      </>
+    ),
+  },
+  {
+    id: 'bacon', label: 'Bacon', bg: '#FFE0E6', y: 30, gap: 5, top: 9, hw: 11,
+    body: (
+      <>
+        <path d="M20 12q0-4 4-4h16q4 0 4 4 0 5-3 9t0 10 3 10-3 9q0 6-4 6H24q-4 0-4-4 0-5 3-9t0-10-3-10 0-11z" fill="#C8463F" />
+        <path d="M27 9q-4 8 0 16t0 16-1 14M37 9q4 8 0 16t0 16 1 14" stroke="#F6D9C2" strokeWidth="3" fill="none" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    id: 'sausage', label: 'Sausage', bg: '#F7E3D4', y: 38, gap: 6.5, top: 29, hw: 17,
+    body: (
+      <>
+        <path d="M11 24q21 34 42 0" stroke="#B5533A" strokeWidth="17" strokeLinecap="round" fill="none" />
+        <path d="M8 17l5 6M56 17l-5 6" stroke="#8A3D2A" strokeWidth="3" strokeLinecap="round" />
+        <path d="M15 25q6 9 14 12" stroke="#D97E63" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      </>
+    ),
+  },
 ]
 
 export const ACCESSORIES: { id: string; label: string }[] = [
