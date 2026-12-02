@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { restaurantSource } from '../data/source'
-import { useGroup, useStore } from '../store'
+import { personalOf, useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
 import { groupPlaces } from '../model/rank'
-import { Avatar, Fold, swipes, tripDates } from '../components/Bits'
+import { Avatar, Fold, price, swipes, tripDates } from '../components/Bits'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 import { MiniMap } from '../components/MiniMap'
-import { InviteCard, LockIcon, PersonalTripFields, TripFields } from './JoinTrip'
+import { InviteCard, LockIcon, PersonalTripFields, TRIP_PREFS, TripFields, wishesOf } from './JoinTrip'
+import { ChevronIcon } from '../components/Icons'
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
@@ -16,6 +17,13 @@ export function TripScreen() {
   const { members, hotel } = useGroup()
   const [editing, setEditing] = useState(false)
   const places = useMemo(() => groupPlaces(restaurants, members), [restaurants, members])
+  const [wishesOpen, setWishesOpen] = useState(false)
+  // what is set, in a few words, so the closed row is still useful: "Paella, Where locals eat · up to $$"
+  const mine = personalOf(state, 'me')
+  const wishSummary = [
+    [...wishesOf(mine), ...mine.prefs.map((p) => TRIP_PREFS.find((t) => t.value === p)?.label).filter(Boolean)].join(', '),
+    mine.budget ? `up to ${price(mine.budget.maxPriceLevel)}` : '',
+  ].filter(Boolean).join(' · ')
   const spots = useMemo(() => places.map((r) => r.location), [places])
   return (
     <div className="screen">
@@ -46,11 +54,15 @@ export function TripScreen() {
 
         {/* private: the member's own wishes for this trip, never shown to the group */}
         <section className="private-box" aria-labelledby="mine-h">
-          <div className="setup-section-head">
-            <h2 className="h2" id="mine-h">What do you wish for this trip?</h2>
-            <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
-          </div>
-          <PersonalTripFields />
+          {/* closed by default: one line says what is set, a tap opens the field */}
+          <button type="button" className="private-head" aria-expanded={wishesOpen} aria-controls="mine-body" onClick={() => setWishesOpen(!wishesOpen)}>
+            <span className="grow stack" style={{ gap: 4 }}>
+              <span className="h2" id="mine-h">What do you wish for this trip?</span>
+              <span className="privacy-hint"><LockIcon />{wishSummary || 'Only you see yours.'}</span>
+            </span>
+            <ChevronIcon size={18} style={{ flex: 'none', transform: wishesOpen ? 'rotate(90deg)' : undefined }} />
+          </button>
+          {wishesOpen && <div id="mine-body" className="stack" style={{ gap: 14 }}><PersonalTripFields /></div>}
         </section>
 
         <section className="stack" aria-labelledby="members-h">

@@ -97,3 +97,5 @@
 .pick-input { grid-column: 1 / -1; display: flex; gap: 8px; }
 .pick-input .input { flex: 1; min-width: 0; }
 .pick-input .btn { width: auto; flex: none; }
+.private-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; }
+.private-head .privacy-hint { display: flex; align-items: center; gap: 6px; }
