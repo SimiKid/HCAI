@@ -67,9 +67,11 @@ All listed features are in scope for the prototype.
      nudge for the others. A small one-line row, closed by default.
    - The user can re-rank the list with their own preferences.
    - Map view of the results.
-   - "Near your stay" chip at the top: tap to drop your own pin on a map or
-     pick an area, or press and hold the results map. Walking times, "near"
-     in the ranking and Browse's Closest then start from the pin (blue dot).
+   - "Near your stay" chip at the top: tap to drop your own pin on a map, or
+     press and hold the results map. A slider sets how far you want to walk
+     (5 to 30 min, default 15); the circle shows on both maps and only places
+     inside it are listed in Group, Me and Browse all. Walking times, "near"
+     in the ranking and Browse's Closest start from the pin (blue dot).
      Swipes stay valid: only distances change, the learned weights do not.
      The pin is only on this phone, never changes the group's stay, resets
      with x or "Back to stay", and is cleared on a new trip. The Swipe deck

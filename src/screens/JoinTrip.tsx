@@ -31,14 +31,18 @@ export const LockIcon = () => (
 )
 
 /** A small map of the city. A tap moves the pin: the stay (H), or where you are right now. */
-export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcelona. Tap where you stay.' }: {
+export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcelona. Tap where you stay.', radiusKm }: {
   point: LatLng
   onPick: (p: LatLng) => void
   marker?: 'stay' | 'here'
   label?: string
+  /** Draws a circle of this radius around the pin and keeps it in view. */
+  radiusKm?: number
 }) {
   const el = useRef<HTMLDivElement>(null)
   const pin = useRef<L.Marker | null>(null)
+  const circle = useRef<L.Circle | null>(null)
+  const map = useRef<L.Map | null>(null)
   const pick = useRef(onPick)
   pick.current = onPick
   const start = useRef(point)
@@ -59,17 +63,29 @@ export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcel
       interactive: false,
       keyboard: false,
     }).addTo(m)
+    map.current = m
     m.on('click', (e: L.LeafletMouseEvent) => {
       if (CITY_BOUNDS.contains(e.latlng)) pick.current({ latitude: round(e.latlng.lat), longitude: round(e.latlng.lng) })
     })
     // wait one frame so the container has its final size
     const t = setTimeout(() => m.invalidateSize(), 60)
-    return () => { clearTimeout(t); m.remove(); pin.current = null }
+    return () => { clearTimeout(t); m.remove(); pin.current = null; circle.current = null; map.current = null }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     pin.current?.setLatLng([point.latitude, point.longitude])
   }, [point.latitude, point.longitude])
+
+  // the circle follows the pin and the slider at once, and the map zooms so the whole circle shows
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    if (!radiusKm) { circle.current?.remove(); circle.current = null; return }
+    const c: L.LatLngExpression = [point.latitude, point.longitude]
+    if (!circle.current) circle.current = L.circle(c, { radius: radiusKm * 1000, className: 'here-circle', interactive: false }).addTo(m)
+    else circle.current.setLatLng(c).setRadius(radiusKm * 1000)
+    m.fitBounds(circle.current.getBounds(), { padding: [12, 12], animate: true })
+  }, [radiusKm, point.latitude, point.longitude])
 
   useEffect(() => {
     pin.current?.setIcon(marker === 'here'

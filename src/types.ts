@@ -18,6 +18,9 @@ export interface LatLng {
 /** A point the group measures walking times from, with a name to show. */
 export type Place = LatLng & { label: string }
 
+/** A pin the member dropped, and how many minutes they want to walk from it. */
+export type Here = Place & { walkMin: number }
+
 /** Where the group stays: one of the preset areas, or a custom address or map tap. */
 export type Stay =
   | { kind: 'area'; id: string }

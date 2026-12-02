@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
-import type { LatLng, Restaurant } from '../types'
+import type { Here, LatLng, Restaurant } from '../types'
+import { radiusKm } from '../model/here'
 import { LEAD_LABEL, type Lead } from '../model/booking'
 
 const MAX_PINS = 15
@@ -11,7 +12,7 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
   hotel: LatLng & { label: string }
   onOpen: (id: string) => void
   /** Where you dropped a pin, drawn as a location dot next to the stay. */
-  here?: (LatLng & { label: string }) | null
+  here?: Here | null
   /** Press and hold the map (or right-click) to drop a pin there. */
   onDropPin?: (p: LatLng) => void
   numbered?: boolean
@@ -49,7 +50,11 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
     g.clearLayers()
     const points: L.LatLngExpression[] = [[hotel.latitude, hotel.longitude]]
     if (here) {
-      points.push([here.latitude, here.longitude])
+      // the circle you drew: places outside it are not listed
+      L.circle([here.latitude, here.longitude], { radius: radiusKm(here.walkMin) * 1000, className: 'here-circle', interactive: false }).addTo(g)
+      // bounds from the centre and radius, which works before the map has a view
+      const b = L.latLng(here.latitude, here.longitude).toBounds(radiusKm(here.walkMin) * 2000)
+      points.push(b.getNorthWest(), b.getSouthEast())
       L.marker([here.latitude, here.longitude], {
         icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
         title: `Your pin: ${here.label}`, keyboard: false, zIndexOffset: 2000,

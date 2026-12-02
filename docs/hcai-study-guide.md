@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-30 of 117 principles applied, 38 tags in the code.
+30 of 117 principles applied, 39 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -40,7 +40,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-05 Match relevant social norms
 
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
-- `src/screens/JoinTrip.tsx:452` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
+- `src/screens/JoinTrip.tsx:468` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/screens/Swipe.tsx:88` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
 
 #### AMR-09 Support efficient correction
@@ -49,7 +49,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-10 Scope services when in doubt
 
-- `src/screens/Ranking.tsx:84` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
+- `src/screens/Ranking.tsx:87` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 
 #### AMR-11 Make clear why the system did what it did
 
@@ -68,7 +68,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### MM-01 Three models must line up
 
-- `src/state.ts:5` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
+- `src/state.ts:6` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
 
 #### MM-03 Make the AI's model of the user visible
 
@@ -77,13 +77,13 @@ analysis finding it answers. Edit this section by hand.
 #### MM-04 The model of the user is always incomplete
 
 - `src/data/local.ts:18` Local dishes are offered as one-tap ideas for this city, and only when at least one place in the data has them, so an idea never leads nowhere
-- `src/screens/JoinTrip.tsx:167` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
+- `src/screens/JoinTrip.tsx:183` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
 
 ### Errors and AI failure modes (L04 p.28 to 64)
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:233` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:239` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
 
 ### Norman's design principles (self-study week, Norman 2013)
 
@@ -124,7 +124,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:158` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:164` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
@@ -148,10 +148,11 @@ analysis finding it answers. Edit this section by hand.
 
 #### HCAI-02 High control and high automation together
 
+- `src/model/here.ts:16` A pin with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
 - `src/components/BrowseList.tsx:47` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
 - `src/components/HerePicker.tsx:35` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
-- `src/screens/Ranking.tsx:49` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
-- `src/screens/Ranking.tsx:68` The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
+- `src/screens/Ranking.tsx:52` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+- `src/screens/Ranking.tsx:71` The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
 
 ### Horvitz 1999, Principles of mixed-initiative user interfaces (reading, week 4)
 
@@ -163,7 +164,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:163` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:169` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 

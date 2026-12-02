@@ -17,6 +17,7 @@ import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseL
 import { PlaceSheet } from '../components/PlaceSheet'
 import { distanceKm, featuresOf } from '../model/features'
 import { HereChip, HereSheet, pinLabel } from '../components/HerePicker'
+import { DEFAULT_WALK, nearHere } from '../model/here'
 import { leadOf } from '../model/booking'
 import { ChevronIcon } from '../components/Icons'
 import '../styles/ranking.css'
@@ -44,7 +45,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     : base, [base, state.here, restaurants])
   const { members, weights, features, actor } = group
   const [picking, setPicking] = useState(false)
-  const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants) } })
+  const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: state.here?.walkMin ?? DEFAULT_WALK } })
+  // with a pin, only the places inside its circle are listed, ranked or shown on the map
+  const nearby = useMemo(() => nearHere(restaurants, state.here), [restaurants, state.here])
   const [view, setView] = useState<'list' | 'map'>('list')
   // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
@@ -64,19 +67,19 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     if (scope === 'mine')
       for (const b of BOOSTS) if (boosts.includes(b.id)) for (const f in b.weights) boost[f] = (boost[f] ?? 0) + b.weights[f]
     return {
-      restaurants, members: included, weights, features,
+      restaurants: nearby, members: included, weights, features,
       // @hcai HCAI-02 The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
       pinnedId: scope === 'group' ? state.pin?.restaurantId : null,
       boost: scope === 'mine' ? boost : undefined,
       rule: scope === 'group' ? state.rule : 'average',
     }
-  }, [restaurants, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope, boosts]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nearby, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope, boosts]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { ranked, blocked } = useMemo(() => rankGroup(input), [input])
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
   const openIndex = ranked.findIndex((r) => r.restaurant.id === openId)
   const openPlace = restaurants.find((r) => r.id === openId)
-  const browseOpen = useMemo(() => browsePlaces(restaurants, members, 'near', group.hotel).open, [restaurants, members, group.hotel])
+  const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
 
   // someone with nothing left to swipe is never waited for, or a short deck (strict diets) would block the ranking for good
   const places = groupPlaces(restaurants, members)
@@ -141,6 +144,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           </div>
 
           <HereChip here={state.here} stay={stay} onOpen={() => setPicking(true)} onReset={() => set({ here: null })} />
+          {state.here && nearby.length === 0 && (
+            <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {state.here.walkMin} min of your pin. Make the circle bigger or move the pin.</p>
+          )}
 
           <div className="stack" style={{ gap: 6 }}>
             <p className="label" id="rankfor-h">Rank for</p>
@@ -200,12 +206,12 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         {scope === 'browse' ? (
           view === 'list' ? (
             <div style={{ marginTop: 16 }}>
-              <BrowseList restaurants={restaurants} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
+              <BrowseList restaurants={nearby} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
             </div>
           ) : (
             <div style={{ flex: '1 0 auto', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
-              <p className="tiny muted">All {browseOpen.length} places your group can eat at. H is where you stay. Press and hold the map to drop your own pin.</p>
+              <p className="tiny muted">{state.here ? `${browseOpen.length} places inside your circle.` : `All ${browseOpen.length} places your group can eat at.`} H is where you stay. Press and hold the map to drop your own pin.</p>
             </div>
           )
         ) : view === 'list' ? (
@@ -282,7 +288,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
       </div>
       <AnimatePresence>
         {picking && (
-          <HereSheet here={state.here} stay={stay} restaurants={restaurants} onPick={(p) => set({ here: p })}
+          <HereSheet here={state.here} stay={stay} restaurants={restaurants} places={places} onChange={(here) => set({ here })}
             onReset={() => set({ here: null })} onClose={() => setPicking(false)} />
         )}
         {scope === 'browse' && openPlace && (

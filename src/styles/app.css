@@ -464,3 +464,8 @@ h1, h2, h3, p { margin: 0; }
 .here-sub { font-weight: 500; font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
 .here-reset { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink-2); }
 @media (prefers-color-scheme: dark) { .here-chip.on { background: #0b2a4a; color: #7cb8ff; } }
+/* the circle around your pin: soft blue fill, dashed edge */
+.here-circle { fill: #0a84ff; fill-opacity: 0.1; stroke: #0a84ff; stroke-width: 2; stroke-opacity: 0.7; stroke-dasharray: 6 5; }
+/* walking-radius slider */
+.range { width: 100%; height: 32px; accent-color: #0a84ff; margin: 0; }
+.range:disabled { opacity: 0.4; }

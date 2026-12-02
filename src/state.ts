@@ -1,5 +1,6 @@
-import type { Allergy, Budget, Diet, MustHave, PersonalTrip, Place, Stay, Swipe, TripPref } from './types'
+import type { Allergy, Budget, Diet, Here, MustHave, PersonalTrip, Stay, Swipe, TripPref } from './types'
 import type { GroupRule } from './model/rank'
+import { DEFAULT_WALK, MAX_WALK, MIN_WALK } from './model/here'
 
 /** Shared by the whole group. Whoever starts the trip sets it, people who join get it filled in. */
 // @hcai MM-01 The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
@@ -42,8 +43,8 @@ export interface State {
   swipes: Record<string, Swipe[]>
   muted: Record<string, string[]>
   pin: { restaurantId: string; by: string } | null
-  /** Where you are right now, if you dropped a pin. Walking times on Restaurants start here instead of the stay. Only on this phone, never shared. */
-  here: Place | null
+  /** Where you are right now, if you dropped a pin, and how far you want to walk from it. Only on this phone, never shared. */
+  here: Here | null
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -160,7 +161,8 @@ export function migrateState(raw: unknown): State {
     muted,
     pin: isObj(s.pin) ? s.pin : null,
     here: isObj(s.here) && typeof s.here.label === 'string' && Number.isFinite(s.here.latitude) && Number.isFinite(s.here.longitude)
-      ? { label: s.here.label, latitude: s.here.latitude as number, longitude: s.here.longitude as number } : null,
+      ? { label: s.here.label, latitude: s.here.latitude as number, longitude: s.here.longitude as number,
+          walkMin: Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK } : null,
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',
