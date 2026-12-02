@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import type { Member } from '../types'
 import type { MatchLevel } from '../model/explain'
 import { Avatar } from './Bits'
-import { CardsIcon, CheckIcon, ForkIcon, HeartIcon, XIcon } from './Icons'
+import { CheckIcon, ForkIcon, HeartIcon, XIcon } from './Icons'
 
 export type Reaction = MatchLevel | 'liked'
 
@@ -68,7 +68,7 @@ export function GroupTable({
           <>
             <Avatar member={m} size={seat} />
             {/* a tappable seat always shows its state: a check when the person counts, a cross when left out */}
-            {n !== undefined && <span className="gtable-count" title={`${n} ${n === 1 ? 'swipe' : 'swipes'}`}><CardsIcon size={10} strokeWidth={2.6} />{n}</span>}
+            {n !== undefined && <span className="gtable-count" title={`${n} ${n === 1 ? 'swipe' : 'swipes'}`}>{n}</span>}
             {isWaiting ? null : isOff ? (
               <span className="gtable-badge out" style={{ width: seat * 0.5, height: seat * 0.5 }}><XIcon size={seat * 0.3} strokeWidth={2.6} /></span>
             ) : interactive ? (

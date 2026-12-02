@@ -19,7 +19,7 @@ import { distanceKm, featuresOf } from '../model/features'
 import { HereChip, HereSheet, pinLabel } from '../components/HerePicker'
 import { DEFAULT_WALK, nearHere } from '../model/here'
 import { leadOf } from '../model/booking'
-import { ChevronIcon } from '../components/Icons'
+import { CardsIcon, ChevronIcon } from '../components/Icons'
 import '../styles/ranking.css'
 
 const BOOSTS: { id: string; label: string; weights: Weights }[] = [
@@ -167,9 +167,17 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             <section className="rk-who" aria-label="Who counts in this ranking">
               {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
               {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
-              <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
-                counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
-                seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${confidence(m.swipes.length).label}, ${waitingIds.includes(m.id) ? 'not enough swipes yet, tap for options' : excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
+              <div className="rk-table-wrap">
+                {/* a key in the corner, like a map legend: the badge is a swipe count, white means few, purple means enough */}
+                <div className="swipe-key" aria-hidden="true">
+                  <span className="swipe-key-row"><span className="swipe-key-badge"><CardsIcon size={13} strokeWidth={2.4} /></span>swipes</span>
+                  <span className="swipe-key-scale" />
+                  <span className="swipe-key-ends"><span>0</span><span>20+</span></span>
+                </div>
+                <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
+                  counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
+                  seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${confidence(m.swipes.length).label}, ${waitingIds.includes(m.id) ? 'not enough swipes yet, tap for options' : excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
+              </div>
               <p className="sr-only" role="status">{out.length === 0 ? 'Everyone counts' : `Without ${out.map(nameOf).join(' and ')}`}</p>
               {waitingNames.length > 0 && (
                 <p className="tiny muted" style={{ textAlign: 'center' }}>
