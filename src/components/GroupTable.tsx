@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import type { Member } from '../types'
 import type { MatchLevel } from '../model/explain'
 import { Avatar } from './Bits'
+import { confidence } from '../model/learn'
 import { CheckIcon, ForkIcon, HeartIcon, XIcon } from './Icons'
 
 export type Reaction = MatchLevel | 'liked'
@@ -31,11 +32,15 @@ interface Props {
   center?: ReactNode
   /** Accessible name of the whole table when seats are buttons. */
   label?: string
+  /** Swipe count per member, shown top right of the seat and coloured by how sure the app is. */
+  counts?: Record<string, number>
+  /** Members waiting for enough swipes: greyed like a left-out seat, but without the cross. */
+  waiting?: string[]
 }
 
 /** The group seen from above: everyone around one table, the dish in question in the middle. */
 export function GroupTable({
-  members, size, seat = 32, plate, reactions = {}, animateKey = '', plateKey, onSeat, off = [], tags, seatLabel, center, label,
+  members, size, seat = 32, plate, reactions = {}, animateKey = '', plateKey, onSeat, off = [], tags, seatLabel, center, label, counts, waiting = [],
 }: Props) {
   const radius = size / 2 - seat / 2 - 2
   const table = size - seat * 2 + seat * 0.5
@@ -57,12 +62,15 @@ export function GroupTable({
         const y = size / 2 + radius * Math.sin(angle) - seat / 2
         const r = reactions[m.id]
         const warm = r === 'liked' || r === 'strong' || r === 'good'
-        const isOff = off.includes(m.id)
+        const isWaiting = waiting.includes(m.id)
+        const isOff = off.includes(m.id) || isWaiting
+        const n = counts?.[m.id]
         const body = (
           <>
             <Avatar member={m} size={seat} />
             {/* a tappable seat always shows its state: a check when the person counts, a cross when left out */}
-            {isOff ? (
+            {n !== undefined && <span className={`gtable-count ${confidence(n).level}`}>{n}</span>}
+            {isWaiting ? null : isOff ? (
               <span className="gtable-badge out" style={{ width: seat * 0.5, height: seat * 0.5 }}><XIcon size={seat * 0.3} strokeWidth={2.6} /></span>
             ) : interactive ? (
               <span className="gtable-badge in" style={{ width: seat * 0.5, height: seat * 0.5 }}><CheckIcon size={seat * 0.32} strokeWidth={2.8} /></span>
@@ -75,7 +83,7 @@ export function GroupTable({
           </>
         )
         return (
-          <motion.div key={`${m.id}-${animateKey}-${r ?? ''}`} className={isOff ? 'gtable-seat off' : 'gtable-seat'}
+          <motion.div key={`${m.id}-${animateKey}-${r ?? ''}`} className={isWaiting ? 'gtable-seat off waiting' : isOff ? 'gtable-seat off' : 'gtable-seat'}
             style={{ left: x, top: y, width: seat, height: seat }}
             initial={{ scale: animateKey || r ? 0.5 : 1 }} animate={{ scale: r === 'liked' ? [0.5, 1.3, 1] : 1 }}
             transition={{ delay: animateKey ? 0.15 + i * 0.08 : 0, type: r === 'liked' ? 'tween' : 'spring', stiffness: 300, damping: 16, duration: 0.45 }}>

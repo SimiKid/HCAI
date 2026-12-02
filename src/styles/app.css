@@ -484,3 +484,13 @@ h1, h2, h3, p { margin: 0; }
 }
 .view-toggle button[aria-pressed='true'] { color: var(--crimson-text); font-weight: 700; }
 .view-toggle button + button::before { content: '·'; margin-right: 10px; color: var(--ink-2); font-weight: 400; }
+/* where walking times start, with a clear button to change it */
+.here-bar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: var(--r-card); background: var(--surface); color: var(--ink-2); }
+.here-bar.on { background: #e5f1ff; color: #0a5bc4; }
+.here-where { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.here-bar .here-text { color: var(--ink); font-weight: 600; font-size: 0.9375rem; }
+.here-bar.on .here-text { color: #0a5bc4; }
+.here-bar .here-sub { font-size: 0.75rem; font-weight: 500; opacity: 1; }
+.here-bar .here-change { flex: none; background: var(--bg); color: var(--ink); min-height: 40px; padding: 0 14px; }
+.here-bar .here-reset { width: 36px; height: 36px; background: transparent; color: inherit; }
+@media (prefers-color-scheme: dark) { .here-bar.on { background: #0b2a4a; color: #7cb8ff; } .here-bar.on .here-text { color: #7cb8ff; } }

@@ -4,7 +4,7 @@ import type { Here, LatLng, Place, Restaurant } from '../types'
 import { distanceKm } from '../model/features'
 import { DEFAULT_WALK, MAX_WALK, MIN_WALK, nearHere, radiusKm } from '../model/here'
 import { StayMap } from '../screens/JoinTrip'
-import { ChevronIcon, PinIcon, XIcon } from './Icons'
+import { PinIcon, XIcon } from './Icons'
 
 /** A name for a dropped pin: the neighbourhood of the nearest place in the data, so it reads like a map app. */
 export function pinLabel(p: LatLng, restaurants: Restaurant[]): string {
@@ -16,18 +16,18 @@ export function pinLabel(p: LatLng, restaurants: Restaurant[]): string {
 /** The one-line chip on Restaurants: where walking times start right now, and the radius. A tap opens the picker. */
 export function HereChip({ here, stay, onOpen, onReset }: { here: Here | null; stay: Place; onOpen: () => void; onReset: () => void }) {
   return (
-    <div className="here-row">
-      <button type="button" className={here ? 'here-chip on' : 'here-chip'} onClick={onOpen} aria-haspopup="dialog">
-        <PinIcon size={16} />
-        <span className="here-text">{here ? here.label : `Near ${stay.label}`}</span>
-        <span className="here-sub">{here ? `${here.walkMin} min walk` : 'Your stay · drop a pin'}</span>
-        <ChevronIcon size={14} style={{ transform: 'rotate(90deg)' }} />
-      </button>
+    <div className={here ? 'here-bar on' : 'here-bar'}>
+      <PinIcon size={18} />
+      <span className="grow here-where">
+        <span className="here-text">{here ? here.label : stay.label}</span>
+        <span className="here-sub">{here ? `Your pin · ${here.walkMin} min walk` : 'Your stay'}</span>
+      </span>
       {here && (
         <button type="button" className="here-reset" onClick={onReset} aria-label={`Remove your pin, back to your stay ${stay.label}`}>
           <XIcon size={16} />
         </button>
       )}
+      <button type="button" className="btn slim here-change" onClick={onOpen} aria-haspopup="dialog">Change location</button>
     </div>
   )
 }

@@ -63,11 +63,15 @@ All listed features are in scope for the prototype.
      same day", "Book a day ahead", "Book before you go"). One switch, "Book
      early first", groups the list by that, earliest first, and keeps the
      group order inside each group.
-   - Group progress: who the app has a clear picture of (20 swipes), and a
-     nudge for the others. A small one-line row, closed by default.
+   - Group progress lives on the table: every seat shows its swipe count top
+     right, grey under 8 (rough guess), lavender to 19, green from 20 (clear
+     picture). Someone under 8 sits greyed and is left out of the ranking by
+     default; a line names who. Tapping a grey seat opens "Not enough swipes
+     yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
+     When nobody has 8 yet, everyone counts and the list is a shortlist.
    - The user can re-rank the list with their own preferences.
    - Map view of the results.
-   - "Near your stay" chip at the top: tap to drop your own pin on a map, or
+   - Location bar at the top with a "Change location" button: drop your own pin on a map, or
      press and hold the results map. A slider sets how far you want to walk
      (5 to 30 min, default 15); the circle shows on both maps and only places
      inside it are listed in Group, Me and Browse all. Walking times, "near"

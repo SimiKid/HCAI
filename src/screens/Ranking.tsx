@@ -6,10 +6,10 @@ import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, LEAD_LABEL } from '../model/booking'
 import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
-import { InfoHeading, Segmented, Switch } from '../components/Bits'
+import { InfoHeading, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
 import { TooEarly } from '../components/FrontRunner'
-import { GroupProgress } from '../components/GroupProgress'
+import { useNudge, WaitingSheet } from '../components/Waiting'
 import { GroupTable } from '../components/GroupTable'
 import { WhySheet } from '../components/WhySheet'
 import { MapView } from '../components/MapView'
@@ -59,7 +59,17 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const [showRough, setShowRough] = useState(false)
   const [showRule, setShowRule] = useState(false)
 
-  const included = scope === 'mine' ? [actor] : members.filter((m) => !excluded.includes(m.id))
+  // someone with nothing left to swipe is never waited for, or a short deck (strict diets) would block the ranking for good
+  const places = groupPlaces(restaurants, members)
+  const left = (m: Member) => leftToSwipe(m, places)
+  // fewer than 8 swipes: greyed at the table and left out until the app knows them, unless someone counts them anyway.
+  // When nobody has enough yet, everyone counts and the list stays a shortlist (see tooEarly).
+  const [forcedIn, setForcedIn] = useState<string[]>([])
+  const [waitingOpen, setWaitingOpen] = useState<string | null>(null)
+  const { nudge, nudged, status: nudgeStatus } = useNudge(base.features)
+  const lowIds = members.filter((m) => confidence(m.swipes.length).level === 'low' && left(m) > 0 && !forcedIn.includes(m.id)).map((m) => m.id)
+  const waitingIds = members.every((m) => lowIds.includes(m.id) || excluded.includes(m.id)) ? [] : lowIds
+  const included = scope === 'mine' ? [actor] : members.filter((m) => !excluded.includes(m.id) && !waitingIds.includes(m.id))
   const party = scope === 'mine' ? members.length : included.length
 
   const input: RankInput = useMemo(() => {
@@ -82,9 +92,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const countLabel = (n: number) => (state.here ? `${n} ${n === 1 ? 'place' : 'places'} in your circle` : `All ${n} places`)
   const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
 
-  // someone with nothing left to swipe is never waited for, or a short deck (strict diets) would block the ranking for good
-  const places = groupPlaces(restaurants, members)
-  const left = (m: Member) => leftToSwipe(m, places)
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
   const waiting = scope === 'group' ? included.filter((m) => confidence(m.swipes.length).level === 'low' && left(m) > 0) : []
   const tooEarly = waiting.length > 0 && !ranked[0]?.pinned
@@ -121,9 +128,13 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   }
 
   const toggleMember = (id: string) => {
+    if (waitingIds.includes(id)) return setWaitingOpen(id)
     const next = excluded.includes(id) ? excluded.filter((x) => x !== id) : [...excluded, id]
-    if (next.length < members.length) setExcluded(next) // at least one member stays in
+    // at least one member stays in
+    if (members.filter((m) => !next.includes(m.id) && !waitingIds.includes(m.id)).length > 0) setExcluded(next)
   }
+  const waitingNames = members.filter((m) => waitingIds.includes(m.id)).map((m) => (m.id === 'me' ? 'you' : m.name))
+  const waitingMember = members.find((m) => m.id === waitingOpen)
   const nameOf = (m: Member) => (m.id === 'me' ? 'You' : m.name)
   const out = members.filter((m) => excluded.includes(m.id))
 
@@ -152,11 +163,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
           </div>
 
-          {/* who the app has a clear picture of comes first: it says how far to trust everything below */}
-          {scope === 'group' && (
-            <GroupProgress members={included} features={base.features} actorId={actor.id} left={left} onSwipeMore={goToSwipe} />
-          )}
-
           {scope === 'group' && (
             <section className="rk-who" aria-labelledby="who-h">
               {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
@@ -166,8 +172,17 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               </div>
               {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
               <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
-                seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
+                counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
+                seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${confidence(m.swipes.length).label}, ${waitingIds.includes(m.id) ? 'not enough swipes yet, tap for options' : excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
               <p className="sr-only" role="status">{out.length === 0 ? 'Everyone counts' : `Without ${out.map(nameOf).join(' and ')}`}</p>
+              {waitingNames.length > 0 && (
+                <p className="tiny muted" style={{ textAlign: 'center' }}>
+                  {waitingNames.length === 1 && waitingNames[0] === 'you'
+                    ? 'Ranked without you until you have 8 swipes. Tap your grey seat for options.'
+                    : `Ranked without ${listNames(waitingNames)} until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes. Tap a grey seat to nudge.`}
+                </p>
+              )}
+              {nudgeStatus && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{nudgeStatus}</p>}
               <button className="rk-rule" aria-expanded={showRule} aria-controls="rule-panel" onClick={() => setShowRule(!showRule)}>
                 {RULE_LABEL[state.rule]}<ChevronIcon size={14} style={{ transform: showRule ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
               </button>
@@ -293,6 +308,11 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         )}
       </div>
       <AnimatePresence>
+        {waitingMember && (
+          <WaitingSheet member={waitingMember} isYou={waitingMember.id === actor.id} nudged={nudged.includes(waitingMember.id)}
+            onNudge={() => nudge(waitingMember)} onSwipeMore={goToSwipe}
+            onCountAnyway={() => setForcedIn([...forcedIn, waitingMember.id])} onClose={() => setWaitingOpen(null)} />
+        )}
         {picking && (
           <HereSheet here={state.here} stay={stay} restaurants={restaurants} places={places} onChange={(here) => set({ here })}
             onReset={() => set({ here: null })} onClose={() => setPicking(false)} />
