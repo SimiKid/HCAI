@@ -54,7 +54,7 @@ export function Welcome() {
         <p className="welcome-brand"><ForkIcon size={18} />Forkcast</p>
         <h1 className="welcome-title">Dinner,<br />decided <em>together.</em></h1>
         {/* @hcai AMR-01 The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for */}
-        <p className="welcome-tagline">Learns your taste. Guides your group.</p>
+        <p className="welcome-tagline">Let AI learn your taste and guide your group</p>
         <ol className="welcome-steps" aria-label="How it works">
           <li><CardsIcon size={22} />Everyone swipes</li>
           <li><HeartIcon size={22} />Tastes add up</li>
