@@ -112,7 +112,6 @@ function PersonFields() {
   return (
     <>
       <div className="field">
-        <span className="label" id="avatar-label">Choose your avatar</span>
         <div className="avatar-stage">
           <motion.span key={state.avatar} className="avatar-big" style={{ background: character?.bg ?? 'var(--surface)' }}
             initial={{ scale: 0.7, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 14 }}>
@@ -132,7 +131,7 @@ function PersonFields() {
         </div>
         {choosing && (
           <>
-            <div className="avatar-grid" role="radiogroup" aria-labelledby="avatar-label">
+            <div className="avatar-grid" role="radiogroup" aria-label="Your avatar">
               {CHARACTERS.map((c) => (
                 <button key={c.id} type="button" role="radio" aria-checked={character?.id === c.id} aria-label={c.label}
                   className="avatar-pick" style={{ background: c.bg }} onClick={() => pick(c.id, accessory)}>
