@@ -12,6 +12,8 @@ interface Page {
   /** Where in the app this happens, shown as a small tag. */
   where?: { label: string; Icon: typeof CardsIcon }
   title: string
+  /** Charles first acknowledges what you just told him. {name} is the member's first name. */
+  ack?: string
   /** What Charles says, in short sentences. */
   says: string[]
 }
@@ -30,10 +32,12 @@ const PAGES: Page[] = [
   {
     where: { label: 'Our trip', Icon: GroupIcon },
     title: 'Then, start or join a trip',
+    ack: 'Great, {name}, that is all I need about you. Now to the next point!',
     says: ['Travel with friends, or plan it yourself.', 'Join with an invite or a trip code, or start a new trip.'],
   },
   {
     where: { label: 'Swipe', Icon: CardsIcon },
+    ack: 'Great, I have noted your wishes. Now to the next point!',
     title: 'Swipe, and I learn your taste',
     says: ['I show you restaurants. You like them, skip them, or say you don\'t mind.', 'With every swipe I know your taste a little better.'],
   },
@@ -100,7 +104,7 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
               <h1 className={first ? 'intro-title first' : 'intro-title'}>{page.title}</h1>
               {/* what Charles says: one bubble per sentence, popping in one after another from his side */}
               <div className="intro-bubbles">
-                {page.says.map((line, n) => (
+                {[...(page.ack ? [page.ack.replace('{name}', state.name.trim() || 'my friend')] : []), ...page.says].map((line, n) => (
                   <motion.p key={line} className={n === 0 ? 'intro-bubble tail' : 'intro-bubble'}
                     initial={{ opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ type: 'spring', bounce: 0.25, duration: 0.45, delay: 0.15 + n * 0.35 }}>
