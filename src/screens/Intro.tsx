@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import type { State } from '../state'
 import { TRIP_CITY } from '../data/local'
 import { Charles } from '../components/Charles'
-import { BackButton } from '../components/Bits'
+import { BackButton, StepBar } from '../components/Bits'
 import { CardsIcon, GroupIcon, ListIcon, UserIcon } from '../components/Icons'
 import '../styles/setup.css'
 
@@ -62,11 +62,11 @@ const WISHES: Page = {
   says: ['Wonderful choice. I know some lovely places there.', 'Do you have any wishes for this trip? Paella, a cosy place, a budget?', 'Tell me on the next page. It stays between you and me.'],
 }
 
-const PARTS: Record<'me' | 'trip' | 'wishes' | 'app', { pages: Page[]; back: Stage | 'trip-or-invite'; next: Stage; go: string }> = {
-  me: { pages: PAGES.slice(0, 2), back: 'welcome', next: 'profile', go: 'Create my profile' },
-  trip: { pages: PAGES.slice(2, 3), back: 'profile', next: 'trip', go: 'Set up my trip' },
-  wishes: { pages: [WISHES], back: 'trip-or-invite', next: 'details', go: 'Tell Charles my wishes' },
-  app: { pages: PAGES.slice(3), back: 'details', next: 'ready', go: "Let's go" },
+const PARTS: Record<'me' | 'trip' | 'wishes' | 'app', { pages: Page[]; back: Stage | 'trip-or-invite'; next: Stage; go: string; step: number }> = {
+  me: { pages: PAGES.slice(0, 2), back: 'welcome', next: 'profile', go: 'Create my profile', step: 1 },
+  trip: { pages: PAGES.slice(2, 3), back: 'profile', next: 'trip', go: 'Set up my trip', step: 2 },
+  wishes: { pages: [WISHES], back: 'trip-or-invite', next: 'details', go: 'Tell Charles my wishes', step: 3 },
+  app: { pages: PAGES.slice(3), back: 'details', next: 'ready', go: "Let's go", step: 4 },
 }
 
 /**
@@ -75,7 +75,7 @@ const PARTS: Record<'me' | 'trip' | 'wishes' | 'app', { pages: Page[]; back: Sta
  */
 export function Intro({ part }: { part: keyof typeof PARTS }) {
   const { state, set } = useStore()
-  const { pages, back: backTo, next, go } = PARTS[part]
+  const { pages, back: backTo, next, go, step } = PARTS[part]
   // whoever started the trip came from the invite step, a joiner from the trip step
   const back: Stage = backTo === 'trip-or-invite' ? (state.trip.role === 'owner' ? 'invite' : 'trip') : backTo
   const [i, setI] = useState(0)
@@ -86,9 +86,14 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
   return (
     <div className="screen-form intro">
       <div className="screen intro-screen">
-        <div className="row between">
-          <BackButton onClick={() => (i === 0 ? set({ stage: back }) : setI(i - 1))} />
-          {!last && <button type="button" className="link" onClick={done}>Skip</button>}
+        {/* the same step bar and line as the form screens, so Charles and the forms read as one flow of four steps */}
+        <div className="stack" style={{ gap: 8 }}>
+          <div className="row between">
+            <BackButton onClick={() => (i === 0 ? set({ stage: back }) : setI(i - 1))} />
+            {!last && <button type="button" className="link" onClick={done}>Skip</button>}
+          </div>
+          <StepBar step={step} />
+          <p className="eyebrow">Step {step} of 4</p>
         </div>
 
         <div className="intro-body">
@@ -117,9 +122,6 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
         </div>
       </div>
       <div className="screen-foot stack" style={{ gap: 12 }}>
-        <div className="intro-dots" role="img" aria-label={`Step ${i + 1} of ${pages.length}`} style={pages.length < 2 ? { visibility: 'hidden' } : undefined}>
-          {pages.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}
-        </div>
         <button className="btn primary" onClick={() => (last ? done() : setI(i + 1))}>{last ? go : 'Next'}</button>
       </div>
     </div>

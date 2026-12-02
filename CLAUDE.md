@@ -21,6 +21,11 @@ All listed features are in scope for the prototype.
      decide, I help you book" (he only suggests, can be wrong, says why, can
      be overruled), then "You are all set". Back, Skip and Next.
 
+   - One step counter for all of setup, the same bar and "Step N of 4" line
+     on Charles pages and form screens: 1 you (Charles, profile), 2 trip
+     (Charles, start or join, invite), 3 wishes (Charles, wishes and budget),
+     4 how it works (Charles on swiping, ranking, booking, then "all set").
+
 1. Create a profile
    - Questions about the user.
    - Core person information: allergies, diets.

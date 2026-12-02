@@ -6,7 +6,7 @@ import { confidence, tasteProfile } from '../model/learn'
 import { featureLabel } from '../model/features'
 import { motion } from 'framer-motion'
 import { ACCESSORIES, CHARACTERS, FoodAvatar, avatarId, avatarParts } from '../components/FoodAvatar'
-import { Avatar, StepBar, Switch, swipes, tripDates } from '../components/Bits'
+import { Avatar, BackButton, StepBar, Switch, swipes, tripDates } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { CharlesFloat } from '../components/Charles'
 import { ConfidenceDots } from '../components/ConfidenceDots'
@@ -188,6 +188,7 @@ export function ProfileSetup() {
       <div className="screen">
         <div className="stack" style={{ gap: 24 }}>
           <div className="stack" style={{ gap: 8, paddingRight: 72 }}>
+            <BackButton onClick={() => set({ stage: 'intro' })} />
             <StepBar step={1} />
             <p className="eyebrow">Step 1 of 4</p>
             <h1 className="title">Tell Charles about you and your diet</h1>
