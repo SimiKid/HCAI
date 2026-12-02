@@ -63,6 +63,9 @@ All listed features are in scope for the prototype.
      same day", "Book a day ahead", "Book before you go"). One switch, "Book
      early first", groups the list by that, earliest first, and keeps the
      group order inside each group.
+   - The group table is closed by default: one row of small faces (rims in
+     their swipe colour, left-out faces grey) with "4 of 5 count" and the
+     fairness rule; a tap opens the full table.
    - Group progress lives on the table: every seat shows its swipe count top
      right; badge and avatar rim go from white at 0 swipes to full purple at
      20 (clear picture), in proportion. Someone under 8 sits greyed and is left out of the ranking by

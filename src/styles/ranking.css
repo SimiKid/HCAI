@@ -102,3 +102,19 @@
 .swipe-key { position: absolute; left: 0; top: 4px; display: flex; flex-direction: column; gap: 5px; white-space: nowrap; font-size: 0.6875rem; color: var(--ink-2); font-weight: 600; }
 .swipe-key-row { display: inline-flex; align-items: center; gap: 5px; line-height: 1.2; }
 .swipe-key-badge { display: inline-grid; place-items: center; flex: none; width: 24px; height: 18px; border-radius: 8px; background: var(--lav-ink); color: #fff; }
+/* the group, closed: one row of faces (rims in their swipe colour, left-out faces grey) and who counts */
+.rk-who { align-items: stretch; padding-top: 0; }
+.rk-who-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px;
+  border: 0; border-radius: var(--r-card); background: var(--surface); text-align: left; color: inherit; font: inherit;
+}
+.rk-who-head[aria-expanded='true'] { border-radius: var(--r-card) var(--r-card) 0 0; }
+.rk-faces { display: flex; flex: none; }
+.rk-face { --conf: color-mix(in srgb, var(--lav-ink) var(--fill, 0%), #fff); margin-left: -6px; border-radius: 50%; }
+.rk-face:first-child { margin-left: 0; }
+.rk-face .avatar { box-shadow: 0 0 0 2px var(--conf), 0 0 0 4px var(--surface) !important; }
+.rk-face.off .avatar { filter: grayscale(1); opacity: 0.45; }
+.rk-who-sum { display: flex; flex-direction: column; line-height: 1.25; }
+.rk-who-body { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0 14px; background: var(--surface); border-radius: 0 0 var(--r-card) var(--r-card); margin-top: -10px; }
+.rk-who-body .rk-table-wrap { padding: 0 10px; }
+.rk-who-body #rule-panel { align-self: stretch; padding: 0 14px; }

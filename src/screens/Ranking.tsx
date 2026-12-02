@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
@@ -6,7 +6,7 @@ import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, LEAD_LABEL } from '../model/booking'
 import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
-import { InfoHeading, Segmented, Switch, listNames } from '../components/Bits'
+import { Avatar, InfoHeading, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
 import { TooEarly } from '../components/FrontRunner'
 import { useNudge, WaitingSheet } from '../components/Waiting'
@@ -40,6 +40,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     : { ...base, hotel: here, features: Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, here)])) }, [base, here, restaurants])
   const { members, weights, features, actor } = group
   const [editingHere, setEditingHere] = useState(false)
+  const [tableOpen, setTableOpen] = useState(false)
   // what to go back to on Cancel
   const [beforeEdit, setBeforeEdit] = useState<State['here']>(null)
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
@@ -151,39 +152,59 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
           {scope === 'group' && (
             <section className="rk-who" aria-label="Who counts in this ranking">
-              {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
-              {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
-              <div className="rk-table-wrap">
-                {/* a key in the corner, like a map legend: the number on a seat is that person's swipes */}
-                <div className="swipe-key" aria-hidden="true">
-                  <span className="swipe-key-row"><span className="swipe-key-badge"><CardsIcon size={13} strokeWidth={2.4} /></span>Number of swipes</span>
-                </div>
-                <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
-                  counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
-                  seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${confidence(m.swipes.length).label}, ${waitingIds.includes(m.id) ? 'not enough swipes yet, tap for options' : excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
-              </div>
-              <p className="sr-only" role="status">{out.length === 0 ? 'Everyone counts' : `Without ${out.map(nameOf).join(' and ')}`}</p>
-              {waitingNames.length > 0 && (
-                <p className="tiny muted" style={{ textAlign: 'center' }}>
-                  {waitingNames.length === 1 && waitingNames[0] === 'you'
-                    ? 'Ranked without you until you have 8 swipes. Tap your grey seat for options.'
-                    : `Ranked without ${listNames(waitingNames)} until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes. Tap a grey seat to nudge.`}
-                </p>
-              )}
-              {nudgeStatus && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{nudgeStatus}</p>}
-              <button className="rk-rule" aria-expanded={showRule} aria-controls="rule-panel" onClick={() => setShowRule(!showRule)}>
-                {RULE_LABEL[state.rule]}<ChevronIcon size={14} style={{ transform: showRule ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+              {/* closed by default: one row with the faces and who counts; a tap opens the table */}
+              <button type="button" className="rk-who-head" aria-expanded={tableOpen} aria-controls="rk-table" onClick={() => setTableOpen(!tableOpen)}>
+                <span className="rk-faces" aria-hidden="true">
+                  {members.map((m) => (
+                    <span key={m.id} className={excluded.includes(m.id) || waitingIds.includes(m.id) ? 'rk-face off' : 'rk-face'}
+                      style={{ '--fill': `${Math.round(Math.min(1, m.swipes.length / 20) * 100)}%` } as CSSProperties}>
+                      <Avatar member={m} size={30} />
+                    </span>
+                  ))}
+                </span>
+                <span className="grow rk-who-sum">
+                  <span className="strong">{included.length === members.length ? 'Everyone counts' : `${included.length} of ${members.length} count`}</span>
+                  <span className="tiny muted">{RULE_LABEL[state.rule]}</span>
+                </span>
+                <ChevronIcon size={18} style={{ flex: 'none', transform: tableOpen ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
               </button>
-              {showRule && (
-                <div className="stack" id="rule-panel" style={{ gap: 6 }}>
-                  <p className="label">How the group is counted</p>
-                  <Segmented label="How the group is counted" value={state.rule} onChange={(rule) => set({ rule })}
-                    options={[{ value: 'average', label: RULE_LABEL.average }, { value: 'least-misery', label: RULE_LABEL['least-misery'] }]} />
-                  <p className="tiny muted">
-                    {state.rule === 'average'
-                      ? 'The highest average wins, even if one of you is lukewarm about it.'
-                      : 'A place only counts as much as it suits the least happy person.'}
-                  </p>
+              {tableOpen && (
+                <div className="rk-who-body" id="rk-table">
+                  {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
+                  {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
+                  <div className="rk-table-wrap">
+                    {/* a key in the corner, like a map legend: the number on a seat is that person's swipes */}
+                    <div className="swipe-key" aria-hidden="true">
+                      <span className="swipe-key-row"><span className="swipe-key-badge"><CardsIcon size={13} strokeWidth={2.4} /></span>Number of swipes</span>
+                    </div>
+                    <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
+                      counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
+                      seatLabel={(m) => `${nameOf(m)}, ${m.swipes.length} swipes, ${confidence(m.swipes.length).label}, ${waitingIds.includes(m.id) ? 'not enough swipes yet, tap for options' : excluded.includes(m.id) ? 'left out, tap to bring back' : 'counts, tap to leave out'}`} />
+                  </div>
+                  <p className="sr-only" role="status">{out.length === 0 ? 'Everyone counts' : `Without ${out.map(nameOf).join(' and ')}`}</p>
+                  {waitingNames.length > 0 && (
+                    <p className="tiny muted" style={{ textAlign: 'center' }}>
+                      {waitingNames.length === 1 && waitingNames[0] === 'you'
+                        ? 'Ranked without you until you have 8 swipes. Tap your grey seat for options.'
+                        : `Ranked without ${listNames(waitingNames)} until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes. Tap a grey seat to nudge.`}
+                    </p>
+                  )}
+                  {nudgeStatus && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{nudgeStatus}</p>}
+                  <button className="rk-rule" aria-expanded={showRule} aria-controls="rule-panel" onClick={() => setShowRule(!showRule)}>
+                    {RULE_LABEL[state.rule]}<ChevronIcon size={14} style={{ transform: showRule ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+                  </button>
+                  {showRule && (
+                    <div className="stack" id="rule-panel" style={{ gap: 6 }}>
+                      <p className="label">How the group is counted</p>
+                      <Segmented label="How the group is counted" value={state.rule} onChange={(rule) => set({ rule })}
+                        options={[{ value: 'average', label: RULE_LABEL.average }, { value: 'least-misery', label: RULE_LABEL['least-misery'] }]} />
+                      <p className="tiny muted">
+                        {state.rule === 'average'
+                          ? 'The highest average wins, even if one of you is lukewarm about it.'
+                          : 'A place only counts as much as it suits the least happy person.'}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
