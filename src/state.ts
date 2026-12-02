@@ -28,6 +28,9 @@ export interface State {
   avatar: string
   diets: Diet[]
   allergies: Allergy[]
+  /** Diets and allergies in the member's own words ('kosher', 'sesame'). Places do not list them, so they cannot hide places. */
+  customDiets: string[]
+  customAllergies: string[]
   trip: TripState
   /** Earlier trips, newest first. One trip is active at a time. */
   pastTrips: PastTrip[]
@@ -59,6 +62,8 @@ export const initialState: State = {
   avatar: '',
   diets: [],
   allergies: [],
+  customDiets: [],
+  customAllergies: [],
   trip: { code: '', role: 'guest', stay: { kind: 'area', id: 'gotic' }, from: '2026-11-20', to: '2026-11-23' },
   pastTrips: [],
   personal: {},
@@ -141,6 +146,8 @@ export function migrateState(raw: unknown): State {
     avatar: typeof s.avatar === 'string' ? s.avatar : '',
     diets: Array.isArray(s.diets) ? s.diets : [],
     allergies: Array.isArray(s.allergies) ? s.allergies : [],
+    customDiets: strings(s.customDiets),
+    customAllergies: strings(s.customAllergies),
     trip: migrateTrip(oldTrip),
     pastTrips,
     personal,

@@ -78,3 +78,22 @@
 .idea:active { transform: scale(0.96); background: var(--surface-2); }
 .private-box .picked { background: var(--bg); }
 .private-box .idea { background: rgba(255, 255, 255, 0.55); }
+
+/* diet and allergy picker: an even grid that fills the width, own entries, and "+ Add" that opens a field in place */
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.pick {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0 8px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink);
+  font: inherit; font-size: 0.875rem; font-weight: 500; text-align: center;
+  transition: transform 100ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.pick:active { transform: scale(0.96); }
+.pick[aria-pressed='true'] { background: var(--crimson); border-color: var(--crimson); color: var(--on-crimson); font-weight: 600; }
+.pick.own { background: var(--crimson-soft); border-color: transparent; color: var(--crimson-text); font-weight: 600; padding-right: 2px; }
+.pick-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-x { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 0; border-radius: 50%; background: none; color: inherit; }
+.pick.add { border-style: dashed; color: var(--ink-2); background: transparent; }
+.pick.add span { font-weight: 600; }
+.pick-input { grid-column: 1 / -1; display: flex; gap: 8px; }
+.pick-input .input { flex: 1; min-width: 0; }
+.pick-input .btn { width: auto; flex: none; }

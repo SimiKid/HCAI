@@ -65,7 +65,7 @@ export function TripScreen() {
                     <p className="strong">{m.id === 'me' ? `${m.name} (you)` : m.name}</p>
                     <p className="small muted">
                       {m.id === 'me'
-                        ? cap([...m.diets, ...m.allergies.map((a) => `no ${a}`)].join(', ')) || 'No restrictions'
+                        ? cap([...m.diets, ...(m.customDiets ?? []), ...[...m.allergies, ...(m.customAllergies ?? [])].map((a) => `no ${a}`)].join(', ')) || 'No restrictions'
                         : m.sharesReasons ? 'Shares their reasons' : 'Keeps their reasons private'}
                     </p>
                   </div>

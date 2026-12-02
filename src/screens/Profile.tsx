@@ -6,7 +6,7 @@ import { confidence, tasteProfile } from '../model/learn'
 import { featureLabel } from '../model/features'
 import { motion } from 'framer-motion'
 import { ACCESSORIES, CHARACTERS, FoodAvatar, avatarId, avatarParts } from '../components/FoodAvatar'
-import { Avatar, ChipToggle, StepBar, Switch, swipes, tripDates } from '../components/Bits'
+import { Avatar, StepBar, Switch, swipes, tripDates } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 
@@ -25,7 +25,82 @@ const ALLERGIES: { value: Allergy; label: string }[] = [
   { value: 'eggs', label: 'Eggs' },
 ]
 
-const pickOne = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)]
+// words people type for an option that already exists: typing one switches that option on instead of adding a copy
+const DIET_ALIASES: Record<string, Diet> = {
+  veggie: 'vegetarian', 'plant-based': 'vegan', 'plant based': 'vegan', pescetarian: 'pescatarian',
+  coeliac: 'gluten-free', celiac: 'gluten-free', 'no gluten': 'gluten-free',
+}
+const ALLERGY_ALIASES: Record<string, Allergy> = {
+  peanut: 'nuts', peanuts: 'nuts', nut: 'nuts', 'tree nuts': 'nuts', almonds: 'nuts', hazelnuts: 'nuts',
+  milk: 'dairy', lactose: 'dairy', egg: 'eggs', wheat: 'gluten', coeliac: 'gluten', celiac: 'gluten',
+  shrimp: 'shellfish', prawns: 'shellfish', crab: 'shellfish', lobster: 'shellfish', mussels: 'shellfish',
+}
+
+/**
+ * The fixed options as an even grid of toggles, then the member's own entries, then a "+ Add" pill that opens
+ * a field in place. A typed word that names a fixed option switches that option on.
+ */
+// @hcai NOR-05 Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
+function PickGrid<T extends string>({ label, addLabel, placeholder, options, aliases, selected, onChange, custom, onCustom }: {
+  label: string
+  addLabel: string
+  placeholder: string
+  options: { value: T; label: string }[]
+  aliases: Record<string, T>
+  selected: T[]
+  onChange: (next: T[]) => void
+  custom: string[]
+  onCustom: (next: string[]) => void
+}) {
+  const [adding, setAdding] = useState(false)
+  const [text, setText] = useState('')
+  const toggle = (v: T) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v])
+  const commit = () => {
+    const t = text.trim()
+    const key = t.toLowerCase()
+    const known = options.find((o) => o.value === key || o.label.toLowerCase() === key)?.value ?? aliases[key]
+    if (known) { if (!selected.includes(known)) onChange([...selected, known]) }
+    else if (t && !custom.some((c) => c.toLowerCase() === key)) onCustom([...custom, t[0].toUpperCase() + t.slice(1)])
+    setText('')
+    setAdding(false)
+  }
+  return (
+    <div className="field">
+      <span className="label" id={`${label}-h`}>{label}</span>
+      <div className="pick-grid" role="group" aria-labelledby={`${label}-h`}>
+        {options.map((o) => (
+          <button key={o.value} type="button" className="pick" aria-pressed={selected.includes(o.value)} onClick={() => toggle(o.value)}>{o.label}</button>
+        ))}
+        {custom.map((c) => (
+          <span key={c} className="pick own" aria-label={`${c}, your own`}>
+            <span className="pick-text">{c}</span>
+            <button type="button" className="pick-x" aria-label={`Remove ${c}`} onClick={() => onCustom(custom.filter((x) => x !== c))}><XIcon size={14} /></button>
+          </span>
+        ))}
+        {!adding && (
+          <button type="button" className="pick add" onClick={() => setAdding(true)}><span aria-hidden="true">+</span> Add</button>
+        )}
+        {adding && (
+          <div className="pick-input">
+            <input className="input" autoFocus aria-label={addLabel} placeholder={placeholder} value={text} maxLength={30}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); commit() }
+                if (e.key === 'Escape') { setText(''); setAdding(false) }
+              }} />
+            <button type="button" className="btn slim primary" disabled={!text.trim()} onClick={commit}>Add</button>
+            <button type="button" className="btn slim" onClick={() => { setText(''); setAdding(false) }}>Cancel</button>
+          </div>
+        )}
+      </div>
+      {custom.length > 0 && (
+        <p className="tiny muted">Restaurants here don't list {custom.join(', ').toLowerCase()}, so the app can't check it. Mention it when you book.</p>
+      )}
+    </div>
+  )
+}
+
+const pickOne =<T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)]
 const randomAvatar = () => avatarId(pickOne(CHARACTERS).id, pickOne(ACCESSORIES).id)
 
 function PersonFields() {
@@ -86,14 +161,12 @@ function PersonFields() {
         <input id="name" className="input" value={state.name} autoComplete="given-name"
           onChange={(e) => set({ name: e.target.value })} />
       </div>
-      <div className="field">
-        <span className="label">Diet</span>
-        <ChipToggle label="Diet" options={DIETS} selected={state.diets} onChange={(diets) => set({ diets })} />
-      </div>
-      <div className="field">
-        <span className="label">Allergies</span>
-        <ChipToggle label="Allergies" options={ALLERGIES} selected={state.allergies} onChange={(allergies) => set({ allergies })} />
-      </div>
+      <PickGrid label="Diet" addLabel="Add a diet" placeholder="e.g. kosher" options={DIETS} aliases={DIET_ALIASES}
+        selected={state.diets} onChange={(diets) => set({ diets })}
+        custom={state.customDiets} onCustom={(customDiets) => set({ customDiets })} />
+      <PickGrid label="Allergies" addLabel="Add an allergy" placeholder="e.g. sesame" options={ALLERGIES} aliases={ALLERGY_ALIASES}
+        selected={state.allergies} onChange={(allergies) => set({ allergies })}
+        custom={state.customAllergies} onCustom={(customAllergies) => set({ customAllergies })} />
       <p className="note">
         These hide places you cannot eat at, for the whole group. The group sees that a place is
         ruled out, never by whom.
@@ -157,10 +230,10 @@ export function ProfileScreen() {
             <Avatar member={{ name: state.name || 'You', color: '#E0144C', avatar: state.avatar }} />
             <div className="grow">
               <p className="strong">{state.name || 'You'}</p>
-              {state.diets.length + state.allergies.length === 0
+              {state.diets.length + state.allergies.length + state.customDiets.length + state.customAllergies.length === 0
                 ? <p className="small muted">No diet or allergies</p>
                 : <ul className="pref-chips" aria-label="Your diet and allergies" style={{ marginTop: 8 }}>
-                    {[...state.diets, ...state.allergies.map((a) => `no ${a}`)].map((t) => (
+                    {[...state.diets, ...state.customDiets, ...[...state.allergies, ...state.customAllergies].map((a) => `no ${a}`)].map((t) => (
                       <li key={t} className="pref-chip">{t[0].toUpperCase() + t.slice(1)}</li>
                     ))}
                   </ul>}

@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-29 of 117 principles applied, 36 tags in the code.
+30 of 117 principles applied, 37 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -72,7 +72,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### MM-03 Make the AI's model of the user visible
 
-- `src/screens/Profile.tsx:173` The app's picture of the member is on screen as chips, and each chip can be removed
+- `src/screens/Profile.tsx:246` The app's picture of the member is on screen as chips, and each chip can be removed
 
 #### MM-04 The model of the user is always incomplete
 
@@ -84,6 +84,12 @@ analysis finding it answers. Edit this section by hand.
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
 - `src/screens/Ranking.tsx:223` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+
+### Norman's design principles (self-study week, Norman 2013)
+
+#### NOR-05 Constraints
+
+- `src/screens/Profile.tsx:43` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
 
 ### Fairness, accountability, ethics (L06)
 
@@ -110,7 +116,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-13 Harm types
 
-- `src/screens/Profile.tsx:250` "Popular with" uses taste groups, not age or gender, and stays off until a member turns it on
+- `src/screens/Profile.tsx:323` "Popular with" uses taste groups, not age or gender, and stays off until a member turns it on
 
 #### FAIR-14 Recourse
 
@@ -122,7 +128,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-17 Privacy: consent, control, erasure
 
-- `src/screens/Profile.tsx:258` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
+- `src/screens/Profile.tsx:331` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
 
 ### Explainability and trust (L07)
 
@@ -194,7 +200,6 @@ analysis finding it answers. Edit this section by hand.
 - NOR-02 Signifiers
 - NOR-03 Mapping
 - NOR-04 Feedback
-- NOR-05 Constraints
 - NOR-06 Conceptual model
 - FAIR-02 Consistency
 - FAIR-06 Unawareness is not enough

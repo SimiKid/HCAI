@@ -87,6 +87,8 @@ export function useGroup(): Group {
       avatar: state.avatar,
       diets: state.diets,
       allergies: state.allergies,
+      customDiets: state.customDiets,
+      customAllergies: state.customAllergies,
       tripPrefs: mine.prefs,
       customPrefs: mine.customPrefs,
       mustHaves: mine.mustHaves,

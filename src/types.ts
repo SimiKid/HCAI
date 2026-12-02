@@ -91,6 +91,9 @@ export interface Member {
   avatar: string
   diets: Diet[]
   allergies: Allergy[]
+  /** Own-words diets and allergies. Shown to the member and passed on when booking, never used to hide places. */
+  customDiets?: string[]
+  customAllergies?: string[]
   tripPrefs: TripPref[]
   customPrefs: string[]
   mustHaves: MustHave[]
