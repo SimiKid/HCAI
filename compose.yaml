@@ -3,6 +3,8 @@ services:
   charles:
     build: .
     restart: unless-stopped
+    volumes:
+      - charles-session:/var/lib/charles
     networks:
       - servarr_simi
     labels:
@@ -13,6 +15,9 @@ services:
       - "traefik.http.routers.charles.tls=true"
       - "traefik.http.routers.charles.tls.certresolver=cloudflare"
       - "traefik.http.services.charles-web.loadbalancer.server.port=80"
+
+volumes:
+  charles-session:
 
 networks:
   servarr_simi:
