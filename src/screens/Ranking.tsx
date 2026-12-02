@@ -239,7 +239,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 <motion.p key={editingHere ? 'pin' : sentenceKey} role="status" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                   {editingHere ? (
                     // in pin mode he says what the pin does and what it leaves alone
-                    <>Move the map under the pin. I'll measure walking times from there. The <b>group's stay</b> doesn't change.</>
+                    <>Out in town? <b>Move the map under the pin</b> and I'll show {scope === 'group' ? 'the places that fit your group' : scope === 'mine' ? 'the places that fit you' : 'every place'} around there. The group's stay doesn't change.</>
                   ) : nearby.length === 0 ? (
                     <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
                   ) : scope === 'browse' ? (
