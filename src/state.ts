@@ -77,7 +77,8 @@ export const initialState: State = {
   actingAs: 'me',
 }
 
-const MOODS: TripPref[] = ['traditional', 'trendy', 'local', 'treat', 'near']
+// 'treat' (Happy to splurge) is no longer offered, so an old saved one is dropped instead of steering the ranking unseen
+const MOODS: TripPref[] = ['traditional', 'trendy', 'local', 'near']
 const STAGES: State['stage'][] = ['welcome', 'profile', 'trip', 'invite', 'details', 'ready', 'app']
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)

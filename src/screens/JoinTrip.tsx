@@ -14,7 +14,6 @@ export const TRIP_PREFS: { value: TripPref; label: string }[] = [
   { value: 'traditional', label: 'Eat traditionally' },
   { value: 'trendy', label: 'Trendy areas' },
   { value: 'local', label: 'Where locals eat' },
-  { value: 'treat', label: 'Happy to splurge' },
   { value: 'near', label: 'Close to where we stay' },
 ]
 
@@ -203,8 +202,9 @@ export function WishesField() {
           ))}
         </ul>
       )}
-      <IdeaRow label="Mood" ideas={moods} onAdd={(v) => patch({ prefs: [...mine.prefs, v as TripPref] })} />
-      <IdeaRow label={`Local in ${TRIP_CITY}`} ideas={local} onAdd={addWish} />
+      {/* one compact row of ideas for the trip's city: its dishes first, then the moods */}
+      <IdeaRow label={`Ideas for ${TRIP_CITY}`} ideas={[...local.map((i) => ({ ...i, key: `dish:${i.key}` })), ...moods.map((i) => ({ ...i, key: `mood:${i.key}` }))]}
+        onAdd={(k) => k.startsWith('mood:') ? patch({ prefs: [...mine.prefs, k.slice(5) as TripPref] }) : addWish(k.slice(5))} />
     </div>
   )
 }
@@ -424,7 +424,7 @@ export function TripDetails() {
             <StepBar step={3} />
             <p className="eyebrow">Step 3 of 4 · Trip {state.trip.code}</p>
             <h1 className="title">{owner ? 'Set up the trip' : 'You are in'}</h1>
-            <p className="muted">{owner ? 'Where the group stays and when. Barcelona is the only city in this prototype.' : 'The trip is set. One more thing, just for you.'}</p>
+            {owner && <p className="muted">Where the group stays and when. Barcelona is the only city in this prototype.</p>}
           </div>
 
           {owner ? (
@@ -439,7 +439,7 @@ export function TripDetails() {
           {/* @hcai AMR-05 Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking */}
           <section className="setup-section" aria-labelledby="mine-h">
             <div className="setup-section-head">
-              <h2 className="h2" id="mine-h">Your preferences for this trip</h2>
+              <h2 className="h2" id="mine-h">What do you wish for this trip?</h2>
               <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
             </div>
             <PersonalTripFields />

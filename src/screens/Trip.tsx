@@ -47,7 +47,7 @@ export function TripScreen() {
         {/* private: the member's own wishes for this trip, never shown to the group */}
         <section className="private-box" aria-labelledby="mine-h">
           <div className="setup-section-head">
-            <h2 className="h2" id="mine-h">Your preferences for this trip</h2>
+            <h2 className="h2" id="mine-h">What do you wish for this trip?</h2>
             <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
           </div>
           <PersonalTripFields />
