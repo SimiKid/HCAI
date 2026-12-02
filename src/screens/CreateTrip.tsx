@@ -29,8 +29,6 @@ export function CreateTrip() {
   const setStay: SetStay = (next) => {
     const value = typeof next === 'function' ? next(stay) : next
     setStayDraft(value)
-    // a preset area is a complete answer, a custom place still needs its name and pin
-    if (value?.kind === 'area') setStep('dates')
   }
   const changeDates = (p: { from?: string; to?: string }) => setDates((d) => {
     const next = { ...d, ...p }
@@ -75,11 +73,11 @@ export function CreateTrip() {
 
           <div className="chat" aria-live="polite">
             <Says>A new trip, splendid! I only know {TRIP_CITY} in this prototype, so {TRIP_CITY} it is.</Says>
-            <Says>Where are you staying? Walking times will start from there.</Says>
+            <Says>Where are you staying? Type the address, the street or the neighbourhood. Walking times will start from there.</Says>
             {at('stay') ? (
               <div className="chat-actions">
                 <StayPicker stay={stay} onChange={setStay} bare />
-                {stay?.kind === 'custom' && <button className="btn primary" onClick={() => setStep('dates')}>{stay.label.trim() ? `We stay at ${stay.label.trim()}` : 'We stay at the pin'}</button>}
+                {stay && <button className="btn primary" onClick={() => setStep('dates')}>We stay at {where}</button>}
               </div>
             ) : <Mine onEdit={editable ? () => setStep('stay') : undefined}>{where}</Mine>}
 

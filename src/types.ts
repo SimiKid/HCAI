@@ -24,7 +24,7 @@ export type Place = LatLng & { label: string }
  */
 export type Here = Place & { walkMin: number | null; atStay?: boolean }
 
-/** Where the group stays: one of the preset areas, or a custom address or map tap. */
+/** Where the group stays: a typed address or name with its pin (custom). Older trips may still hold one of the preset areas. */
 export type Stay =
   | { kind: 'area'; id: string }
   | { kind: 'custom'; label: string; latitude: number; longitude: number }

@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-33 of 117 principles applied, 48 tags in the code.
+34 of 117 principles applied, 49 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -42,7 +42,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-05 Match relevant social norms
 
 - `src/screens/Swipe.tsx:95` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
-- `src/screens/JoinTrip.tsx:461` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
+- `src/screens/JoinTrip.tsx:480` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
 - `src/model/booking.ts:59` The note to the restaurant lists the group's diets and allergies together, never whose they are
 
@@ -84,21 +84,25 @@ analysis finding it answers. Edit this section by hand.
 
 #### MM-04 The model of the user is always incomplete
 
-- `src/screens/JoinTrip.tsx:197` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
+- `src/screens/JoinTrip.tsx:216` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
 - `src/data/local.ts:18` Local dishes are offered as one-tap ideas for this city, and only when at least one place in the data has them, so an idea never leads nowhere
+
+#### MM-07 Make privacy verifiable, not "trust me"
+
+- `src/data/places.ts:30` A typed address is looked up on the phone, in the streets and neighbourhoods of the fixed data set: nothing typed is sent to a geocoding service, and the pin on the map shows exactly which point is used
 
 ### Errors and AI failure modes (L04 p.28 to 64)
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:377` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:380` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
 
 ### Norman's design principles (self-study week, Norman 2013)
 
 #### NOR-05 Constraints
 
 - `src/screens/Profile.tsx:45` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
-- `src/components/BookingSheet.tsx:22` Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
+- `src/components/BookingSheet.tsx:23` Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
 
 ### Fairness, accountability, ethics (L06)
 
@@ -133,12 +137,12 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:275` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:278` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
 - `src/screens/Profile.tsx:353` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
-- `src/components/VisitSheet.tsx:214` The answer is read back with what it will do, nothing is learned before "Yes, remember it", it is used for this member's taste only, and it can be forgotten later here or in Profile
+- `src/components/VisitSheet.tsx:216` The answer is read back with what it will do, nothing is learned before "Yes, remember it", it is used for this member's taste only, and it can be forgotten later here or in Profile
 
 ### Explainability and trust (L07)
 
@@ -176,13 +180,13 @@ analysis finding it answers. Edit this section by hand.
 
 #### HOR-05 Use dialog to resolve key uncertainties
 
-- `src/components/VisitSheet.tsx:40` Charles is unsure whether a liked picture was a good dinner, so he asks: once per table and only after the dinner is over, in at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
+- `src/components/VisitSheet.tsx:41` Charles is unsure whether a liked picture was a good dinner, so he asks: once per table and only after the dinner is over, in at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
 
 ### Shneiderman and Maes 1997, Direct manipulation vs. interface agents (reading, week 4)
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:276` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:279` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 
@@ -201,7 +205,6 @@ analysis finding it answers. Edit this section by hand.
 - MM-02 Mental models are incomplete and sticky
 - MM-05 Design for overlooked user groups
 - MM-06 Encourage safe experimentation, do not learn from first use
-- MM-07 Make privacy verifiable, not "trust me"
 - ERR-01 Feedforward and feedback across the seven stages of action
 - ERR-02 Slips vs. mistakes
 - ERR-03 Consistency enables habituation

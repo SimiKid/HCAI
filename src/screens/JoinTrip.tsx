@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import type { Budget, LatLng, PersonalTrip, Stay, TripPref } from '../types'
-import { HOTEL_AREAS, resolveStay } from '../data/source'
+import { resolveStay } from '../data/source'
+import { findPlaces, knownPlaces, stayLabel } from '../data/places'
 import { TRIP_CITY, localIdeas } from '../data/local'
 import { matchText } from '../model/musthave'
 import { patchPersonal, patchTrip, personalOf, useGroup, useStore } from '../store'
@@ -74,7 +75,10 @@ export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcel
 
   useEffect(() => {
     pin.current?.setLatLng([point.latitude, point.longitude])
-  }, [point.latitude, point.longitude])
+    // a pin set by a typed address can land outside the view: bring it back in
+    const m = map.current
+    if (m && !radiusKm && !m.getBounds().pad(-0.15).contains([point.latitude, point.longitude])) m.panTo([point.latitude, point.longitude], { animate: true })
+  }, [point.latitude, point.longitude]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the circle follows the pin and the slider at once, and the map zooms so the whole circle shows
   useEffect(() => {
@@ -100,37 +104,52 @@ export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcel
 export type SetStay = (next: Stay | null | ((cur: Stay | null) => Stay | null)) => void
 
 /**
- * A preset area, or a custom name and a tap on the map. It holds no state of its own: the saved trip (Our trip)
- * and the draft in Charles's create-trip conversation both use it. `stay` null means nothing is picked yet.
+ * Where the group stays, typed: an address, a street, a neighbourhood or a hotel name. The text is matched on the
+ * phone against the streets and neighbourhoods of the data set; a tap on a match puts the pin there, and a tap on
+ * the map moves it. A name nothing matches is kept and placed by hand. It holds no trip state of its own: the saved
+ * trip (Our trip) and the draft in Charles's create-trip conversation both use it. `stay` null means nothing yet.
  */
 export function StayPicker({ stay, onChange, bare }: { stay: Stay | null; onChange: SetStay; /** No heading: Charles already asked the question. */ bare?: boolean }) {
-  const custom = stay?.kind === 'custom'
-  // changes to a custom stay always start from the latest one, so a typed name and a map tap never overwrite each other
-  const editCustom = (patch: Partial<Extract<Stay, { kind: 'custom' }>>) =>
-    onChange((cur) => (cur?.kind === 'custom' ? { ...cur, ...patch } : cur))
-  const goCustom = () => {
-    if (custom) return
-    const here = resolveStay(stay)
-    onChange({ kind: 'custom', label: '', latitude: here.latitude, longitude: here.longitude })
+  const { restaurants } = useStore()
+  const places = useMemo(() => knownPlaces(restaurants), [restaurants])
+  const current = stay ? resolveStay(stay) : null
+  const [text, setText] = useState(current?.label ?? '')
+  const typed = text.trim()
+  // suggestions show while the text is not the stay that is already set
+  const open = typed.length >= 2 && typed !== current?.label
+  const matches = open ? findPlaces(typed, places) : []
+  const put = (label: string, at: LatLng) => {
+    onChange({ kind: 'custom', label, latitude: at.latitude, longitude: at.longitude })
+    setText(label)
   }
   return (
     <div className="field">
-      {!bare && <span className="label" id="area-label">Where are you staying?</span>}
-      <div className="chips" role="group" {...(bare ? { 'aria-label': 'Where are you staying?' } : { 'aria-labelledby': 'area-label' })}>
-        {HOTEL_AREAS.map((h) => (
-          <button key={h.id} type="button" className="chip" aria-pressed={stay?.kind === 'area' && stay.id === h.id}
-            onClick={() => onChange({ kind: 'area', id: h.id })}>
-            {h.label}
-          </button>
-        ))}
-        <button type="button" className="chip" aria-pressed={custom} onClick={goCustom}>Somewhere else</button>
-      </div>
-      {custom && (
+      {!bare && <label className="label" htmlFor="stay-address">Where are you staying?</label>}
+      <input id="stay-address" className="input" aria-label={bare ? 'Where are you staying?' : undefined} placeholder="Address, street or neighbourhood" maxLength={60}
+        autoComplete="off" spellCheck={false} value={text} onKeyDown={noEnter} onChange={(e) => setText(e.target.value)} />
+      {open && (
+        <ul className="place-list" aria-label="Places that match">
+          {matches.map((m) => (
+            <li key={`${m.kind}:${m.name}`}>
+              <button type="button" className="place-row" onClick={() => put(stayLabel(typed, m), m)}>
+                <b>{m.name}</b>
+                <span className="tiny muted">{m.kind === 'area' ? 'Neighbourhood' : m.within}</span>
+              </button>
+            </li>
+          ))}
+          <li>
+            {/* a hotel name or an address the data does not know: keep the words, place the pin by hand */}
+            <button type="button" className="place-row" onClick={() => put(typed, current ?? resolveStay(null))}>
+              <b>Use “{typed}”</b>
+              <span className="tiny muted">{matches.length ? 'Set the pin on the map' : `I don't know it in ${TRIP_CITY}. Set the pin on the map`}</span>
+            </button>
+          </li>
+        </ul>
+      )}
+      {current && !open && (
         <>
-          <input className="input" aria-label="Hotel name or address" placeholder="Hotel name or address" maxLength={60}
-            value={stay.label} onKeyDown={noEnter} onChange={(e) => editCustom({ label: e.target.value })} />
-          <StayMap point={stay} onPick={(p) => editCustom(p)} />
-          <p className="small muted">Tap the map where it is. Walking times start from the pin.</p>
+          <StayMap point={current} onPick={(p) => onChange({ kind: 'custom', label: current.label, ...p })} />
+          <p className="small muted">Walking times start from the H. Not quite right? Tap the map to move it.</p>
         </>
       )}
     </div>

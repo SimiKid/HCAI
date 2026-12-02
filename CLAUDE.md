@@ -40,8 +40,11 @@ All listed features are in scope for the prototype.
    - Three ways in: accept an invitation, type a trip code, or start a new
      trip.
    - Starting a trip is a conversation with Charles ("Your new trip", still
-     step 2 of 4): he asks where the group stays (a preset area, or "Somewhere
-     else" with a name and a tap on the map), then the dates, one thing at a
+     step 2 of 4): he asks where the group stays (a typed address, street,
+     neighbourhood or hotel name anywhere in the city; matches from the data
+     set are offered, a tap puts the pin there, a tap on the map moves it, and
+     an unknown name is kept and placed by hand; nothing typed leaves the
+     phone), then the dates, one thing at a
      time. Your answers stay in the thread as your own bubbles (tap one to
      change it). He reads it back and creates the trip only on "Create the
      trip"; before that no trip and no code exist. Then "One moment", then he

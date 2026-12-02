@@ -57,7 +57,7 @@ export function useStore(): Store {
 }
 
 export interface Group {
-  /** Where the group stays, a preset area or a custom place. All walking times start here. */
+  /** Where the group stays, a typed address with its pin. All walking times start here. */
   hotel: Place
   features: Record<string, Features>
   members: Member[]
