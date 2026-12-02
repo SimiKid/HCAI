@@ -8,6 +8,7 @@ import { confidence, learn } from '../model/learn'
 import { tableMatch, type TableMatch } from '../model/match'
 import { groupPlaces } from '../model/rank'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Charles } from '../components/Charles'
 import { SwipeCard, type Choice, type SwipeCardHandle } from '../components/SwipeCard'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { GroupTable } from '../components/GroupTable'
@@ -17,6 +18,10 @@ import { ConfidenceDots } from '../components/ConfidenceDots'
 import { HeartIcon, UndoIcon, XIcon } from '../components/Icons'
 
 /** `label` is on the chip, `phrase` is used in the sentence after a tap. */
+const PEEK_AT = [2, 6, 11, 17, 24, 32]
+const PEEK_LIKE = ['Aaah, interesting!', 'Good taste!', 'Noted!', 'Oh, I see!']
+const PEEK_SKIP = ['Understood!', 'Not that one, noted.', 'Aaah, interesting!']
+
 const WHY: { id: Because; label: string; phrase: string }[] = [
   { id: 'food', label: 'Food', phrase: 'The food' },
   { id: 'vibe', label: 'Vibe', phrase: 'The vibe' },
@@ -35,6 +40,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
   const [match, setMatch] = useState<{ restaurant: Restaurant; match: TableMatch } | null>(null)
   const card = useRef<SwipeCardHandle>(null)
   const [feedback, setFeedback] = useState('')
+  const [peek, setPeek] = useState<{ text: string; key: number } | null>(null)
 
   // the deck only changes when someone's diet or allergies change, not on every swipe
   const dietKey = members.map((m) => [...m.diets, ...m.allergies].join(',')).join('|')
@@ -92,6 +98,13 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
     setEcho(fans > 0 ? { name: current.displayName, fans, key: mine.length } : null)
     // @hcai AMR-16 After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
     setFeedback(effectLine(actor.swipes, [...actor.swipes, swipe], liked) || 'Noted. Your taste picture stays the same for now.')
+    // now and then Charles looks in with a word, then leaves again: after swipe 2, 6, 11, 17, ...
+    const n = actor.swipes.length + 1
+    if (PEEK_AT.includes(n)) {
+      const lines = liked ? PEEK_LIKE : PEEK_SKIP
+      setPeek({ text: lines[PEEK_AT.indexOf(n) % lines.length], key: n })
+      setTimeout(() => setPeek((p) => (p?.key === n ? null : p)), 1900)
+    }
   }
   // @hcai AMR-15 One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
   const because = (b: Because, phrase: string) => {
@@ -141,6 +154,17 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
       {current ? (
         <>
           <div className="deck">
+            {/* Charles looks in from the side with a short word, then goes again */}
+            <AnimatePresence>
+              {peek && (
+                <motion.div key={peek.key} className="charles-peek" aria-hidden="true"
+                  initial={{ x: 90, rotate: 12 }} animate={{ x: 0, rotate: -6 }} exit={{ x: 100, rotate: 12 }}
+                  transition={{ type: 'spring', bounce: 0.3, duration: 0.5 }}>
+                  <span className="charles-shout small">{peek.text}</span>
+                  <Charles size={64} />
+                </motion.div>
+              )}
+            </AnimatePresence>
             {next && (
               <div className="swipe-card" style={{ transform: 'scale(0.95) translateY(10px)', boxShadow: 'none' }} aria-hidden="true">
                 <img src={next.photos[0].src} alt="" />

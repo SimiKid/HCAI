@@ -173,3 +173,7 @@
   .intro-title { font-size: 1.25rem; }
   .intro-bubble { padding: 8px 12px; font-size: 0.875rem; }
 }
+/* while swiping, Charles looks in from the right edge of the deck with a word, then goes again */
+.charles-peek { position: absolute; right: -14px; top: 18px; z-index: 30; pointer-events: none; }
+.charles-peek .charles { box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(31, 30, 51, 0.3); }
+.charles-peek .charles-shout.small { right: 58px; top: -6px; font-size: 0.8125rem; }
