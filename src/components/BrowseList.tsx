@@ -58,7 +58,7 @@ export function BrowseList({ restaurants, members, viewer, from, sort, onSort, o
         <p className="label" id="sort-h">Sort by</p>
         <SortChips value={sort} onChange={onSort} />
       </div>
-      <p className="tiny muted">{open.length} places your whole group can eat at. No ranking, just {SORTS.find((s) => s.value === sort)!.label.toLowerCase()} first.</p>
+      <p className="tiny muted">Places your whole group can eat at. No ranking, just {SORTS.find((s) => s.value === sort)!.label.toLowerCase()} first.</p>
       <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 10 }}>{open.map((r) => row(r))}</ul>
       {closed.length > 0 && (
         <div className="card stack" style={{ gap: 10 }}>
