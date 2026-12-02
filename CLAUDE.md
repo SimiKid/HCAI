@@ -74,15 +74,15 @@ All listed features are in scope for the prototype.
      places (numbered top 15 in Group and Me, plain pins in Browse), the
      stay (H), your pin (blue dot) and its circle. There is no List / Map
      switch and no separate location line.
-   - Default: the stay with a 15 min walking circle. "Change location" floats
-     on the map and turns it into pin mode in place, where it becomes Cancel
-     (back to what it was) and Confirm. Pin mode: a pin fixed in the middle,
-     you move the map under it with a finger and pinch to zoom (zoom keeps
-     the centre). Dragged within 150 m of the hotel it snaps onto it (small
-     vibration where supported); a zoom never snaps. A slider below sets the
-     radius, 5 to 30 min or "Any distance", also on the stay itself. "Reset
-     to hotel" goes back to the default. Press and hold the map also drops a
-     pin.
+   - Default: the stay with a 15 min walking circle. A radius pill floats on
+     the map's top left, always there (5, 10, 15, 20, 30 min, Any). No zoom
+     buttons on maps; pinch and scroll zoom. "Change location" floats at the
+     bottom of the map and turns it into pin mode in place, where it becomes
+     Cancel (back to what it was) and Confirm. Pin mode: a pin fixed in the
+     middle, you move the map under it with a finger and pinch to zoom (zoom
+     keeps the centre). Dragged within 150 m of the hotel it snaps onto it
+     (small vibration where supported); a zoom never snaps. "Reset to hotel"
+     goes back to the default. Press and hold the map also drops a pin.
    - Only places inside the circle are listed in Group, Me and Browse all.
      Walking times, "near" in the ranking and Browse's Closest start from the
      pin. Swipes stay valid: only distances change, the learned weights do

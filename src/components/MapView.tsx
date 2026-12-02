@@ -29,7 +29,6 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
   useEffect(() => {
     if (!el.current) return
     const m = L.map(el.current, { zoomControl: false, attributionControl: true })
-    L.control.zoom({ position: 'bottomright' }).addTo(m)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors',

@@ -16,7 +16,7 @@ import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { distanceKm, featuresOf } from '../model/features'
-import { HereEditor, defaultHere, pinLabel } from '../components/HerePicker'
+import { HereEditor, RadiusPicker, defaultHere, pinLabel } from '../components/HerePicker'
 import { nearHere } from '../model/here'
 import type { State } from '../state'
 import { leadOf } from '../model/booking'
@@ -227,7 +227,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         {/* one map, always there: the places, the stay, your pin and its circle. Change location turns it into pin mode in place. */}
         <section className="results-map stack" aria-label="Map and location">
           {editingHere ? (
-            <HereEditor here={here} stay={stay} restaurants={restaurants} places={places} onChange={(h) => set({ here: h })}
+            <HereEditor here={here} stay={stay} restaurants={restaurants} onChange={(h) => set({ here: h })}
               onReset={() => set({ here: null })} onConfirm={() => setEditingHere(false)}
               onCancel={() => { set({ here: beforeEdit }); setEditingHere(false) }} />
           ) : (
@@ -236,15 +236,16 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 {scope === 'browse'
                   ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />
                   : <MapView ranked={ranked} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />}
+                <RadiusPicker walkMin={here.walkMin} onChange={(w) => set({ here: { ...here, walkMin: w } })} />
                 <div className="map-actions">
                   <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
                     <PinIcon size={16} />Change location
                   </button>
                 </div>
               </div>
-              {nearby.length === 0
-                ? <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {here.walkMin} min. Make the circle bigger or move the pin.</p>
-                : <p className="tiny muted">{scope === 'browse' ? 'Every place your group can eat at.' : `Numbers are the top ${Math.min(15, ranked.length)}.`} H is where you stay. Press and hold the map to drop a pin.</p>}
+              {nearby.length === 0 && (
+                <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {here.walkMin} min. Pick a bigger radius or move the pin.</p>
+              )}
             </>
           )}
         </section>

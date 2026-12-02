@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 
 import type { Here, LatLng, Place, Restaurant } from '../types'
 import { distanceKm } from '../model/features'
-import { ANY_STOP, DEFAULT_WALK, MIN_WALK, nearHere, radiusKm } from '../model/here'
+import { DEFAULT_WALK, radiusKm } from '../model/here'
+import { WalkIcon } from './Icons'
 
 /** A name for a dropped pin: the neighbourhood of the nearest place in the data, so it reads like a map app. */
 export function pinLabel(p: LatLng, restaurants: Restaurant[]): string {
@@ -124,17 +125,37 @@ function PanPinMap({ stay, start, walkMin, atStay, fitTick, onSettle, overlay }:
 /** The default when nobody changed anything: the stay, with a 15 minute walking circle. */
 export const defaultHere = (stay: Place): Here => ({ latitude: stay.latitude, longitude: stay.longitude, label: stay.label, walkMin: DEFAULT_WALK, atStay: true })
 
+/** The walking radii the map offers, in minutes; null is any distance. */
+export const RADII: (number | null)[] = [5, 10, 15, 20, 30, null]
+
+/** How far you want to walk, as one small segmented pill floating on the map. Always there, also outside pin mode. */
+export function RadiusPicker({ walkMin, onChange }: { walkMin: number | null; onChange: (w: number | null) => void }) {
+  return (
+    <div className="radius-pick" role="radiogroup" aria-label="How far you want to walk">
+      <WalkIcon size={14} />
+      {RADII.map((r) => (
+        <Fragment key={r ?? 'any'}>
+          {/* the unit sits after the last number, before "Any" */}
+          {r === null && <span className="radius-unit" aria-hidden="true">min ·</span>}
+          <button type="button" role="radio" aria-checked={walkMin === r}
+            aria-label={r === null ? 'Any distance' : `${r} minutes walk`} onClick={() => onChange(r)}>
+            {r === null ? 'Any' : r}
+          </button>
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
 // @hcai HCAI-02 A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
 /**
  * The results map in pin mode, in the same spot: move the map under a fixed pin and set how far you want to walk.
  * Confirm and Cancel float on the map, where Change location was. Only changes this phone's view, never the group's stay.
  */
-export function HereEditor({ here, stay, restaurants, places, onChange, onReset, onConfirm, onCancel }: {
+export function HereEditor({ here, stay, restaurants, onChange, onReset, onConfirm, onCancel }: {
   here: Here
   stay: Place
   restaurants: Restaurant[]
-  /** The places the whole group can eat at: what the count under the slider counts. */
-  places: Restaurant[]
   onChange: (h: Here) => void
   /** Back to the default: the stay with a 15 minute walk. */
   onReset: () => void
@@ -144,11 +165,8 @@ export function HereEditor({ here, stay, restaurants, places, onChange, onReset,
   const [fitTick, setFitTick] = useState(0)
   const atStay = !!here.atStay
   const walkMin = here.walkMin
-  const inside = nearHere(places, here).length
   const stayHere = (w: number | null): Here => ({ ...defaultHere(stay), walkMin: w })
-  // the slider's last stop is "Any distance"
-  const setWalk = (v: number) => {
-    const w = v >= ANY_STOP ? null : v
+  const setWalk = (w: number | null) => {
     if (w !== null) setFitTick((t) => t + 1)
     onChange({ ...here, walkMin: w })
   }
@@ -161,22 +179,15 @@ export function HereEditor({ here, stay, restaurants, places, onChange, onReset,
           onChange({ ...p, label: pinLabel(p, restaurants), walkMin })
         }}
         overlay={(
+          <>
+          <RadiusPicker walkMin={walkMin} onChange={setWalk} />
           <div className="map-actions">
             <button type="button" className="map-btn" onClick={onCancel}>Cancel</button>
             <button type="button" className="map-btn primary" onClick={onConfirm}>Confirm</button>
           </div>
+          </>
         )} />
       <p className="tiny muted" style={{ marginTop: -4 }}>Move the map under the pin. Near the H it snaps to your stay.</p>
-      <div className="stack" style={{ gap: 6 }}>
-        <div className="row between">
-          <label className="label" htmlFor="walk">{walkMin === null ? 'Any distance' : `Within ${walkMin} min walk`}</label>
-          <span className="small muted" role="status">{inside} {inside === 1 ? 'place' : 'places'}</span>
-        </div>
-        <input id="walk" className="range" type="range" min={MIN_WALK} max={ANY_STOP} step={5} value={walkMin ?? ANY_STOP}
-          aria-valuetext={walkMin === null ? 'Any distance' : `${walkMin} minutes walk`}
-          onChange={(e) => setWalk(Number(e.target.value))} />
-        <div className="range-ends tiny muted" aria-hidden="true"><span>{MIN_WALK} min</span><span>Any</span></div>
-      </div>
       <button className="btn" disabled={atStay && walkMin === DEFAULT_WALK} onClick={onReset}>Reset to hotel</button>
     </div>
   )

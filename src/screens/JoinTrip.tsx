@@ -51,7 +51,6 @@ export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcel
     if (!el.current) return
     const p: L.LatLngExpression = [start.current.latitude, start.current.longitude]
     const m = L.map(el.current, { zoomControl: false, attributionControl: true, maxBounds: CITY_BOUNDS, maxBoundsViscosity: 1, minZoom: 12 }).setView(p, 14)
-    L.control.zoom({ position: 'bottomright' }).addTo(m)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors',
