@@ -71,6 +71,14 @@ All listed features are in scope for the prototype.
      likes are only ever a count, never names or faces.
 
 4. Restaurants (the ranked list, and every place to browse)
+   - The page is Charles's answer: at the top he says one live sentence about
+     the list ("I found 11 places for your whole group, within 15 min of
+     Barri Gòtic"; "for 4 of your 5" when someone is left out; "just for
+     you" in Me; "every place, unranked. I stay out of this one" in Browse
+     all), with the Group / Me / Browse all control inside his bubble. A hint
+     about changing the location shows until it was done once. After a new
+     area or radius he looks in at the map for a moment. There is no
+     separate count heading.
    - Booking: every place sheet (the bill in Group and Me, the place sheet in
      Browse all) has "Book a table", which opens a booking sheet on top:
      people (starts at the table size), one of the trip's days, a time (sample

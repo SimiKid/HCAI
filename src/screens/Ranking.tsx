@@ -7,7 +7,7 @@ import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, dayLabel, LEAD_LABEL } from '../model/booking'
 import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
-import { Avatar, InfoHeading, Segmented, Switch, listNames } from '../components/Bits'
+import { Avatar, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
 import { TooEarly } from '../components/FrontRunner'
 import { useNudge, WaitingSheet } from '../components/Waiting'
@@ -49,6 +49,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const [mapPeek, setMapPeek] = useState(0)
   const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const peekMap = () => {
+    // the hint in his bubble has done its job once the area or radius changed
+    if (!state.seenRestaurantsTip) set({ seenRestaurantsTip: true })
     setMapPeek((n) => n + 1)
     clearTimeout(peekTimer.current)
     peekTimer.current = setTimeout(() => setMapPeek(0), 2400)
@@ -100,7 +102,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
   const openIndex = ranked.findIndex((r) => r.restaurant.id === openId)
   const openPlace = restaurants.find((r) => r.id === openId)
-  const countLabel = (n: number) => (here.walkMin !== null ? `${n} ${n === 1 ? 'place' : 'places'} in your circle` : `All ${n} places`)
+  // the part of Charles's sentence about where: "within 15 min of Barri Gòtic", "around your pin in Gràcia"
+  const place = here.atStay ? stay.label : here.label.replace(/^Pin in /, 'your pin in ')
+  const where = here.walkMin !== null ? <>within <b>{here.walkMin} min</b> of <b>{place}</b></> : <>around <b>{place}</b></>
+  const sentenceKey = [scope, included.length, ranked.length, nearby.length, here.walkMin, place].join('|')
   const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
 
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
@@ -161,28 +166,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     <>
       <div className="screen">
         <div className="stack" style={{ gap: 12 }}>
-          <div className="row between">
-            <h1 className="title">Restaurants</h1>
-            {/* once the explanation is closed, Charles waits here; a tap brings it back */}
-            {state.seenRestaurantsTip && (
-              <motion.button type="button" className="charles-corner" layoutId="charles-r" aria-label="Charles: what am I looking at?"
-                onClick={() => set({ seenRestaurantsTip: false })} transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}>
-                <Charles size={40} />
-              </motion.button>
-            )}
-          </div>
-
-          {/* @hcai AMR-01 On first sight of the list Charles says what it is: his suggestions for the whole group, and how to look elsewhere */}
-          {!state.seenRestaurantsTip && (
-            <section className="charles-card" aria-label="Charles explains this page">
-              <motion.span layoutId="charles-r" className="charles-card-face" transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}><Charles size={64} /></motion.span>
-              <div className="stack" style={{ gap: 6, flex: 1 }}>
-                <p className="intro-bubble tail-left">These are my suggestions, fitted to your <b>whole</b> group.</p>
-                <p className="intro-bubble">Want another area? Tap <b>Change location</b> on the map and move it. I'll suggest again for your group's taste.</p>
-                <button type="button" className="btn slim primary" style={{ alignSelf: 'flex-start' }} onClick={() => set({ seenRestaurantsTip: true })}>Got it</button>
-              </div>
-            </section>
-          )}
+          <h1 className="title">Restaurants</h1>
 
           {/* the tables already booked, where they were booked; a tap opens the booking to share or cancel */}
           {myTables.length > 0 && (
@@ -209,11 +193,26 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             </section>
           )}
 
-          <div className="rank-for">
-            <span className="label">Rank for</span>
-            <Segmented label="Rank for" value={scope} onChange={setScope}
-              options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
-          </div>
+          {/* @hcai AMR-01 The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble */}
+          <section className="charles-says" aria-label="Charles explains this list">
+            <span className="charles-says-face"><Charles size={48} /></span>
+            <div className="charles-says-bubble">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p key={sentenceKey} role="status" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  {nearby.length === 0 ? (
+                    <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
+                  ) : scope === 'browse' ? (
+                    <>Here is <b>every place</b> {where}, unranked. I stay out of this one.</>
+                  ) : (
+                    <>I found <b>{ranked.length} {ranked.length === 1 ? 'place' : 'places'}</b> {scope === 'group' ? (included.length === members.length ? <>for your <b>whole group</b></> : <>for <b>{included.length} of your {members.length}</b></>) : <>just for <b>{actor.id === 'me' ? 'you' : actor.name}</b></>}, {where}.</>
+                  )}
+                </motion.p>
+              </AnimatePresence>
+              {!state.seenRestaurantsTip && <p className="charles-says-hint">Change the location on the map and I'll suggest again.</p>}
+              <Segmented label="Suggest for" value={scope} onChange={setScope}
+                options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
+            </div>
+          </section>
 
           {scope === 'group' && (
             <section className="rk-who" aria-label="Who counts in this ranking">
@@ -277,12 +276,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
         </div>
 
-        {/* how many places, and list or map, right above the places themselves */}
-        <div className="results-head">
-          {scope === 'browse'
-            ? <h2 className="h2">{countLabel(browseOpen.length)}</h2>
-            : <InfoHeading title={countLabel(ranked.length)} info="The bar compares each place with the best and the worst in this list. Tap a place to see its bill." />}
-        </div>
 
         {/* one map, always there: the places, the stay, your pin and its circle. Change location turns it into pin mode in place. */}
         <section className="results-map stack" aria-label="Map and location">
