@@ -1,62 +1,20 @@
 import { useMemo, useState } from 'react'
 import { restaurantSource } from '../data/source'
-import { patchPersonal, personalOf, useGroup, useStore } from '../store'
+import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
 import { groupPlaces } from '../model/rank'
-import { Avatar, Fold, price, swipes, tripDates } from '../components/Bits'
+import { Avatar, Fold, swipes, tripDates } from '../components/Bits'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 import { MiniMap } from '../components/MiniMap'
-import { InviteCard, LocalIdeas, LockIcon, PersonalTripFields, TRIP_PREFS, TripFields, wishesOf, wishesPatch } from './JoinTrip'
+import { InviteCard, LockIcon, PersonalTripFields, TripFields } from './JoinTrip'
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
-
-/** One line about this member's own wishes for the trip, only ever shown to them. */
-function myPrefs(p: ReturnType<typeof personalOf>): string[] {
-  return [
-    ...p.prefs.map((v) => TRIP_PREFS.find((t) => t.value === v)?.label ?? v),
-    ...wishesOf(p),
-    ...(p.budget ? [`Up to ${price(p.budget.maxPriceLevel)}`] : []),
-  ]
-}
-
-/** What I picked as filled chips, and the preset ideas I have not picked as one-tap suggestions. */
-function TripPrefsPreview() {
-  const { state, set } = useStore()
-  const mine = personalOf(state, 'me')
-  const picked = myPrefs(mine)
-  const ideas = TRIP_PREFS.filter((t) => !mine.prefs.includes(t.value))
-  return (
-    <>
-      {picked.length > 0
-        ? <ul className="pref-chips" aria-label="Your preferences">
-            {picked.map((t) => <li key={t} className="pref-chip">{t}</li>)}
-          </ul>
-        : <p className="small muted">Nothing added yet.</p>}
-      {ideas.length > 0 && (
-        <div className="stack" style={{ gap: 6 }}>
-          <p className="small muted">Ideas, tap to add</p>
-          <ul className="pref-chips" aria-label="Ideas">
-            {ideas.map((t) => (
-              <li key={t.value}>
-                <button type="button" className="pref-idea" onClick={() => set((s) => patchPersonal(s, 'me', { prefs: [...personalOf(s, 'me').prefs, t.value] }))}>
-                  <span aria-hidden="true">+ </span>{t.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <LocalIdeas taken={wishesOf(mine)} onAdd={(d) => set((s) => patchPersonal(s, 'me', wishesPatch([...wishesOf(personalOf(s, 'me')), d])))} />
-    </>
-  )
-}
 
 /** The trip: where the group stays and the places around it, your own wishes for it, and the people. */
 export function TripScreen() {
   const { state, restaurants } = useStore()
   const { members, hotel } = useGroup()
   const [editing, setEditing] = useState(false)
-  const [editingMine, setEditingMine] = useState(false)
   const places = useMemo(() => groupPlaces(restaurants, members), [restaurants, members])
   const spots = useMemo(() => places.map((r) => r.location), [places])
   return (
@@ -90,14 +48,9 @@ export function TripScreen() {
         <section className="private-box" aria-labelledby="mine-h">
           <div className="setup-section-head">
             <h2 className="h2" id="mine-h">Your preferences for this trip</h2>
-            <p className="small muted">Add anything you want on this trip.</p>
             <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
           </div>
-          {!editingMine && <TripPrefsPreview />}
-          {editingMine && <div className="setup-section"><PersonalTripFields /></div>}
-          <button className="btn slim private-box-add" aria-expanded={editingMine} onClick={() => setEditingMine(!editingMine)}>
-            {editingMine ? 'Done' : <><span aria-hidden="true">+ </span>Add a preference</>}
-          </button>
+          <PersonalTripFields />
         </section>
 
         <section className="stack" aria-labelledby="members-h">

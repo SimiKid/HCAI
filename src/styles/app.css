@@ -302,7 +302,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .stamp.like { left: 20px; background: var(--crimson); transform: rotate(-8deg); }
 .stamp.skip { right: 20px; background: #15141a; transform: rotate(8deg); }
-.swipe-actions { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px 0 4px; }
+.swipe-actions { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 10px; padding: 16px 0 4px; }
+.swipe-actions > :first-child { justify-self: start; }
+.swipe-actions .round.md { width: 44px; height: 44px; }
+.swipe-actions .round.lg { width: 64px; height: 64px; }
 .round {
   border: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); color: var(--ink);
@@ -310,7 +313,12 @@ h1, h2, h3, p { margin: 0; }
 .round.lg { width: 68px; height: 68px; }
 .round.md { width: 48px; height: 48px; }
 .round.like { background: var(--crimson); color: #fff; }
-.round.unsure { color: var(--ink-2); }
+.neutral-btn {
+  height: 48px; padding: 0 16px; border: 0; border-radius: 999px; flex: none;
+  background: var(--surface); color: var(--ink-2); font: inherit; font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.neutral-btn:active { transform: scale(0.95); background: var(--surface-2); }
 .round { transition: transform 100ms ease-out; }
 .round:active:not(:disabled) { transform: scale(0.94); }
 .round:disabled { opacity: 0.4; }
@@ -400,4 +408,38 @@ h1, h2, h3, p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* On a laptop the app sits in a phone: frame, Dynamic Island, status bar and home indicator.
+   Only when opened on its own; the presentation page has its own frame. A real phone gets the plain full screen. */
+@media (min-width: 600px) and (min-height: 700px) {
+  html.standalone body {
+    display: grid; place-items: center; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #f4f0ff 0%, var(--surface-2) 60%);
+  }
+  html.standalone #root { position: relative; height: auto; }
+  html.standalone .phone {
+    width: 393px; max-width: none; height: min(852px, calc(100vh - 56px)); margin: 0;
+    padding: 54px 0 20px; border-radius: 56px;
+    box-shadow: 0 0 0 11px #0e0e11, 0 0 0 13px #3b3b42, 0 50px 100px -30px rgba(40, 20, 80, 0.45);
+    transform: translateZ(0); /* overlays and sheets stay inside the screen */
+  }
+  html.standalone .phone::before { /* Dynamic Island */
+    content: ''; position: absolute; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px;
+    border-radius: 20px; background: #000; z-index: 1001; pointer-events: none;
+  }
+  html.standalone .phone::after { /* status bar: time on the left, signal, wifi and battery on the right */
+    content: '9:41'; position: absolute; top: 0; left: 0; right: 0; height: 54px; padding: 19px 0 0 54px;
+    font: 600 16px/1 -apple-system, 'SF Pro Text', system-ui, sans-serif; letter-spacing: -0.01em; color: #15141a;
+    background: no-repeat right 30px top 20px / 72px 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 13' fill='%2315141a'%3E%3Crect x='0' y='8' width='3' height='4' rx='1'/%3E%3Crect x='4.5' y='6' width='3' height='6' rx='1'/%3E%3Crect x='9' y='3.5' width='3' height='8.5' rx='1'/%3E%3Crect x='13.5' y='1' width='3' height='11' rx='1'/%3E%3Cpath d='M30 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0zM32.4 5.8a6.4 6.4 0 0 1 8.2 0l-1.5 1.5a4.3 4.3 0 0 0-5.2 0zM36.5 11.5l-2.3-2.4a3.3 3.3 0 0 1 4.6 0z'/%3E%3Crect x='46.5' y='1' width='22' height='11' rx='3.2' fill='none' stroke='%2315141a' stroke-opacity='.4'/%3E%3Crect x='48.5' y='3' width='16' height='7' rx='1.6'/%3E%3Cpath d='M70 4.5v4a1.6 1.6 0 0 0 0-4z' fill-opacity='.4'/%3E%3C/svg%3E");
+    z-index: 1000; pointer-events: none;
+  }
+  html.standalone #root::after { /* home indicator */
+    content: ''; position: absolute; bottom: 7px; left: 50%; width: 134px; height: 5px; margin-left: -67px;
+    border-radius: 3px; background: #15141a; z-index: 1001; pointer-events: none;
+  }
+  /* the welcome screen is crimson edge to edge, so the bars turn white */
+  html.standalone .phone:has(.welcome) { background: var(--crimson); }
+  html.standalone .phone:has(.welcome)::after { filter: invert(1) brightness(2); }
+  html.standalone #root:has(.welcome)::after { background: #fff; }
 }

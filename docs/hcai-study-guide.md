@@ -40,7 +40,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-05 Match relevant social norms
 
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
-- `src/screens/JoinTrip.tsx:438` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
+- `src/screens/JoinTrip.tsx:440` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/screens/Swipe.tsx:88` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
 
 #### AMR-09 Support efficient correction
@@ -58,7 +58,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-15 Encourage granular feedback
 
 - `src/screens/Swipe.tsx:96` One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
-- `src/store.tsx:68` "Not sure" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
+- `src/store.tsx:68` "Don't mind" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
 
 #### AMR-16 Convey the consequences of user actions
 
@@ -77,7 +77,7 @@ analysis finding it answers. Edit this section by hand.
 #### MM-04 The model of the user is always incomplete
 
 - `src/data/local.ts:18` Local dishes are offered as one-tap ideas for this city, and only when at least one place in the data has them, so an idea never leads nowhere
-- `src/screens/JoinTrip.tsx:210` Mood chips, own words and must-haves are one list: whatever a member wants on this trip goes in one place
+- `src/screens/JoinTrip.tsx:155` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
 
 ### Errors and AI failure modes (L04 p.28 to 64)
 

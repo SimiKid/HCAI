@@ -6,7 +6,7 @@ import { leadOf } from '../model/booking'
 import { count, km, price } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { LeadLine } from './RankRow'
-import { HeartIcon, StarIcon, UnsureIcon, XIcon } from './Icons'
+import { HeartIcon, StarIcon, XIcon } from './Icons'
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
@@ -72,7 +72,7 @@ export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onD
           {onDecide && (
             <div className="row">
               <button className="btn" onClick={() => onDecide(false)}><XIcon size={20} />Skip</button>
-              {onUnsure && <button className="btn" style={{ flex: '0 0 auto', paddingInline: 14 }} onClick={onUnsure} aria-label="Not sure"><UnsureIcon size={20} /></button>}
+              {onUnsure && <button className="btn" style={{ flex: '0 0 auto', paddingInline: 14 }} onClick={onUnsure}>Don't mind</button>}
               <button className="btn primary" onClick={() => onDecide(true)}><HeartIcon size={20} />Like</button>
             </div>
           )}

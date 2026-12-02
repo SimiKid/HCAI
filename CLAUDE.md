@@ -39,8 +39,8 @@ All listed features are in scope for the prototype.
    - The user swipes on restaurant pictures. Swipe as much as you want.
    - The app needs as little data as possible to work.
    - Each swipe trains the algorithm on the user's preferences.
-   - Three answers: skip, "Not sure" (middle button, the card sinks away)
-     and like. "Not sure" takes the card out of the deck but teaches the
+   - Three answers: skip, "Don't mind" (middle text button, the card sinks away)
+     and like. "Don't mind" takes the card out of the deck but teaches the
      model nothing and is not counted as a swipe.
    - Each card shows: location, price level (dollar signs), walking time
      from where the group stays, reviews including numbers, vibe tags, one

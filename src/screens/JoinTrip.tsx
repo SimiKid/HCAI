@@ -5,7 +5,7 @@ import { HOTEL_AREAS, resolveStay } from '../data/source'
 import { TRIP_CITY, localIdeas } from '../data/local'
 import { matchText } from '../model/musthave'
 import { patchPersonal, patchTrip, personalOf, useGroup, useStore } from '../store'
-import { Avatar, BackButton, ChipToggle, StepBar, price } from '../components/Bits'
+import { Avatar, BackButton, StepBar, price } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { GroupTable } from '../components/GroupTable'
 import '../styles/setup.css'
@@ -128,70 +128,23 @@ export function TripFields() {
   )
 }
 
-/** Free-text entries as removable chips, with a field to add one more. Each chip says how many places it matches. */
-function TextChips({ label, placeholder, items, onChange, max = 5 }: {
-  label: string
-  placeholder: string
-  items: string[]
-  onChange: (next: string[]) => void
-  max?: number
-}) {
-  const { restaurants } = useStore()
-  const [text, setText] = useState('')
-  const value = text.trim()
-  const add = () => {
-    if (!value || items.some((t) => t.toLowerCase() === value.toLowerCase())) return setText('')
-    onChange([...items, value])
-    setText('')
-  }
-  const matches = (t: string) => restaurants.filter((r) => matchText(r, t)).length
-  return (
-    <>
-      {items.length > 0 && (
-        <ul className="chips" aria-label={label} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {items.map((t) => {
-            const n = matches(t)
-            return (
-              <li key={t} className="chip mine">
-                {t}
-                <span className="count">{n === 0 ? 'no match yet' : `${n} ${n === 1 ? 'place' : 'places'}`}</span>
-                <button type="button" className="chip-x" aria-label={`Remove ${t}`} onClick={() => onChange(items.filter((x) => x !== t))}>
-                  <XIcon size={16} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {items.length < max && (
-        <div className="add-row">
-          <input className="input" aria-label={label} placeholder={placeholder} value={text} maxLength={40}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
-          <button type="button" className="btn slim" disabled={!value} onClick={add}>Add</button>
-        </div>
-      )}
-    </>
-  )
-}
-
 /** Everything the member typed for this trip, as one list. Older saves kept softer "own preferences" apart. */
 export const wishesOf = (p: PersonalTrip): string[] => [...p.mustHaves.map((h) => h.text), ...p.customPrefs]
 /** One list in, one list out: every typed wish is stored as a must-have, the old separate list is emptied. */
 export const wishesPatch = (next: string[]): Partial<PersonalTrip> => ({ mustHaves: next.map((text) => ({ text })), customPrefs: [] })
 
-/** Local dishes for the trip's city as one-tap ideas. Hidden when there is none left to add. */
-export function LocalIdeas({ taken, onAdd }: { taken: string[]; onAdd: (dish: string) => void }) {
-  const { restaurants } = useStore()
-  const ideas = localIdeas(TRIP_CITY, restaurants, taken)
+const MAX_WISHES = 8
+
+/** One row of one-tap ideas under a small label. Nothing is rendered when every idea is already picked. */
+function IdeaRow({ label, ideas, onAdd }: { label: string; ideas: { key: string; label: string }[]; onAdd: (key: string) => void }) {
   if (ideas.length === 0) return null
   return (
-    <div className="stack" style={{ gap: 6 }}>
-      <p className="small muted">Local in {TRIP_CITY}, tap to add</p>
-      <ul className="pref-chips" aria-label={`Local in ${TRIP_CITY}`}>
-        {ideas.map((d) => (
-          <li key={d}>
-            <button type="button" className="pref-idea" onClick={() => onAdd(d)}><span aria-hidden="true">+ </span>{d}</button>
+    <div className="idea-group">
+      <p className="idea-label">{label}</p>
+      <ul className="idea-chips" aria-label={label}>
+        {ideas.map((i) => (
+          <li key={i.key}>
+            <button type="button" className="idea" onClick={() => onAdd(i.key)}><span aria-hidden="true">+</span>{i.label}</button>
           </li>
         ))}
       </ul>
@@ -199,22 +152,71 @@ export function LocalIdeas({ taken, onAdd }: { taken: string[]; onAdd: (dish: st
   )
 }
 
-/** This member's own wishes for the trip: mood, anything in their own words, and budget. Never shown to the group. */
+// @hcai MM-04 Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
+/**
+ * What the member wants on this trip, in one field: type anything, or tap an idea (a mood, or a local dish
+ * for the trip's city that at least one place has). Everything picked shows as one row of removable chips.
+ */
+export function WishesField() {
+  const { state, set, restaurants } = useStore()
+  const mine = personalOf(state, 'me')
+  const patch = (p: Partial<PersonalTrip>) => set((s) => patchPersonal(s, 'me', p))
+  const wishes = wishesOf(mine)
+  const [text, setText] = useState('')
+  const value = text.trim()
+  const full = wishes.length >= MAX_WISHES
+  const addWish = (w: string) => {
+    if (!w || full || wishes.some((x) => x.toLowerCase() === w.toLowerCase())) return
+    patch(wishesPatch([...wishes, w]))
+  }
+  const add = () => { addWish(value); setText('') }
+  const matches = (t: string) => restaurants.filter((r) => matchText(r, t)).length
+
+  const picked = [
+    ...mine.prefs.map((p) => ({ key: `mood:${p}`, label: TRIP_PREFS.find((t) => t.value === p)?.label ?? p, note: '',
+      remove: () => patch({ prefs: mine.prefs.filter((x) => x !== p) }) })),
+    ...wishes.map((w) => {
+      const n = matches(w)
+      return { key: `wish:${w}`, label: w, note: n === 0 ? 'no match yet' : `${n}`,
+        remove: () => patch(wishesPatch(wishes.filter((x) => x !== w))) }
+    }),
+  ]
+  const moods = TRIP_PREFS.filter((t) => !mine.prefs.includes(t.value)).map((t) => ({ key: t.value, label: t.label }))
+  const local = full ? [] : localIdeas(TRIP_CITY, restaurants, wishes).slice(0, 6).map((d) => ({ key: d, label: d }))
+
+  return (
+    <div className="wishes">
+      <div className="add-row">
+        <input className="input" aria-label="Add anything you want on this trip" placeholder="Add anything, e.g. paella" value={text} maxLength={40}
+          disabled={full} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+        <button type="button" className="btn slim" disabled={!value || full} onClick={add}>Add</button>
+      </div>
+      {picked.length > 0 && (
+        <ul className="picked-chips" aria-label="What you picked">
+          {picked.map((p) => (
+            <li key={p.key} className="picked">
+              {p.label}
+              {p.note && <span className="picked-n" title="Places that match">{p.note}</span>}
+              <button type="button" className="picked-x" aria-label={`Remove ${p.label}`} onClick={p.remove}><XIcon size={14} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <IdeaRow label="Mood" ideas={moods} onAdd={(v) => patch({ prefs: [...mine.prefs, v as TripPref] })} />
+      <IdeaRow label={`Local in ${TRIP_CITY}`} ideas={local} onAdd={addWish} />
+    </div>
+  )
+}
+
+/** This member's own wishes for the trip and their budget. Never shown to the group. */
 export function PersonalTripFields() {
   const { state, set } = useStore()
   const mine = personalOf(state, 'me')
   const patch = (p: Partial<PersonalTrip>) => set((s) => patchPersonal(s, 'me', p))
-  const wishes = wishesOf(mine)
   return (
     <>
-      {/* @hcai MM-04 Mood chips, own words and must-haves are one list: whatever a member wants on this trip goes in one place */}
-      <div className="field">
-        <span className="label">Add anything you want on this trip</span>
-        <ChipToggle label="Trip preferences" options={TRIP_PREFS} selected={mine.prefs} onChange={(prefs) => patch({ prefs })} />
-        <TextChips label="Add your own" placeholder="e.g. paella or natural wine" max={8}
-          items={wishes} onChange={(next) => patch(wishesPatch(next))} />
-        <LocalIdeas taken={wishes} onAdd={(d) => wishes.length < 8 && patch(wishesPatch([...wishes, d]))} />
-      </div>
+      <WishesField />
       <div className="field">
         <span className="label" id="budget-label">Budget</span>
         <div className="chips" role="radiogroup" aria-labelledby="budget-label">

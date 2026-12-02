@@ -48,7 +48,7 @@ export function groupPlaces(restaurants: Restaurant[], members: Member[]): Resta
   return restaurants.filter((r) => members.every((m) => conflictsFor(r, m).length === 0))
 }
 
-/** How many of these places the member has not swiped yet. "Not sure" also counts as seen. Zero means there is nothing left to ask them. */
+/** How many of these places the member has not swiped yet. "Don't mind" also counts as seen. Zero means there is nothing left to ask them. */
 export function leftToSwipe(member: Member, places: Restaurant[]): number {
   return places.filter((r) => swipeOn(member, r.id) === null && !member.unsure?.includes(r.id)).length
 }

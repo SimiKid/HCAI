@@ -8,7 +8,7 @@ import { kindLabel } from './Gallery'
 import { MiniMap } from './MiniMap'
 import { ClockIcon, InfoIcon, PinIcon, StarIcon, WalkIcon } from './Icons'
 
-/** true is a like, false a skip, null is "Not sure". */
+/** true is a like, false a skip, null is "Don't mind". */
 export type Choice = boolean | null
 
 export interface SwipeCardHandle {
@@ -83,7 +83,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
     decided.current = true
     let done = false
     const finish = () => { if (!done) { done = true; onDecide(choice) } }
-    // "Not sure" sinks straight down and fades: it leaves the deck without picking a side
+    // "Don't mind" sinks straight down and fades: it leaves the deck without picking a side
     if (choice === null) animate(y, 320, { duration: 0.24, ease: 'easeIn' }).then(finish)
     else animate(x, choice ? 480 : -480, { duration: 0.22, ease: 'easeOut' }).then(finish)
     setTimeout(finish, 450)

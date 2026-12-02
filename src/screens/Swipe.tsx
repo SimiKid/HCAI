@@ -14,7 +14,7 @@ import { GroupTable } from '../components/GroupTable'
 import { TableMatchOverlay } from '../components/TableMatch'
 import { swipes } from '../components/Bits'
 import { ConfidenceDots } from '../components/ConfidenceDots'
-import { HeartIcon, UnsureIcon, UndoIcon, XIcon } from '../components/Icons'
+import { HeartIcon, UndoIcon, XIcon } from '../components/Icons'
 
 /** `label` is on the chip, `phrase` is used in the sentence after a tap. */
 const WHY: { id: Because; label: string; phrase: string }[] = [
@@ -72,7 +72,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
       setAsk(null)
       setMatch(null)
       setEcho(null)
-      setFeedback(`Not sure about ${current.displayName}. Fine, the app learns nothing from it.`)
+      setFeedback(`You don't mind ${current.displayName} either way. The app learns nothing from it.`)
       return
     }
     const liked = choice
@@ -163,7 +163,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
                 <HeartIcon size={14} />{echo.fans === 1 ? '1 friend' : `${echo.fans} friends`} liked {echo.name} too
               </span>
             )}
-            <span>{feedback || 'Swipe right to like, left to skip. Not sure? Tap the middle.'}</span>
+            <span>{feedback || 'Swipe right to like, left to skip.'}</span>
           </p>
           {ask && (
             <div className="why-ask" role="group" aria-labelledby="why-q">
@@ -178,7 +178,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
           <div className="swipe-actions">
             <button className="round md" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe"><UndoIcon size={22} /></button>
             <button className="round lg" onClick={() => card.current?.fling(false)} aria-label="Skip"><XIcon size={30} /></button>
-            <button className="round md unsure" onClick={() => card.current?.fling(null)} aria-label="Not sure" title="Not sure"><UnsureIcon size={22} /></button>
+            <button className="neutral-btn" onClick={() => card.current?.fling(null)}>Don't mind</button>
             <button className="round lg like" onClick={() => card.current?.fling(true)} aria-label="Like"><HeartIcon size={30} /></button>
             <span style={{ width: 48 }} aria-hidden="true" />
           </div>

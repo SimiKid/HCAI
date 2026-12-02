@@ -56,3 +56,25 @@
 }
 .back-btn:active { transform: scale(0.96); background: var(--surface-2); }
 .back-btn:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+
+/* one field for what a member wants on the trip: input, what is picked, then ideas */
+.wishes { display: flex; flex-direction: column; gap: 14px; }
+.picked-chips, .idea-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.picked {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px 0 12px;
+  border-radius: var(--r-pill); background: var(--lav-soft); color: var(--lav-ink); font-size: 0.875rem; font-weight: 600;
+}
+.picked-n { font-size: 0.75rem; font-weight: 500; opacity: 0.7; }
+.picked-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: inherit; }
+.picked-x:active { background: rgba(0, 0, 0, 0.06); }
+.idea-group { display: flex; flex-direction: column; gap: 6px; }
+.idea-label { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-2); }
+.idea {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px;
+  border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.idea span { color: var(--ink-2); font-weight: 600; }
+.idea:active { transform: scale(0.96); background: var(--surface-2); }
+.private-box .picked { background: var(--bg); }
+.private-box .idea { background: rgba(255, 255, 255, 0.55); }

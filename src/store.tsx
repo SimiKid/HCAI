@@ -65,7 +65,7 @@ export interface Group {
   actor: Member
 }
 
-// @hcai AMR-15 "Not sure" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
+// @hcai AMR-15 "Don't mind" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
 const real = (list: Swipe[] = []) => list.filter((s) => !s.unsure)
 const unsureOf = (list: Swipe[] = []) => list.filter((s) => s.unsure).map((s) => s.restaurantId)
 
