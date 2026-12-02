@@ -71,8 +71,11 @@ All listed features are in scope for the prototype.
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - The user can re-rank the list with their own preferences.
    - Map view of the results.
-   - Location bar at the top with a "Change location" button: drop your own pin on a map, or
-     press and hold the results map. A slider sets how far you want to walk
+   - Location bar at the top with a "Change location" button. The sheet has
+     a pin fixed in the middle of the map: you move the map under it with a
+     finger and pinch to zoom (zoom keeps the centre). Dragged close to the
+     hotel it snaps onto it (a small vibration where supported); "Reset to
+     hotel" glides back. Or press and hold the results map. A slider sets how far you want to walk
      (5 to 30 min, default 15); the circle shows on both maps and only places
      inside it are listed in Group, Me and Browse all. Walking times, "near"
      in the ranking and Browse's Closest start from the pin (blue dot).

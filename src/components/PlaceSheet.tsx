@@ -26,7 +26,7 @@ interface Props {
 export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    closeRef.current?.focus()
+    closeRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

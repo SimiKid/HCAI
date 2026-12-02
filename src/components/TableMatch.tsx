@@ -25,7 +25,7 @@ export function TableMatchOverlay({ restaurant: r, viewer, members, match, onClo
   const keepRef = useRef<HTMLButtonElement>(null)
   const [armed, setArmed] = useState(false)
   useEffect(() => {
-    keepRef.current?.focus()
+    keepRef.current?.focus({ preventScroll: true })
     const timer = setTimeout(() => setArmed(true), ARM_AFTER_MS)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)

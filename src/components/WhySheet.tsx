@@ -30,7 +30,7 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose }: P
   const closeRef = useRef<HTMLButtonElement>(null)
   useOverlayBeacon('bill')
   useEffect(() => {
-    closeRef.current?.focus()
+    closeRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
