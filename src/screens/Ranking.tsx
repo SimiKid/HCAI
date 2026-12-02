@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import type { LatLng, Member, Weights } from '../types'
+import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
 import { ownFitReasons, sharedReasons } from '../model/explain'
@@ -22,14 +22,6 @@ import type { State } from '../state'
 import { leadOf } from '../model/booking'
 import { CardsIcon, ChevronIcon, PinIcon } from '../components/Icons'
 import '../styles/ranking.css'
-
-const BOOSTS: { id: string; label: string; weights: Weights }[] = [
-  { id: 'cheap', label: 'Cheaper', weights: { 'price:low': 2.5, 'price:high': -2.5 } },
-  { id: 'near', label: 'Closer', weights: { near: 4 } },
-  { id: 'traditional', label: 'More traditional', weights: { 'vibe:traditional': 2.5 } },
-  { id: 'trendy', label: 'Trendier', weights: { 'vibe:trendy': 2.5 } },
-  { id: 'top', label: 'Top rated', weights: { rated: 3 } },
-]
 
 const RULE_LABEL: Record<GroupRule, string> = { average: 'Best on average', 'least-misery': 'Nobody left unhappy' }
 
@@ -57,7 +49,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
   const [sort, setSort] = useState<BrowseSort>('near')
   const [excluded, setExcluded] = useState<string[]>([])
-  const [boosts, setBoosts] = useState<string[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
   const [showBlocked, setShowBlocked] = useState(false)
   const [showRough, setShowRough] = useState(false)
@@ -77,17 +68,13 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const party = scope === 'mine' ? members.length : included.length
 
   const input: RankInput = useMemo(() => {
-    const boost: Weights = {}
-    if (scope === 'mine')
-      for (const b of BOOSTS) if (boosts.includes(b.id)) for (const f in b.weights) boost[f] = (boost[f] ?? 0) + b.weights[f]
     return {
       restaurants: nearby, members: included, weights, features,
-      // @hcai HCAI-02 The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
+      // @hcai HCAI-02 The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
       pinnedId: scope === 'group' ? state.pin?.restaurantId : null,
-      boost: scope === 'mine' ? boost : undefined,
       rule: scope === 'group' ? state.rule : 'average',
     }
-  }, [nearby, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope, boosts]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nearby, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { ranked, blocked } = useMemo(() => rankGroup(input), [input])
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
@@ -202,19 +189,6 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             </section>
           )}
 
-          {scope === 'mine' && (
-            <div className="stack" style={{ gap: 6 }}>
-              <div className="chips scroll" role="group" aria-label="Re-rank by">
-                {BOOSTS.map((b) => (
-                  <button key={b.id} className="chip" aria-pressed={boosts.includes(b.id)}
-                    onClick={() => setBoosts(boosts.includes(b.id) ? boosts.filter((x) => x !== b.id) : [...boosts, b.id])}>
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-              <p className="tiny muted">Only you see this order. It does not change the group ranking or what the app learned.</p>
-            </div>
-          )}
         </div>
 
         {/* how many places, and list or map, right above the places themselves */}
@@ -236,11 +210,11 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 {scope === 'browse'
                   ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />
                   : <MapView ranked={ranked} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />}
-                <RadiusPicker walkMin={here.walkMin} onChange={(w) => set({ here: { ...here, walkMin: w } })} />
-                <div className="map-actions">
+                <div className="map-top">
                   <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
                     <PinIcon size={16} />Change location
                   </button>
+                  <RadiusPicker walkMin={here.walkMin} onChange={(w) => set({ here: { ...here, walkMin: w } })} />
                 </div>
               </div>
               {nearby.length === 0 && (

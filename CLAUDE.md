@@ -54,8 +54,8 @@ All listed features are in scope for the prototype.
 
 4. Restaurants (the ranked list, and every place to browse)
    - "Rank for": Group (default), Me, or Browse all. Group is one ranked
-     list for the whole group, all places in one go. Me re-ranks for the
-     member with chips (Cheaper, Closer, ...). Browse all is every place,
+     list for the whole group, all places in one go. Me ranks by the
+     member's own taste alone. Browse all is every place,
      unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
      someone in the group cannot eat at sit greyed at the end, never saying
      whose diet it is.
@@ -69,20 +69,20 @@ All listed features are in scope for the prototype.
      default; a line names who. Tapping a grey seat opens "Not enough swipes
      yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
      When nobody has 8 yet, everyone counts and the list is a shortlist.
-   - The user can re-rank the list with their own preferences.
    - One map, always shown under the place count, with the list underneath:
      places (numbered top 15 in Group and Me, plain pins in Browse), the
      stay (H), your pin (blue dot) and its circle. There is no List / Map
      switch and no separate location line.
-   - Default: the stay with a 15 min walking circle. A radius pill floats on
-     the map's top left, always there (5, 10, 15, 20, 30 min, Any). No zoom
-     buttons on maps; pinch and scroll zoom. "Change location" floats at the
-     bottom of the map and turns it into pin mode in place, where it becomes
-     Cancel (back to what it was) and Confirm. Pin mode: a pin fixed in the
-     middle, you move the map under it with a finger and pinch to zoom (zoom
-     keeps the centre). Dragged within 150 m of the hotel it snaps onto it
-     (small vibration where supported); a zoom never snaps. "Reset to hotel"
-     goes back to the default. Press and hold the map also drops a pin.
+   - Default: the stay with a 15 min walking circle. Top left on the map:
+     "Change location" and a radius pill ("15 min") that opens a slider in
+     place (5 to 30 min, then Any). Always there, also outside pin mode. No
+     zoom buttons on maps; pinch and scroll zoom. "Change location" turns the
+     map into pin mode in place, where it becomes Cancel (back to what it was)
+     and Confirm. Pin mode: a pin fixed in the middle, you move the map under
+     it with a finger and pinch to zoom (zoom keeps the centre). Dragged
+     within 150 m of the hotel it snaps onto it (small vibration where
+     supported); a zoom never snaps. "Reset to hotel" goes back to the
+     default. Press and hold the map also drops a pin.
    - Only places inside the circle are listed in Group, Me and Browse all.
      Walking times, "near" in the ranking and Browse's Closest start from the
      pin. Swipes stay valid: only distances change, the learned weights do

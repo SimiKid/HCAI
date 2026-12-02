@@ -493,7 +493,6 @@ h1, h2, h3, p { margin: 0; }
 .results-map .map { height: 260px; min-height: 0; }
 /* buttons that float on the map: Change location, and in pin mode Cancel and Confirm in the same spot */
 .map-wrap { position: relative; }
-.map-actions { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; z-index: 600; pointer-events: none; }
 .map-btn {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px;
   border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600;
@@ -501,19 +500,15 @@ h1, h2, h3, p { margin: 0; }
 }
 .map-btn:active { transform: scale(0.96); }
 .map-btn.primary { background: var(--crimson); color: var(--on-crimson); }
-/* how far you want to walk: a small segmented pill floating on the map, always there */
-.radius-pick {
-  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 600; display: flex; align-items: center; gap: 2px;
-  width: max-content; max-width: calc(100% - 20px); padding: 3px 8px 3px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); color: var(--ink-2);
+/* controls on the map, top left: Change location (or Cancel and Confirm) and the walking radius, which opens a slider */
+.map-top { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 600; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.map-top > * { pointer-events: auto; }
+.map-btn.on { background: #0a84ff; color: #fff; }
+.radius-panel {
+  flex-basis: 100%; max-width: 280px; padding: 10px 14px 8px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); color: var(--ink-2);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
-.radius-pick svg { flex: none; margin-right: 2px; }
-.radius-pick button {
-  min-width: 32px; height: 30px; padding: 0 6px; border: 0; border-radius: 999px; background: none;
-  font: inherit; font-size: 0.8125rem; font-weight: 600; color: var(--ink); transition: background-color 120ms, color 120ms;
-}
-.radius-pick button[aria-checked='true'] { background: #0a84ff; color: #fff; }
-.radius-unit { font-size: 0.75rem; font-weight: 600; margin: 0 2px; white-space: nowrap; }
-@media (prefers-color-scheme: dark) { .radius-pick { background: rgba(28, 27, 34, 0.92); } }
-@media (prefers-reduced-transparency: reduce) { .radius-pick { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.radius-panel .range-ends { display: flex; justify-content: space-between; margin-top: 2px; }
+@media (prefers-color-scheme: dark) { .radius-panel { background: rgba(28, 27, 34, 0.94); } }
+@media (prefers-reduced-transparency: reduce) { .radius-panel { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }

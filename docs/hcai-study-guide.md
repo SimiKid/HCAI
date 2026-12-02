@@ -50,7 +50,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-10 Scope services when in doubt
 
 - `src/components/Waiting.tsx:31` Someone with fewer than 8 swipes sits greyed at the table and is left out of the ranking until the app knows them; a tap says why and offers a nudge or "count them anyway"
-- `src/screens/Ranking.tsx:99` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
+- `src/screens/Ranking.tsx:86` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 
 #### AMR-11 Make clear why the system did what it did
 
@@ -84,7 +84,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:276` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:250` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
 
 ### Norman's design principles (self-study week, Norman 2013)
 
@@ -125,7 +125,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:167` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:154` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
@@ -151,9 +151,9 @@ analysis finding it answers. Edit this section by hand.
 
 - `src/model/here.ts:18` A pin or the stay with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
 - `src/components/BrowseList.tsx:47` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
-- `src/components/HerePicker.tsx:150` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
-- `src/screens/Ranking.tsx:56` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
-- `src/screens/Ranking.tsx:85` The ranking is automatic, and people steer it three ways: filter members, re-rank for yourself, or pin a place
+- `src/components/HerePicker.tsx:153` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
+- `src/screens/Ranking.tsx:48` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+- `src/screens/Ranking.tsx:73` The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
 
 ### Horvitz 1999, Principles of mixed-initiative user interfaces (reading, week 4)
 
@@ -165,7 +165,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:168` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:155` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 

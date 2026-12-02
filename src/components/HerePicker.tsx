@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 
 import type { Here, LatLng, Place, Restaurant } from '../types'
 import { distanceKm } from '../model/features'
-import { DEFAULT_WALK, radiusKm } from '../model/here'
+import { ANY_STOP, DEFAULT_WALK, MAX_WALK, MIN_WALK, radiusKm } from '../model/here'
 import { WalkIcon } from './Icons'
 
 /** A name for a dropped pin: the neighbourhood of the nearest place in the data, so it reads like a map app. */
@@ -125,25 +125,28 @@ function PanPinMap({ stay, start, walkMin, atStay, fitTick, onSettle, overlay }:
 /** The default when nobody changed anything: the stay, with a 15 minute walking circle. */
 export const defaultHere = (stay: Place): Here => ({ latitude: stay.latitude, longitude: stay.longitude, label: stay.label, walkMin: DEFAULT_WALK, atStay: true })
 
-/** The walking radii the map offers, in minutes; null is any distance. */
-export const RADII: (number | null)[] = [5, 10, 15, 20, 30, null]
-
-/** How far you want to walk, as one small segmented pill floating on the map. Always there, also outside pin mode. */
+/**
+ * How far you want to walk: a small pill on the map ("15 min") that opens a slider in place.
+ * Always there, also outside pin mode. The slider's last stop is any distance.
+ */
 export function RadiusPicker({ walkMin, onChange }: { walkMin: number | null; onChange: (w: number | null) => void }) {
+  const [open, setOpen] = useState(false)
+  const label = walkMin === null ? 'Any distance' : `${walkMin} min`
   return (
-    <div className="radius-pick" role="radiogroup" aria-label="How far you want to walk">
-      <WalkIcon size={14} />
-      {RADII.map((r) => (
-        <Fragment key={r ?? 'any'}>
-          {/* the unit sits after the last number, before "Any" */}
-          {r === null && <span className="radius-unit" aria-hidden="true">min ·</span>}
-          <button type="button" role="radio" aria-checked={walkMin === r}
-            aria-label={r === null ? 'Any distance' : `${r} minutes walk`} onClick={() => onChange(r)}>
-            {r === null ? 'Any' : r}
-          </button>
-        </Fragment>
-      ))}
-    </div>
+    <>
+      <button type="button" className={open ? 'map-btn on' : 'map-btn'} aria-expanded={open} aria-controls="radius-slider"
+        aria-label={`Walking radius: ${walkMin === null ? 'any distance' : `${walkMin} minutes`}. ${open ? 'Close' : 'Change'}`} onClick={() => setOpen(!open)}>
+        <WalkIcon size={16} />{label}
+      </button>
+      {open && (
+        <div className="radius-panel" id="radius-slider">
+          <input className="range" type="range" min={MIN_WALK} max={ANY_STOP} step={5} value={walkMin ?? ANY_STOP}
+            aria-label="Walking radius" aria-valuetext={walkMin === null ? 'Any distance' : `${walkMin} minutes walk`}
+            onChange={(e) => { const v = Number(e.target.value); onChange(v >= ANY_STOP ? null : v) }} />
+          <div className="range-ends tiny" aria-hidden="true"><span>{MIN_WALK} min</span><span>{MAX_WALK} min</span><span>Any</span></div>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -179,13 +182,11 @@ export function HereEditor({ here, stay, restaurants, onChange, onReset, onConfi
           onChange({ ...p, label: pinLabel(p, restaurants), walkMin })
         }}
         overlay={(
-          <>
-          <RadiusPicker walkMin={walkMin} onChange={setWalk} />
-          <div className="map-actions">
+          <div className="map-top">
             <button type="button" className="map-btn" onClick={onCancel}>Cancel</button>
             <button type="button" className="map-btn primary" onClick={onConfirm}>Confirm</button>
+            <RadiusPicker walkMin={walkMin} onChange={setWalk} />
           </div>
-          </>
         )} />
       <p className="tiny muted" style={{ marginTop: -4 }}>Move the map under the pin. Near the H it snaps to your stay.</p>
       <button className="btn" disabled={atStay && walkMin === DEFAULT_WALK} onClick={onReset}>Reset to hotel</button>
