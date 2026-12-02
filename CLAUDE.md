@@ -80,17 +80,18 @@ All listed features are in scope for the prototype.
      area or radius he looks in at the map for a moment. There is no
      separate count heading.
    - Booking: every place sheet (the bill in Group and Me, the place sheet in
-     Browse all) has "Book a table", which opens a booking sheet on top:
-     people (starts at the table size), one of the trip's days, a time (sample
-     times; a time too small for the party shows "full for 5"), and an
-     optional note with the group's diets and allergies, never names. Then
-     "Review booking", a summary, and Confirm; nothing is booked before.
-     Done shows a reference, "Share with the group" (share sheet or copy) and
-     "Cancel booking" with a second step. An easy walk-in place first offers
-     "We'll walk in" when the group fits, with "Book a table anyway". Booked
-     places show "Booked · Fri 20 Nov, 20:00" in the list instead of the lead
-     time. Bookings are per trip, on this phone, and sample: nothing reaches a
-     restaurant. No phone flow, because the data has no phone numbers.
+     Browse all) has "Book a table". It opens a conversation with Charles on
+     top: he asks one thing at a time (how many, which day, what time with
+     too-small tables crossed out, whether to mention the group's diets and
+     allergies, never names), you tap an answer, and your answers stay in the
+     thread as your own bubbles (tap one to change it). He reads the order
+     back and books only on "Book it"; then "One moment, I'm on it", then
+     "Done!" with the reference, "Share with the group" and "Cancel this
+     table" (he asks once more). At an easy walk-in place he first says there
+     is no need to book. Opened on an existing booking he just shows it.
+     Booked places show "Booked · Fri 20 Nov, 20:00" in the list. Bookings
+     are per trip, on this phone, and sample: nothing reaches a restaurant.
+     No phone flow, because the data has no phone numbers.
    - "Your reservations": a slim row under the Restaurants title, closed by
      default, with the count; open it for one row per booking (soonest
      first), a tap opens that booking. Hidden when there is none.

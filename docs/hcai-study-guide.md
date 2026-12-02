@@ -28,7 +28,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-01 Make clear what the system can do
 
 - `src/screens/Intro.tsx:23` Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests
-- `src/screens/Welcome.tsx:56` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
+- `src/screens/Welcome.tsx:59` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
 - `src/screens/Ranking.tsx:196` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
 
 #### AMR-02 Make clear how well the system can do what it can do
@@ -93,7 +93,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### NOR-05 Constraints
 
-- `src/components/BookingSheet.tsx:17` Booking takes two steps: choose, then a review that says exactly what will be sent, and nothing is booked before Confirm
+- `src/components/BookingSheet.tsx:28` Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
 - `src/screens/Profile.tsx:44` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
 
 ### Fairness, accountability, ethics (L06)
