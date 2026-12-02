@@ -96,27 +96,30 @@ export function StayMap({ point, onPick, marker = 'stay', label = 'Map of Barcel
   return <div className="stay-map" ref={el} role="application" aria-label={label} />
 }
 
-/** A preset area, or a custom name and a tap on the map. */
-function StayPicker() {
-  const { state, set } = useStore()
-  const stay = state.trip.stay
-  const custom = stay.kind === 'custom'
-  const setStay = (next: Stay) => set((s) => patchTrip(s, { stay: next }))
-  // changes to a custom stay always start from the latest saved one, so a typed name and a map tap never overwrite each other
+/** Sets the stay: a new one, or a change worked out from the latest one. */
+export type SetStay = (next: Stay | null | ((cur: Stay | null) => Stay | null)) => void
+
+/**
+ * A preset area, or a custom name and a tap on the map. It holds no state of its own: the saved trip (Our trip)
+ * and the draft in Charles's create-trip conversation both use it. `stay` null means nothing is picked yet.
+ */
+export function StayPicker({ stay, onChange, bare }: { stay: Stay | null; onChange: SetStay; /** No heading: Charles already asked the question. */ bare?: boolean }) {
+  const custom = stay?.kind === 'custom'
+  // changes to a custom stay always start from the latest one, so a typed name and a map tap never overwrite each other
   const editCustom = (patch: Partial<Extract<Stay, { kind: 'custom' }>>) =>
-    set((s) => (s.trip.stay.kind === 'custom' ? patchTrip(s, { stay: { ...s.trip.stay, ...patch } }) : {}))
+    onChange((cur) => (cur?.kind === 'custom' ? { ...cur, ...patch } : cur))
   const goCustom = () => {
     if (custom) return
     const here = resolveStay(stay)
-    setStay({ kind: 'custom', label: '', latitude: here.latitude, longitude: here.longitude })
+    onChange({ kind: 'custom', label: '', latitude: here.latitude, longitude: here.longitude })
   }
   return (
     <div className="field">
-      <span className="label" id="area-label">Where are you staying?</span>
-      <div className="chips" role="group" aria-labelledby="area-label">
+      {!bare && <span className="label" id="area-label">Where are you staying?</span>}
+      <div className="chips" role="group" {...(bare ? { 'aria-label': 'Where are you staying?' } : { 'aria-labelledby': 'area-label' })}>
         {HOTEL_AREAS.map((h) => (
-          <button key={h.id} type="button" className="chip" aria-pressed={stay.kind === 'area' && stay.id === h.id}
-            onClick={() => setStay({ kind: 'area', id: h.id })}>
+          <button key={h.id} type="button" className="chip" aria-pressed={stay?.kind === 'area' && stay.id === h.id}
+            onClick={() => onChange({ kind: 'area', id: h.id })}>
             {h.label}
           </button>
         ))}
@@ -134,24 +137,35 @@ function StayPicker() {
   )
 }
 
-/** The shared trip: where the group stays and when. Set by whoever starts the trip, edited later in Our trip. */
+/** The two dates of a trip. The last day is never before the first. */
+export function DateFields({ from, to, onChange }: { from: string; to: string; onChange: (p: { from?: string; to?: string }) => void }) {
+  return (
+    <div className="row">
+      <div className="field grow">
+        <label htmlFor="from">From</label>
+        <input id="from" className="input" type="date" value={from} onChange={(e) => onChange({ from: e.target.value })} />
+      </div>
+      <div className="field grow">
+        <label htmlFor="to">To</label>
+        <input id="to" className="input" type="date" value={to} min={from} onChange={(e) => onChange({ to: e.target.value })} />
+      </div>
+    </div>
+  )
+}
+
+/** The shared trip: where the group stays and when. Charles asks for it when the trip is created, it is edited later in Our trip. */
 export function TripFields() {
   const { state, set } = useStore()
   const trip = state.trip
   const patch = (p: Partial<typeof trip>) => set((s) => patchTrip(s, p))
+  const setStay: SetStay = (next) => set((s) => {
+    const stay = typeof next === 'function' ? next(s.trip.stay) : next
+    return stay ? patchTrip(s, { stay }) : {}
+  })
   return (
     <>
-      <StayPicker />
-      <div className="row">
-        <div className="field grow">
-          <label htmlFor="from">From</label>
-          <input id="from" className="input" type="date" value={trip.from} onChange={(e) => patch({ from: e.target.value })} />
-        </div>
-        <div className="field grow">
-          <label htmlFor="to">To</label>
-          <input id="to" className="input" type="date" value={trip.to} min={trip.from} onChange={(e) => patch({ to: e.target.value })} />
-        </div>
-      </div>
+      <StayPicker stay={trip.stay} onChange={setStay} />
+      <DateFields from={trip.from} to={trip.to} onChange={patch} />
     </>
   )
 }
@@ -269,7 +283,7 @@ export const DEMO_TRIP = {
 }
 
 const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const newCode = () => 'BCN-' + Math.random().toString(36).slice(2, 6).toUpperCase()
+export const newCode = () => 'BCN-' + Math.random().toString(36).slice(2, 6).toUpperCase()
 // no backend: any well-formed code counts as an existing trip
 const validCode = (code: string) => /^BCN-[A-Z0-9]{4}$/.test(code)
 const inviteLink = (code: string) => `${location.origin}/?join=${encodeURIComponent(code)}`
@@ -333,7 +347,8 @@ export function TripEntry() {
         <div className="stack" style={{ gap: 8 }}>
           <hr className="divider" />
           <p className="label">Planning it yourself?</p>
-          <button className="btn" onClick={() => set({ stage: 'invite', trip: { ...state.trip, code: newCode(), role: 'owner' } })}>
+          {/* nothing is created here: Charles asks where and when first. A trip already started is picked up again, not made twice */}
+          <button className="btn" onClick={() => set({ stage: state.trip.role === 'owner' && state.trip.code ? 'invite' : 'create' })}>
             Start a new trip
           </button>
         </div>
@@ -376,46 +391,30 @@ export function InviteCard({ code }: { code: string }) {
   )
 }
 
-/** Only for someone who starts a trip: send the invite and watch friends join. */
-export function InviteStep() {
-  const { state, set } = useStore()
+/** Who has joined so far. Prototype: the simulated friends accept one after the other. */
+export function JoinedList() {
   const { members } = useGroup()
   const others = members.filter((m) => m.simulated)
   const [joined, setJoined] = useState(0)
-  // prototype: the simulated friends accept one after the other
   useEffect(() => {
     if (joined >= others.length) return
     const t = setTimeout(() => setJoined(joined + 1), 1100)
     return () => clearTimeout(t)
   }, [joined, others.length])
-
   return (
-    <div className="screen">
-      <div className="stack" style={{ gap: 24 }}>
-        <div className="stack" style={{ gap: 8 }}>
-          <BackButton onClick={() => set({ stage: 'trip' })} />
-          <StepBar step={2} />
-          <p className="eyebrow">Step 2 of 4</p>
-          <h1 className="title">Invite your group</h1>
-          <p className="muted">Everyone who joins swipes on their own phone. You can invite more people later in Our trip.</p>
-        </div>
-        <InviteCard code={state.trip.code} />
-        <section className="stack" aria-labelledby="joined-h" style={{ gap: 12 }}>
-          <h2 className="h2" id="joined-h" aria-live="polite">{joined} of {others.length} friends joined</h2>
-          <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
-            {others.map((m, i) => (
-              <li key={m.id} className="row" style={{ opacity: i < joined ? 1 : 0.45 }}>
-                <Avatar member={m} />
-                <span className="grow strong">{m.name}</span>
-                <span className="small muted">{i < joined ? 'Joined' : 'Invited'}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">In this prototype the friends are simulated and join by themselves.</p>
-        </section>
-        <button className="btn primary" onClick={() => set({ stage: 'intro-wishes' })}>Continue</button>
-      </div>
-    </div>
+    <section className="stack" aria-labelledby="joined-h" style={{ gap: 12 }}>
+      <h2 className="h2" id="joined-h" aria-live="polite">{joined} of {others.length} friends joined</h2>
+      <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
+        {others.map((m, i) => (
+          <li key={m.id} className="row" style={{ opacity: i < joined ? 1 : 0.45 }}>
+            <Avatar member={m} />
+            <span className="grow strong">{m.name}</span>
+            <span className="small muted">{i < joined ? 'Joined' : 'Invited'}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="small muted">In this prototype the friends are simulated and join by themselves.</p>
+    </section>
   )
 }
 
@@ -438,7 +437,7 @@ function TripGiven({ by }: { by: string }) {
   )
 }
 
-/** Step 3: the shared trip (set by its starter, filled in for everyone else), then this person's own wishes. */
+/** Step 3: the shared trip as a summary (set by its starter in Charles's conversation), then this person's own wishes. */
 export function TripDetails() {
   const { state, set } = useStore()
   const { members } = useGroup()
@@ -453,18 +452,11 @@ export function TripDetails() {
             <BackButton onClick={() => set({ stage: 'intro-wishes' })} />
             <StepBar step={3} />
             <p className="eyebrow">Step 3 of 4 · Trip {state.trip.code}</p>
-            <h1 className="title">{owner ? 'Set up the trip' : 'You are in'}</h1>
-            {owner && <p className="muted">Where the group stays and when. Barcelona is the only city in this prototype.</p>}
+            <h1 className="title">{owner ? 'Your trip is set' : 'You are in'}</h1>
           </div>
 
-          {owner ? (
-            <section className="setup-section" aria-label="The trip">
-              <TripFields />
-              <p className="small muted">Everyone in the group sees this.</p>
-            </section>
-          ) : (
-            <TripGiven by={starter?.name ?? 'the group'} />
-          )}
+          {/* the starter already told Charles where and when, a joiner gets it filled in: both see the same summary */}
+          <TripGiven by={owner ? 'you' : (starter?.name ?? 'the group')} />
 
           {/* @hcai AMR-05 Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking */}
           <section className="setup-section" aria-labelledby="mine-h">

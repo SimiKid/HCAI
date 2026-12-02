@@ -3,7 +3,8 @@ import { motion } from 'framer-motion'
 import type { Member } from '../types'
 import { useStore, type Group } from '../store'
 import { CUISINE_LABEL, distanceKm } from '../model/features'
-import { confidence } from '../model/learn'
+import { VISIT_STRENGTH, confidence } from '../model/learn'
+import { WRONG_LABEL, visitLine } from '../model/visit'
 import { matchLevel, rankWithout, sharedReasons } from '../model/explain'
 import { swipeOn, type RankInput, type Ranked } from '../model/rank'
 import { LEAD_LABEL } from '../model/booking'
@@ -112,6 +113,12 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose, onB
                 if (m.id === viewerId) {
                   if (swiped === null) ownSwipe = `${who(m)} ${m.id === 'me' ? 'have' : 'has'} not seen this place yet. `
                   else ownSwipe = `${who(m)} ${swiped ? 'liked' : 'skipped'} this place. `
+                  // The viewer's own line on the bill says when it rests on a visit they told Charles about, and that this counts more than a swipe; no other member's line ever shows a visit
+                  const told = state.visits[r.id]
+                  if (told?.by === m.id && told.status === 'rated') {
+                    ownSwipe = `${who(m)} ate here: ${visitLine(told).toLowerCase()}. ${told.rating === 'fine' ? 'That taught the app nothing. ' : `That counts ${VISIT_STRENGTH} times as much as a swipe. `}`
+                    if (told.wrong?.length) ownSwipe += `Your note: ${told.wrong.map((w) => WRONG_LABEL[w]).join(', ')}. `
+                  }
                 }
                 return (
                   <div key={m.id}>

@@ -3,6 +3,9 @@ import { BIAS } from './features'
 
 export const LEARNING_RATE = 0.35
 
+// @hcai AMR-13 A visit the member told Charles about is the strongest signal there is: having eaten there counts three times as much as a swipe on a picture, on the same nameable features
+export const VISIT_STRENGTH = 3
+
 const PRIOR: Record<TripPref, Weights> = {
   traditional: { 'vibe:traditional': 1.2, 'vibe:touristy': -0.4 },
   trendy: { 'vibe:trendy': 1.2 },
@@ -58,11 +61,13 @@ export function learn(
   for (const s of swipes) {
     const x = featuresById[s.restaurantId]
     if (!x) continue
-    if (s.because) {
-      const about = focus(x, s.because)
-      for (let i = 0; i < 3; i++) w = update(w, about, s.liked)
-    } else {
-      w = update(w, x, s.liked)
+    for (let n = s.visited ? VISIT_STRENGTH : 1; n > 0; n--) {
+      if (s.because) {
+        const about = focus(x, s.because)
+        for (let i = 0; i < 3; i++) w = update(w, about, s.liked)
+      } else {
+        w = update(w, x, s.liked)
+      }
     }
   }
   // @hcai AMR-09 A taste the member removed in "What the app thinks you like" is forgotten, whatever the swipes said

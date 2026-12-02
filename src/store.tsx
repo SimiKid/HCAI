@@ -4,6 +4,7 @@ import { resolveStay } from './data/source'
 import { simulatedMembers } from './data/members'
 import { featuresOf } from './model/features'
 import { learn } from './model/learn'
+import { visitSwipes } from './model/visit'
 import { initialState, migrateState, personalOf, type State } from './state'
 
 export { initialState, migrateState, patchPersonal, patchTrip, personalOf, startNewTrip, type PastTrip, type State, type TripState } from './state'
@@ -94,6 +95,7 @@ export function useGroup(): Group {
       mustHaves: mine.mustHaves,
       budget: mine.budget,
       swipes: real(state.swipes.me),
+      visits: visitSwipes(state.visits, 'me'),
       unsure: unsureOf(state.swipes.me),
       muted: state.muted.me ?? [],
       sharesReasons: state.share.me ?? false,
@@ -110,6 +112,7 @@ export function useGroup(): Group {
         mustHaves: own.mustHaves,
         budget: own.budget,
         swipes: [...m.swipes, ...real(state.swipes[m.id])],
+        visits: visitSwipes(state.visits, m.id),
         unsure: unsureOf(state.swipes[m.id]),
         muted: state.muted[m.id] ?? [],
         sharesReasons: state.share[m.id] ?? m.sharesReasons,
@@ -117,7 +120,8 @@ export function useGroup(): Group {
       }),
     ]
     const weights = Object.fromEntries(
-      members.map((m) => [m.id, learn(m.tripPrefs, m.swipes, features, m.muted)]),
+      // what a member told Charles about a visit is learned after their swipes, and more strongly
+      members.map((m) => [m.id, learn(m.tripPrefs, [...m.swipes, ...(m.visits ?? [])], features, m.muted)]),
     )
     const actor = members.find((m) => m.id === state.actingAs) ?? me
     return { hotel, features, members, weights, actor }
@@ -129,6 +133,8 @@ export function eraseLearning(s: State, memberId: string): Partial<State> {
   return {
     swipes: { ...s.swipes, [memberId]: [] },
     muted: { ...s.muted, [memberId]: [] },
+    // what they said about visits is learning too
+    visits: Object.fromEntries(Object.entries(s.visits).filter(([, v]) => v.by !== memberId)),
   }
 }
 

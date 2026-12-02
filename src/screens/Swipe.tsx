@@ -62,8 +62,9 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
   // What a swipe changed, in the words of the taste chips in Profile. Both read the same weights
   // with the same threshold, so this line can never say something that the Profile contradicts.
   const effectLine = (before: Swipe[], after: Swipe[], liked: boolean): string => {
-    const weightsBefore = learn(actor.tripPrefs, before, features, actor.muted)
-    const weightsAfter = learn(actor.tripPrefs, after, features, actor.muted)
+    const visits = actor.visits ?? []
+    const weightsBefore = learn(actor.tripPrefs, [...before, ...visits], features, actor.muted)
+    const weightsAfter = learn(actor.tripPrefs, [...after, ...visits], features, actor.muted)
     const named = swipeEffect(weightsBefore, weightsAfter, liked).map(featureLabel)
     if (named.length === 0) return ''
     return liked ? `Stronger in your likes: ${named.join(', ')}.` : `Stronger in what you skip: ${named.join(', ')}.`

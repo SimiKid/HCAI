@@ -7,7 +7,8 @@ import { TabBar, type Tab } from './components/TabBar'
 import { Welcome } from './screens/Welcome'
 import { Intro } from './screens/Intro'
 import { ProfileSetup } from './screens/Profile'
-import { InviteStep, ReadyStep, TripDetails, TripEntry } from './screens/JoinTrip'
+import { ReadyStep, TripDetails, TripEntry } from './screens/JoinTrip'
+import { CreateTrip } from './screens/CreateTrip'
 import { SwipeScreen } from './screens/Swipe'
 import { RankingScreen } from './screens/Ranking'
 import { TripScreen } from './screens/Trip'
@@ -18,7 +19,7 @@ import './styles/dashboard-swipe.css'
 
 // screen names for a presentation page: setup steps and tabs share some words, so setup gets its own
 const SETUP_SCREEN: Record<Exclude<State['stage'], 'app'>, ScreenId> = {
-  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-wishes': 'details', 'intro-app': 'ready', trip: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
+  welcome: 'welcome', intro: 'welcome', profile: 'setup-profile', 'intro-trip': 'setup-trip', 'intro-wishes': 'details', 'intro-app': 'ready', trip: 'setup-trip', create: 'setup-trip', invite: 'invite', details: 'details', ready: 'ready',
 }
 const TAB_SCREEN: Record<Tab, ScreenId> = { swipe: 'swipe', ranking: 'ranking', trip: 'our-trip', profile: 'profile' }
 
@@ -54,7 +55,8 @@ function Shell() {
   if (state.stage === 'intro-app') return <div className="phone"><Intro key="app" part="app" /></div>
   if (state.stage === 'profile') return <div className="phone"><ProfileSetup /></div>
   if (state.stage === 'trip') return <div className="phone"><TripEntry /></div>
-  if (state.stage === 'invite') return <div className="phone"><InviteStep /></div>
+  // one conversation for both: Charles asks where and when ('create'), then hands over the code and the invite ('invite')
+  if (state.stage === 'create' || state.stage === 'invite') return <div className="phone"><CreateTrip /></div>
   if (state.stage === 'details') return <div className="phone"><TripDetails /></div>
   if (state.stage === 'ready') return <div className="phone"><ReadyStep onDone={finishSetup} /></div>
   return (

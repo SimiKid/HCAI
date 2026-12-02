@@ -191,7 +191,11 @@
 @media (prefers-reduced-motion: reduce) { .charles-says-face { animation: none; } }
 .charles-peek.on-map { top: auto; bottom: 26px; right: -10px; z-index: 650; }
 .charles-peek.on-map .charles-shout.small { white-space: nowrap; right: 50px; }
-/* welcome: Charles stands by the table */
-.welcome-charles { position: absolute; z-index: 2; border-radius: 50%; animation: bob 3.4s ease-in-out infinite; }
-.welcome-charles .charles { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 12px 24px rgba(60, 0, 20, 0.35); }
+/* welcome: Charles is the host. He stands at the foot of the table, a step outside the circle of guests */
+.gtable-host { position: absolute; z-index: 2; }
+.welcome-table { position: relative; z-index: 1; }
+.welcome-charles { position: relative; display: block; border-radius: 50%; animation: bob 3.4s ease-in-out infinite; }
+.welcome-charles .charles { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95), 0 12px 24px rgba(60, 0, 20, 0.35); }
+/* his word sits at his shoulder, in the free corner next to him, with its tail towards him */
+.welcome-charles .charles-shout.small { left: calc(100% + 2px); right: auto; top: 16%; border-radius: 14px 14px 14px 4px; transform-origin: 0 100%; font-size: 0.8125rem; }
 @media (prefers-reduced-motion: reduce) { .welcome-charles { animation: none; } }

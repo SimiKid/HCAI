@@ -11,7 +11,9 @@ All listed features are in scope for the prototype.
 0. Meet Charles (the AI, a butler)
    - Our own drawing (bald, side tufts, big moustache, bow tie, mint
      circle); he sways, blinks, lifts his eyebrows and twitches his
-     moustache. He speaks in the first person, in plain short sentences, each
+     moustache. On the welcome screen he is the host: he stands at the foot
+     of the group's table, a little larger than the guests, says "Table's
+     ready!" and never gets a heart, because he does not vote. He speaks in the first person, in plain short sentences, each
      in its own speech bubble that pops in after the other.
    - He introduces each part right before it: "Meet Charles" and "First,
      tell me about you", then the profile screen; "Then, start or join a
@@ -23,7 +25,7 @@ All listed features are in scope for the prototype.
 
    - One step counter for all of setup, the same bar and "Step N of 4" line
      on Charles pages and form screens: 1 you (Charles, profile), 2 trip
-     (Charles, start or join, invite), 3 wishes (Charles, wishes and budget),
+     (Charles, start or join, the create-trip conversation), 3 wishes (Charles, wishes and budget),
      4 how it works (Charles on swiping, ranking, booking, then "all set").
 
 1. Create a profile
@@ -37,11 +39,19 @@ All listed features are in scope for the prototype.
 2. Join a group or trip
    - Three ways in: accept an invitation, type a trip code, or start a new
      trip.
-   - Whoever starts a trip gets a trip code and an invite link to share, and
-     sees who has joined. More people can be invited later from Our trip.
-   - Opening an invite link fills in the trip code.
-   - Whoever starts the trip sets where the group stays (a preset area or a
-     custom place on the map) and the dates. Joiners see them filled in.
+   - Starting a trip is a conversation with Charles ("Your new trip", still
+     step 2 of 4): he asks where the group stays (a preset area, or "Somewhere
+     else" with a name and a tap on the map), then the dates, one thing at a
+     time. Your answers stay in the thread as your own bubbles (tap one to
+     change it). He reads it back and creates the trip only on "Create the
+     trip"; before that no trip and no code exist. Then "One moment", then he
+     hands over the trip code and the invite link and shows who has joined.
+     Back leaves without creating anything. More people can be invited later
+     from Our trip, where stay and dates can also be changed.
+   - Opening an invite link fills in the trip code. Joining by invitation or
+     code is unchanged; joiners see stay and dates filled in.
+   - On the wishes step both the starter and a joiner see the trip as a short
+     summary ("Set by you" or by whoever started it).
    - Personal, private preferences per trip, in one field "Add anything you
      want on this trip": mood chips ("eat traditionally", "trendy areas"),
      anything typed in their own words ("paella"), one-tap local ideas for the
@@ -99,6 +109,16 @@ All listed features are in scope for the prototype.
    - "Your reservations": a slim row under the Restaurants title, closed by
      default, with the count; open it for one row per booking (soonest
      first), a tap opens that booking. Hidden when there is none.
+   - After the visit: once a booked dinner is over (table time plus two
+     hours), Charles asks once, in a bubble on Restaurants, "How was X?" with
+     "Tell Charles" and "Not now" (he does not ask again; the reservation row
+     keeps a quiet "How was it?"). The conversation is short and optional: did
+     you go; how was it ("Loved it", "It was fine", "Not for me"); what it was
+     about (food, vibe, price, location, or all of it); anything he got wrong
+     (longer walk, pricier, different vibe, harder to get a table). He reads
+     it back and learns only on "Yes, remember it", then names what got
+     stronger in your taste, with Undo. To try it without waiting: every
+     booking has "We've been there. Tell Charles how it was".
    - "Rank for": Group (default), Me, or Browse all. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
      member's own taste alone. Browse all is every place,
@@ -198,6 +218,18 @@ All listed features are in scope for the prototype.
   belong to the trip and start fresh, since the deck is per trip.
 - Must-haves only change the guess for that member (a real swipe still wins)
   and are never shown to anyone else.
+- A visit beats a swipe: "Loved it" or "Not for me" counts three times as
+  much as a swipe for that member's taste (only the named part, if one was
+  named) and replaces their swipe on that place. "It was fine", "we didn't
+  go" and "Not now" teach nothing. A visit is not counted as a swipe.
+- Visit answers are private to the member and per trip: the list row reads
+  "Been there · You loved it" only on their phone, their own line on the bill
+  says the score rests on a visit, and Profile lists "Places you told Charles
+  about" with Forget. Resetting what the app learned forgets them too. "What
+  he got wrong" is kept as the member's own note and changes nothing for
+  others, since place data is a sample.
+- A table booked after its own time (possible because the sample trip dates
+  can lie in the past) is never treated as a visit by itself.
 - Feedback round 1 and 1b and their decisions: `docs/feedback-round-1.md`.
 
 ### Look and feel

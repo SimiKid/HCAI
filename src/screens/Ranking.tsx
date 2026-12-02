@@ -17,6 +17,8 @@ import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { BookingSheet } from '../components/BookingSheet'
+import { VisitSheet } from '../components/VisitSheet'
+import { isOver, toAsk, visitLine } from '../model/visit'
 import { distanceKm, featuresOf } from '../model/features'
 import { HereEditor, RadiusPicker, defaultHere, pinLabel } from '../components/HerePicker'
 import { nearHere } from '../model/here'
@@ -61,7 +63,25 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     .map((b) => ({ b, r: restaurants.find((x) => x.id === b.restaurantId) }))
     .filter((t): t is { b: (typeof t)['b']; r: NonNullable<(typeof t)['r']> } => !!t.r)
     .sort((x, y) => (x.b.day + x.b.time).localeCompare(y.b.day + y.b.time))
-  const bookedLabel = (id: string) => { const b = state.bookings[id]; return b ? `Booked · ${dayLabel(b.day)}, ${b.time}` : undefined }
+  // after a visit the row says so, in the member's own words; nobody else's phone ever shows it
+  const bookedLabel = (id: string) => {
+    const b = state.bookings[id]
+    const told = visitLine(state.visits[id])
+    return told ? `Been there · ${told}` : b ? `Booked · ${dayLabel(b.day)}, ${b.time}` : undefined
+  }
+  // Charles asks how it was: the sheet, and the one table he gently brings up by himself
+  const [visitId, setVisitId] = useState<string | null>(null)
+  const visitPlace = restaurants.find((r) => r.id === visitId)
+  const now = useMemo(() => Date.now(), [state.bookings, state.visits]) // eslint-disable-line react-hooks/exhaustive-deps
+  const askAbout = toAsk(state.bookings, state.visits, now)[0]
+  const askPlace = askAbout && restaurants.find((r) => r.id === askAbout.restaurantId)
+  // a table whose dinner is over, or one already talked about, opens the "how was it" conversation instead of the booking
+  const openTable = (id: string) => {
+    const b = state.bookings[id]
+    const v = state.visits[id]
+    if ((v && v.status !== 'skipped') || (b && isOver(b, now))) setVisitId(id)
+    else setBookingId(id)
+  }
   // what to go back to on Cancel
   const [beforeEdit, setBeforeEdit] = useState<State['here']>(null)
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
@@ -179,17 +199,35 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               {tablesOpen && <ul className="tables-list" id="tables-list">
                 {myTables.map(({ b, r }) => (
                   <li key={b.restaurantId}>
-                    <button type="button" className="table-row" onClick={() => setBookingId(r.id)}>
+                    <button type="button" className="table-row" onClick={() => openTable(r.id)}>
                       <img className="thumb sm" src={r.photos[0].src} alt="" />
                       <span className="grow stack" style={{ gap: 2 }}>
                         <span className="strong">{r.displayName}</span>
                         <span className="small muted">{dayLabel(b.day)}, {b.time} · {b.size} people</span>
+                        {visitLine(state.visits[r.id])
+                          ? <span className="small strong">{visitLine(state.visits[r.id])}</span>
+                          : isOver(b, now) && state.visits[r.id]?.status !== 'not-gone' && <span className="small strong">How was it?</span>}
                       </span>
                       <ChevronIcon size={18} style={{ flex: 'none', color: 'var(--ink-2)' }} />
                     </button>
                   </li>
                 ))}
               </ul>}
+            </section>
+          )}
+
+          {/* a gentle prompt, once per table: Charles brings up a dinner that is over. "Not now" is an answer too, he does not ask again */}
+          {askAbout && askPlace && !visitId && (
+            <section className="charles-says" aria-label="Charles asks about your visit">
+              <span className="charles-says-face"><Charles size={48} /></span>
+              <div className="charles-says-bubble">
+                <p>How was <b>{askPlace.displayName}</b> on {dayLabel(askAbout.day)}? Tell me in a few taps and I learn from it.</p>
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn slim" style={{ background: 'rgba(255, 255, 255, 0.6)', color: '#14261d' }}
+                    onClick={() => set((s) => ({ visits: { ...s.visits, [askAbout.restaurantId]: { restaurantId: askAbout.restaurantId, by: actor.id, status: 'skipped' } } }))}>Not now</button>
+                  <button className="btn slim primary" onClick={() => setVisitId(askAbout.restaurantId)}>Tell Charles</button>
+                </div>
+              </div>
             </section>
           )}
 
@@ -397,7 +435,11 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)} />
         )}
         {bookingPlace && (
-          <BookingSheet key="booking" restaurant={bookingPlace} members={members} onClose={() => setBookingId(null)} />
+          <BookingSheet key="booking" restaurant={bookingPlace} members={members} onClose={() => setBookingId(null)}
+            onVisited={() => { setVisitId(bookingPlace.id); setBookingId(null) }} />
+        )}
+        {visitPlace && (
+          <VisitSheet key="visit" restaurant={visitPlace} booking={state.bookings[visitPlace.id]} onClose={() => setVisitId(null)} />
         )}
       </AnimatePresence>
     </>

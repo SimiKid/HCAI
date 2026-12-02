@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Member, Restaurant } from '../types'
 import { useStore } from '../store'
 import { bookingRef, dayLabel, dietNote, tripDays, type Booking } from '../model/booking'
 import { Charles } from './Charles'
+import { Dots, Mine, Says, pop } from './Chat'
 import { XIcon } from './Icons'
 
 interface Props {
@@ -11,23 +12,16 @@ interface Props {
   /** Everyone at the table: the party size starts here, and their diets go into the note. */
   members: Member[]
   onClose: () => void
+  /** "We've been there": closes the booking and lets Charles ask how it was. */
+  onVisited?: () => void
 }
 
 /** The questions Charles asks, in order. 'walkin' only at easy walk-in places, 'note' only when there is something to tell. */
 type Step = 'walkin' | 'size' | 'day' | 'time' | 'note' | 'confirm' | 'working' | 'done' | 'cancel'
 
-const pop = { initial: { opacity: 0, scale: 0.9, y: 6 }, animate: { opacity: 1, scale: 1, y: 0 }, transition: { type: 'spring' as const, bounce: 0.25, duration: 0.4 } }
-
-/** One line from Charles, as a speech bubble. */
-const Says = ({ children }: { children: ReactNode }) => <motion.p className="chat-charles" {...pop}>{children}</motion.p>
-/** What the member answered. A tap goes back to that question. */
-const Mine = ({ children, onEdit }: { children: ReactNode; onEdit?: () => void }) => (
-  <motion.button type="button" className="chat-mine" {...pop} onClick={onEdit} disabled={!onEdit} aria-label={onEdit ? `Change: ${String(children)}` : undefined}>{children}</motion.button>
-)
-
 // @hcai NOR-05 Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
 /** Booking as a conversation: Charles asks, the member taps an answer, he reads it back, books, and confirms. */
-export function BookingSheet({ restaurant: r, members, onClose }: Props) {
+export function BookingSheet({ restaurant: r, members, onClose, onVisited }: Props) {
   const { state, set } = useStore()
   const days = tripDays(state.trip.from, state.trip.to)
   const existing = state.bookings[r.id]
@@ -68,7 +62,7 @@ export function BookingSheet({ restaurant: r, members, onClose }: Props) {
     setStep('working')
     // Charles "makes the call": a short moment, then the table is his to confirm
     setTimeout(() => {
-      set((s) => ({ bookings: { ...s.bookings, [r.id]: booking } }))
+      set((s) => ({ bookings: { ...s.bookings, [r.id]: { ...booking, madeAt: Date.now() } } }))
       setStep('done')
     }, 1400)
   }
@@ -187,7 +181,7 @@ export function BookingSheet({ restaurant: r, members, onClose }: Props) {
             </>
           )}
 
-          {at('working') && <Says>One moment, I'm on it<span className="chat-dots" aria-hidden="true"><i /><i /><i /></span></Says>}
+          {at('working') && <Says>One moment, I'm on it<Dots /></Says>}
 
           {at('done') && !cancelled && (
             <>
@@ -204,6 +198,8 @@ export function BookingSheet({ restaurant: r, members, onClose }: Props) {
                 <button className="btn primary" onClick={share}>Share with the group</button>
                 {shared && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{shared}</p>}
                 <button className="btn" onClick={() => setStep('cancel')}>Cancel this table</button>
+                {/* the way to tell Charles about a visit without waiting for the table's time to pass */}
+                {onVisited && <button className="link" style={{ alignSelf: 'center' }} onClick={onVisited}>We've been there. Tell Charles how it was</button>}
               </div>
             </>
           )}

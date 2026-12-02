@@ -38,6 +38,8 @@ export function conflictsFor(r: Restaurant, member: Member): Conflict[] {
 
 /** The member's latest swipe on a place: true for a like, false for a skip, null when they have not swiped it. */
 export function swipeOn(member: Member, restaurantId: string): boolean | null {
+  // having eaten there beats a swipe on its picture
+  for (const v of member.visits ?? []) if (v.restaurantId === restaurantId) return v.liked
   let liked: boolean | null = null
   for (const s of member.swipes) if (s.restaurantId === restaurantId) liked = s.liked
   return liked

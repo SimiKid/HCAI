@@ -35,15 +35,25 @@ interface Props {
   counts?: Record<string, number>
   /** Members waiting for enough swipes: greyed like a left-out seat, but without the cross. */
   waiting?: string[]
+  /** Someone who stands at the foot of the table instead of sitting at it (Charles, the host). The members share the rest of the circle. */
+  host?: ReactNode
+  /** Size of the host in px. A little larger than a seat, so he reads as standing. */
+  hostSize?: number
 }
 
 /** The group seen from above: everyone around one table, the dish in question in the middle. */
 export function GroupTable({
-  members, size, seat = 32, plate, reactions = {}, animateKey = '', plateKey, onSeat, off = [], tags, seatLabel, center, label, counts, waiting = [],
+  members, size, seat = 32, plate, reactions = {}, animateKey = '', plateKey, onSeat, off = [], tags, seatLabel, center, label, counts, waiting = [], host, hostSize = seat * 1.4,
 }: Props) {
   const radius = size / 2 - seat / 2 - 2
   const table = size - seat * 2 + seat * 0.5
   const interactive = !!onSeat
+  // with a host, the circle has one more place and the one at the foot of the table is his
+  const places = members.length + (host ? 1 : 0)
+  const hostPlace = host ? Math.round(places / 2) : -1
+  const angleOf = (place: number) => (-90 + (360 / places) * place) * (Math.PI / 180)
+  // he stands a step back from the table
+  const hostRadius = radius + hostSize * 0.16
   return (
     <div className={interactive ? 'gtable interactive' : 'gtable'} style={{ width: size, height: size }}
       {...(interactive ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true })}>
@@ -56,7 +66,7 @@ export function GroupTable({
         )}
       </div>
       {members.map((m, i) => {
-        const angle = (-90 + (360 / members.length) * i) * (Math.PI / 180)
+        const angle = angleOf(host && i >= hostPlace ? i + 1 : i)
         const x = size / 2 + radius * Math.cos(angle) - seat / 2
         const y = size / 2 + radius * Math.sin(angle) - seat / 2
         const r = reactions[m.id]
@@ -97,6 +107,13 @@ export function GroupTable({
           </motion.div>
         )
       })}
+      {host && (
+        <div className="gtable-host" style={{
+          left: size / 2 + hostRadius * Math.cos(angleOf(hostPlace)) - hostSize / 2,
+          top: size / 2 + hostRadius * Math.sin(angleOf(hostPlace)) - hostSize / 2,
+          width: hostSize, height: hostSize,
+        }}>{host}</div>
+      )}
     </div>
   )
 }

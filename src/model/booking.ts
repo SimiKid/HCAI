@@ -38,6 +38,8 @@ export interface Booking {
   /** What the restaurant is told about diets and allergies, never with names. Empty for none. */
   note: string
   ref: string
+  /** When the table was booked, in ms. Missing on bookings saved before visits existed. */
+  madeAt?: number
 }
 
 /** The trip's days as ISO dates, at most two weeks. */

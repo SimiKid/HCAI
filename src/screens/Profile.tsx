@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import type { Allergy, Diet } from '../types'
 import { deleteProfile, eraseLearning, startNewTrip, useGroup, useStore } from '../store'
 import { resolveStay } from '../data/source'
-import { confidence, tasteProfile } from '../model/learn'
+import { VISIT_STRENGTH, confidence, tasteProfile } from '../model/learn'
+import { visitLine } from '../model/visit'
 import { featureLabel } from '../model/features'
 import { motion } from 'framer-motion'
 import { ACCESSORIES, CHARACTERS, FoodAvatar, avatarId, avatarParts } from '../components/FoodAvatar'
@@ -204,7 +205,7 @@ export function ProfileSetup() {
 }
 
 export function ProfileScreen() {
-  const { state, set } = useStore()
+  const { state, set, restaurants } = useStore()
   const { members, weights, actor, hotel } = useGroup()
   const [confirm, setConfirm] = useState<'erase' | 'delete' | null>(null)
   const [editing, setEditing] = useState(false)
@@ -213,6 +214,10 @@ export function ProfileScreen() {
   const likes = taste.filter((t) => t.weight > 0).slice(0, 8)
   const skips = taste.filter((t) => t.weight < 0).reverse().slice(0, 8)
   const conf = confidence(actor.swipes.length)
+  const been = Object.values(state.visits)
+    .filter((v) => v.by === actor.id && v.status === 'rated')
+    .map((v) => ({ v, r: restaurants.find((x) => x.id === v.restaurantId) }))
+    .filter((x): x is { v: (typeof x)['v']; r: NonNullable<(typeof x)['r']> } => !!x.r)
   const forget = (feature: string) =>
     set((s) => ({ muted: { ...s.muted, [actor.id]: [...(s.muted[actor.id] ?? []), feature] } }))
 
@@ -276,6 +281,22 @@ export function ProfileScreen() {
             </div>
           )}
           {taste.length > 0 && <p className="small muted">Wrong? Tap a chip and the app forgets it.</p>}
+          {/* Every visit the member told Charles about is listed next to the taste it shaped, with one tap to forget it; the taste is then worked out again without it */}
+          {been.length > 0 && (
+            <div className="stack" style={{ gap: 8 }}>
+              <p className="small strong">Places you told Charles about</p>
+              <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
+                {been.map(({ v, r }) => (
+                  <li key={v.restaurantId} className="row" style={{ gap: 8 }}>
+                    <span className="grow small"><span className="strong">{r.displayName}</span> · {visitLine(v)}{v.rating === 'fine' ? ', nothing learned' : ''}</span>
+                    <button className="link" aria-label={`Forget your visit to ${r.displayName}`}
+                      onClick={() => set((s) => { const next = { ...s.visits }; delete next[v.restaurantId]; return { visits: next } })}>Forget</button>
+                  </li>
+                ))}
+              </ul>
+              <p className="small muted">A visit counts {VISIT_STRENGTH} times as much as a swipe. Only you see these.</p>
+            </div>
+          )}
           {(state.muted[actor.id]?.length ?? 0) > 0 && (
             <button className="link" style={{ alignSelf: 'flex-start' }}
               onClick={() => set((s) => ({ muted: { ...s.muted, [actor.id]: [] } }))}>
@@ -349,7 +370,7 @@ export function ProfileScreen() {
           )}
           {confirm === 'erase' && (
             <div className="card stack">
-              <p>This removes {actor.id === 'me' ? 'your' : `${actor.name}'s`} swipes from this phone. The ranking goes back to trip preferences only.</p>
+              <p>This removes {actor.id === 'me' ? 'your' : `${actor.name}'s`} swipes and what you said about visits from this phone. The ranking goes back to trip preferences only.</p>
               <div className="row">
                 <button className="btn" onClick={() => setConfirm(null)}>Cancel</button>
                 <button className="btn primary" onClick={() => { set((s) => eraseLearning(s, actor.id)); setConfirm(null) }}>Reset</button>

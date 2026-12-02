@@ -34,7 +34,8 @@ export function Welcome() {
   useEffect(() => {
     const el = hero.current
     if (!el) return
-    const fit = () => setSize(Math.max(140, Math.min(292, Math.floor(el.clientHeight) - 12)))
+    // Charles stands a step outside the circle, so the table leaves that much room below
+    const fit = () => setSize(Math.max(140, Math.min(292, Math.floor((el.clientHeight - 22) / 1.1))))
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
@@ -48,10 +49,14 @@ export function Welcome() {
         <div className="welcome-rings" />
         {floats[0] && <img className="welcome-float" src={floats[0]} alt="" style={{ width: 108, height: 108, left: -46, top: '5%' }} />}
         {floats[1] && <img className="welcome-float" src={floats[1]} alt="" style={{ width: 92, height: 92, right: -36, top: '12%', animationDelay: '-2s' }} />}
-        {floats[2] && <img className="welcome-float" src={floats[2]} alt="" style={{ width: 84, height: 84, right: -14, bottom: '-3%', animationDelay: '-4s' }} />}
-        {/* Charles already stands by the table, like a maître d' */}
-        <span className="welcome-charles" style={{ left: `calc(50% - ${Math.round(size * 0.13)}px)`, top: `calc(50% + ${Math.round(size * 0.3)}px)` }}><Charles size={Math.round(size * 0.26)} /></span>
-        <GroupTable members={CAST} size={size} seat={Math.round(size * 0.21)} plate={plates[i]} plateKey={String(i)} reactions={reactions} />
+        {floats[2] && <img className="welcome-float" src={floats[2]} alt="" style={{ width: 84, height: 84, left: -30, bottom: '2%', animationDelay: '-4s' }} />}
+        {/* Charles is the host: he has his own place at the foot of the table, standing, a little larger than the guests,
+            and he welcomes you with the same short exclamation he uses on his own pages. He never gets a heart: he does not vote. */}
+        <div className="welcome-table" style={{ marginBottom: Math.round(size * 0.1) }}>
+          <GroupTable members={CAST} size={size} seat={Math.round(size * 0.2)} plate={plates[i]} plateKey={String(i)} reactions={reactions}
+            hostSize={Math.round(size * 0.3)}
+            host={<span className="welcome-charles"><Charles size={Math.round(size * 0.3)} /><span className="charles-shout small">Table's ready!</span></span>} />
+        </div>
       </div>
       <div className="stack welcome-text">
         <p className="welcome-brand"><ForkIcon size={18} />Charles</p>

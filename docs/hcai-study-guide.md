@@ -21,19 +21,19 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-30 of 117 principles applied, 44 tags in the code.
+33 of 117 principles applied, 48 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
 #### AMR-01 Make clear what the system can do
 
+- `src/screens/Ranking.tsx:234` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
 - `src/screens/Intro.tsx:23` Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests
-- `src/screens/Welcome.tsx:59` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
-- `src/screens/Ranking.tsx:196` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
+- `src/screens/Welcome.tsx:64` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
 
 #### AMR-02 Make clear how well the system can do what it can do
 
-- `src/screens/Swipe.tsx:137` The header always shows how sure the app is, in words, next to the swipe count
+- `src/screens/Swipe.tsx:138` The header always shows how sure the app is, in words, next to the swipe count
 
 #### AMR-04 Show contextually relevant information
 
@@ -41,87 +41,91 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-05 Match relevant social norms
 
-- `src/model/booking.ts:57` The note to the restaurant lists the group's diets and allergies together, never whose they are
+- `src/screens/Swipe.tsx:95` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
+- `src/screens/JoinTrip.tsx:461` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
-- `src/screens/JoinTrip.tsx:469` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
-- `src/screens/Swipe.tsx:94` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
+- `src/model/booking.ts:59` The note to the restaurant lists the group's diets and allergies together, never whose they are
 
 #### AMR-09 Support efficient correction
 
-- `src/model/learn.ts:68` A taste the member removed in "What the app thinks you like" is forgotten, whatever the swipes said
+- `src/model/learn.ts:73` A taste the member removed in "What the app thinks you like" is forgotten, whatever the swipes said
 
 #### AMR-10 Scope services when in doubt
 
+- `src/screens/Ranking.tsx:131` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 - `src/components/Waiting.tsx:31` Someone with fewer than 8 swipes sits greyed at the table and is left out of the ranking until the app knows them; a tap says why and offers a nudge or "count them anyway"
-- `src/screens/Ranking.tsx:111` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 
 #### AMR-11 Make clear why the system did what it did
 
-- `src/components/WhySheet.tsx:101` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
+- `src/components/WhySheet.tsx:102` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
+
+#### AMR-13 Learn from user behavior
+
+- `src/model/learn.ts:6` A visit the member told Charles about is the strongest signal there is: having eaten there counts three times as much as a swipe on a picture, on the same nameable features
 
 #### AMR-15 Encourage granular feedback
 
-- `src/screens/Swipe.tsx:109` One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
-- `src/store.tsx:68` "Don't mind" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
+- `src/store.tsx:69` "Don't mind" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
+- `src/screens/Swipe.tsx:110` One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
 
 #### AMR-16 Convey the consequences of user actions
 
-- `src/screens/Swipe.tsx:99` After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
+- `src/screens/Swipe.tsx:100` After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
 
 ### Mental models and the model of the user (L04 p.4 to 19)
 
 #### MM-01 Three models must line up
 
-- `src/state.ts:7` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
+- `src/state.ts:8` The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
 
 #### MM-03 Make the AI's model of the user visible
 
-- `src/screens/Profile.tsx:247` The app's picture of the member is on screen as chips, and each chip can be removed
+- `src/screens/Profile.tsx:252` The app's picture of the member is on screen as chips, and each chip can be removed
 
 #### MM-04 The model of the user is always incomplete
 
+- `src/screens/JoinTrip.tsx:197` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
 - `src/data/local.ts:18` Local dishes are offered as one-tap ideas for this city, and only when at least one place in the data has them, so an idea never leads nowhere
-- `src/screens/JoinTrip.tsx:183` Mood, own words and local dishes are one list: type anything or tap an idea, and everything picked sits in one row of removable chips
 
 ### Errors and AI failure modes (L04 p.28 to 64)
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:339` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:377` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
 
 ### Norman's design principles (self-study week, Norman 2013)
 
 #### NOR-05 Constraints
 
-- `src/components/BookingSheet.tsx:28` Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
-- `src/screens/Profile.tsx:44` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
+- `src/screens/Profile.tsx:45` Own-words diets and allergies are kept and shown, but marked as not checked against places, since places only list the fixed options
+- `src/components/BookingSheet.tsx:22` Charles takes the booking as a short conversation, one question at a time, reads the whole order back, and books nothing before "Book it"
 
 ### Fairness, accountability, ethics (L06)
 
 #### FAIR-01 Accountability
 
-- `src/components/WhySheet.tsx:73` A pinned place carries the name of who pinned it and says that it overrides the ranking
+- `src/components/WhySheet.tsx:74` A pinned place carries the name of who pinned it and says that it overrides the ranking
 
 #### FAIR-03 Corrigibility
 
-- `src/components/WhySheet.tsx:81` Anyone in the group can undo a pin with one tap, so the group keeps the last word
+- `src/components/WhySheet.tsx:82` Anyone in the group can undo a pin with one tap, so the group keeps the last word
 
 #### FAIR-04 Procedural vs. distributive justice: equality or equity
 
-- `src/model/rank.ts:97` (trade-off) One member one vote under both rules: someone with 40 swipes counts the same as someone with 5
+- `src/model/rank.ts:99` (trade-off) One member one vote under both rules: someone with 40 swipes counts the same as someone with 5
 
 #### FAIR-05 Pick a fairness notion deliberately
 
-- `src/model/rank.ts:98` The group picks its fairness rule: best on average, or nobody left unhappy (the lowest score counts)
+- `src/model/rank.ts:100` The group picks its fairness rule: best on average, or nobody left unhappy (the lowest score counts)
 
 #### FAIR-10 Aggregation bias
 
-- `src/model/rank.ts:78` Diets and allergies are a veto, not a taste: one member who cannot eat there removes the place for the group
 - `src/components/BrowseList.tsx:67` Places someone cannot eat at stay visible for exploring, greyed out, and never say whose diet or allergy it is
+- `src/model/rank.ts:80` Diets and allergies are a veto, not a taste: one member who cannot eat there removes the place for the group
 
 #### FAIR-13 Harm types
 
-- `src/screens/Profile.tsx:324` "Popular with" uses taste groups, not age or gender, and stays off until a member turns it on
+- `src/screens/Profile.tsx:345` "Popular with" uses taste groups, not age or gender, and stays off until a member turns it on
 
 #### FAIR-14 Recourse
 
@@ -129,17 +133,18 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:237` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:275` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
-- `src/screens/Profile.tsx:332` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
+- `src/screens/Profile.tsx:353` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
+- `src/components/VisitSheet.tsx:214` The answer is read back with what it will do, nothing is learned before "Yes, remember it", it is used for this member's taste only, and it can be forgotten later here or in Profile
 
 ### Explainability and trust (L07)
 
 #### XAI-09 Choose the explanation format on purpose
 
-- `src/components/WhySheet.tsx:86` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
+- `src/components/WhySheet.tsx:87` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
 
 #### XAI-10 Unwarranted faith in numbers
 
@@ -153,23 +158,31 @@ analysis finding it answers. Edit this section by hand.
 
 #### HCAI-02 High control and high automation together
 
-- `src/model/here.ts:18` A pin or the stay with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
-- `src/components/BrowseList.tsx:49` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
+- `src/screens/Ranking.tsx:90` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+- `src/screens/Ranking.tsx:115` The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
 - `src/components/HerePicker.tsx:153` A pin moves where walking times start, on this phone only: swipes stay valid, the ranking just measures "near" from where you are now, and the stay is one tap away
-- `src/screens/Ranking.tsx:70` One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
-- `src/screens/Ranking.tsx:95` The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
+- `src/components/BrowseList.tsx:49` Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
+- `src/model/here.ts:18` A pin or the stay with a walking radius narrows every list to the circle the member drew, shown on the map, so the filter is never hidden
+
+#### HCAI-03 Pick the level of automation deliberately
+
+- `src/screens/CreateTrip.tsx:16` Charles sets up a trip only with approval: he asks where and when one at a time, the answers stay in the thread to change, he reads them back, and no trip or code exists before "Create the trip"
 
 ### Horvitz 1999, Principles of mixed-initiative user interfaces (reading, week 4)
 
 #### HOR-02 Represent uncertainty about the user's goals
 
-- `src/model/rank.ts:90` A real swipe beats the guess: a place the member liked counts as a match for them and a skipped one does not, the guess only orders the rest
+- `src/model/rank.ts:92` A real swipe beats the guess: a place the member liked counts as a match for them and a skipped one does not, the guess only orders the rest
+
+#### HOR-05 Use dialog to resolve key uncertainties
+
+- `src/components/VisitSheet.tsx:40` Charles is unsure whether a liked picture was a good dinner, so he asks: once per table and only after the dinner is over, in at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
 
 ### Shneiderman and Maes 1997, Direct manipulation vs. interface agents (reading, week 4)
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:238` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:276` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 
@@ -182,7 +195,6 @@ analysis finding it answers. Edit this section by hand.
 - AMR-07 Support efficient invocation
 - AMR-08 Support efficient dismissal
 - AMR-12 Remember recent interactions
-- AMR-13 Learn from user behavior
 - AMR-14 Update and adapt cautiously
 - AMR-17 Provide global controls
 - AMR-18 Notify users about changes
@@ -235,13 +247,11 @@ analysis finding it answers. Edit this section by hand.
 - XAI-17 Local surrogates are only locally faithful (LIME)
 - XAI-18 Explainability tools can be weaponised
 - HCAI-01 Augment, do not replace
-- HCAI-03 Pick the level of automation deliberately
 - HCAI-04 HCAI is a process
 - HCAI-05 Guard against the three threats
 - HOR-01 Automate only where it adds real value
 - HOR-03 Time services to the user's attention
 - HOR-04 Weigh costs, benefits and uncertainty before acting
-- HOR-05 Use dialog to resolve key uncertainties
 - HOR-06 Efficient direct invocation and termination
 - HOR-07 Minimise the cost of poor guesses
 - HOR-08 Scope precision to match uncertainty

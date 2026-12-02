@@ -12,9 +12,9 @@ interface Page {
   /** Where in the app this happens, shown as a small tag. */
   where?: { label: string; Icon: typeof CardsIcon }
   title: string
-  /** A short exclamation right at his head ("Perfect!"). Not part of the explanation below. */
+  /** A short exclamation right at his head ("Perfect!"). Not part of the explanation below. {name} is the member's first name, with its comma. */
   shout?: string
-  /** Charles first acknowledges what you just told him. {name} is the member's first name. */
+  /** Charles first acknowledges what you just told him. */
   ack?: string
   /** What Charles says, in short sentences. */
   says: string[]
@@ -35,8 +35,8 @@ const PAGES: Page[] = [
   {
     where: { label: 'Our trip', Icon: GroupIcon },
     title: 'Then, start or join a trip',
-    shout: 'Aaah, excellent!',
-    ack: 'Thank you, {name}. Now to the next point!',
+    shout: 'Nice to meet you{name}!',
+    ack: 'Thank you for telling me about you. Now to the next point!',
     says: ['Travel with friends, or plan it yourself.', 'Join with an invite or a trip code, or start a new trip.'],
   },
   {
@@ -91,6 +91,9 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
   const last = i === pages.length - 1
   const first = part === 'me' && i === 0
   const done = () => set({ stage: next })
+  // he greets by first name once he knows it; a very long one would not fit the little bubble at his head
+  const firstName = state.name.trim().split(/\s+/)[0] ?? ''
+  const shout = page.shout?.replace('{name}', firstName && firstName.length <= 9 ? `, ${firstName}` : '')
   return (
     <div className="screen-form intro">
       <div className="screen intro-screen">
@@ -114,10 +117,10 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
             </motion.div>
             {/* a short exclamation right at his head, apart from what he explains below */}
             <AnimatePresence mode="wait">
-              {page.shout && (
-                <motion.span key={page.shout} className="charles-shout" initial={{ opacity: 0, scale: 0.4, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 4 }}
+              {shout && (
+                <motion.span key={shout} className="charles-shout" initial={{ opacity: 0, scale: 0.4, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 4 }}
                   exit={{ opacity: 0, scale: 0.6 }} transition={{ type: 'spring', bounce: 0.45, duration: 0.5, delay: 0.1 }}>
-                  {page.shout}
+                  {shout}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -129,7 +132,7 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
               <h1 className={first ? 'intro-title first' : 'intro-title'}>{page.title}</h1>
               {/* what Charles says: one bubble per sentence, popping in one after another from his side */}
               <div className="intro-bubbles">
-                {[...(page.ack ? [page.ack.replace('{name}', state.name.trim() || 'my friend')] : []), ...page.says].map((line, n) => (
+                {[...(page.ack ? [page.ack] : []), ...page.says].map((line, n) => (
                   <motion.p key={line} className={n === 0 ? 'intro-bubble tail' : 'intro-bubble'}
                     initial={{ opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ type: 'spring', bounce: 0.25, duration: 0.45, delay: 0.15 + n * 0.35 }}>

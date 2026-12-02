@@ -1,6 +1,7 @@
 import type { Allergy, Budget, Diet, Here, MustHave, PersonalTrip, Stay, Swipe, TripPref } from './types'
 import type { GroupRule } from './model/rank'
 import type { Booking } from './model/booking'
+import { BECAUSES, RATINGS, WRONGS, type Visit } from './model/visit'
 import { DEFAULT_WALK, MAX_WALK, MIN_WALK } from './model/here'
 
 /** Shared by the whole group. Whoever starts the trip sets it, people who join get it filled in. */
@@ -25,7 +26,7 @@ export interface PastTrip {
 export interface State {
   /** Shape version of the saved state, see migrateState(). */
   v: number
-  stage: 'welcome' | 'intro' | 'profile' | 'intro-trip' | 'trip' | 'invite' | 'intro-wishes' | 'details' | 'intro-app' | 'ready' | 'app'
+  stage: 'welcome' | 'intro' | 'profile' | 'intro-trip' | 'trip' | 'create' | 'invite' | 'intro-wishes' | 'details' | 'intro-app' | 'ready' | 'app'
   name: string
   avatar: string
   diets: Diet[]
@@ -48,6 +49,8 @@ export interface State {
   here: Here | null
   /** Tables this member booked on this trip, by restaurant id. Sample: nothing reaches a real restaurant. */
   bookings: Record<string, Booking>
+  /** What this member told Charles after a booked table, by restaurant id. Private, per trip, on this phone. */
+  visits: Record<string, Visit>
   /** True once Charles's explanation on Restaurants was closed with "Got it". He then waits in the corner. */
   seenRestaurantsTip: boolean
   showPopularWith: boolean
@@ -59,7 +62,7 @@ export interface State {
   actingAs: string
 }
 
-export const STATE_VERSION = 4
+export const STATE_VERSION = 5
 
 export const EMPTY_PERSONAL: PersonalTrip = { prefs: [], customPrefs: [], mustHaves: [], budget: null }
 
@@ -81,6 +84,7 @@ export const initialState: State = {
   pin: null,
   here: null,
   bookings: {},
+  visits: {},
   seenRestaurantsTip: false,
   showPopularWith: false,
   share: {},
@@ -90,7 +94,7 @@ export const initialState: State = {
 
 // 'treat' (Happy to splurge) is no longer offered, so an old saved one is dropped instead of steering the ranking unseen
 const MOODS: TripPref[] = ['traditional', 'trendy', 'local', 'near']
-const STAGES: State['stage'][] = ['welcome', 'intro', 'profile', 'intro-trip', 'trip', 'invite', 'intro-wishes', 'details', 'intro-app', 'ready', 'app']
+const STAGES: State['stage'][] = ['welcome', 'intro', 'profile', 'intro-trip', 'trip', 'create', 'invite', 'intro-wishes', 'details', 'intro-app', 'ready', 'app']
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [])
@@ -133,6 +137,25 @@ function migratePersonal(raw: unknown): PersonalTrip {
   }
 }
 
+/** v5 added visits. Anything that is not a well-formed answer is dropped, so a broken entry can never teach the model. */
+function migrateVisits(raw: unknown): Record<string, Visit> {
+  const out: Record<string, Visit> = {}
+  if (!isObj(raw)) return out
+  for (const [id, v] of Object.entries(raw)) {
+    if (!isObj(v) || (v.status !== 'skipped' && v.status !== 'not-gone' && v.status !== 'rated')) continue
+    const rating = RATINGS.find((r) => r === v.rating)
+    // a rated visit without its rating says nothing
+    if (v.status === 'rated' && !rating) continue
+    const because = BECAUSES.find((b) => b === v.because)
+    const wrong = WRONGS.filter((w) => Array.isArray(v.wrong) && v.wrong.includes(w))
+    out[id] = {
+      restaurantId: id, by: typeof v.by === 'string' ? v.by : 'me', status: v.status,
+      ...(v.status === 'rated' ? { rating, ...(because ? { because } : {}), ...(wrong.length ? { wrong } : {}) } : {}),
+    }
+  }
+  return out
+}
+
 /**
  * Turns whatever was saved in this browser into a valid current State.
  * Old shapes are moved to their new place (v2: trip.hotelId and trip.prefs), fields that no longer exist
@@ -172,6 +195,7 @@ export function migrateState(raw: unknown): State {
           walkMin: s.here.walkMin === null ? null : Number.isFinite(s.here.walkMin) ? Math.min(MAX_WALK, Math.max(MIN_WALK, s.here.walkMin as number)) : DEFAULT_WALK,
           atStay: s.here.atStay === true } : null,
     bookings: isObj(s.bookings) ? (s.bookings as Record<string, Booking>) : {},
+    visits: migrateVisits(raw.visits),
     seenRestaurantsTip: s.seenRestaurantsTip === true,
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
@@ -198,7 +222,7 @@ export function patchTrip(s: State, patch: Partial<TripState>): Partial<State> {
 /**
  * State patch that starts a new trip and keeps the profile (name, avatar, diet, allergies, settings, forgotten tastes).
  * The current trip moves to past trips with only where and when. Everything that belonged to it starts fresh:
- * the group's swipes, private wishes, pin and fairness rule. Then setup continues at the trip step.
+ * the group's swipes, private wishes, pin, bookings, what was said about visits, and the fairness rule. Then setup continues at the trip step.
  */
 export function startNewTrip(s: State): Partial<State> {
   const { code, stay, from, to } = s.trip
@@ -211,6 +235,7 @@ export function startNewTrip(s: State): Partial<State> {
     pin: null,
     here: null,
     bookings: {},
+    visits: {},
     rule: initialState.rule,
     actingAs: 'me',
   }

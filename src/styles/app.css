@@ -572,3 +572,11 @@ h1, h2, h3, p { margin: 0; }
 @keyframes chat-dot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-color-scheme: dark) { .chat-charles { background: #1d3a2d; color: #e6f5ee; } }
 .chat-sheet .sheet-top { background: var(--bg); padding-bottom: 10px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+.chat-face { flex: none; border-radius: 50%; animation: bob 3.4s ease-in-out infinite; }
+.chat-face .charles { box-shadow: 0 4px 12px rgba(31, 30, 51, 0.2); }
+@media (prefers-reduced-motion: reduce) { .chat-face { animation: none; } }
+/* a picker or a card inside a conversation takes the full width, like the answers it stands for */
+.chat > .card, .chat > section { align-self: stretch; }
+/* two answers side by side: the secondary one is as wide as its words, the main one takes the rest and stays on one line */
+.chat-actions.row.tight .btn:not(.primary) { width: auto; flex: none; padding: 0 16px; }
+.chat-actions.row.tight .btn.primary { flex: 1; white-space: nowrap; }

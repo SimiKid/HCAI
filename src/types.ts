@@ -70,6 +70,8 @@ export interface Swipe {
   because?: Because
   /** "Don't mind": the card is done, but nothing is learned and it is not counted as a swipe. `liked` is false and ignored. */
   unsure?: boolean
+  /** From a visit the member told Charles about, not from a picture. It counts several times as strongly, see VISIT_STRENGTH. */
+  visited?: boolean
 }
 
 /** Something one member wants on this trip, in their own words, for example "paella". Private. */
@@ -105,6 +107,8 @@ export interface Member {
   mustHaves: MustHave[]
   budget: Budget | null
   swipes: Swipe[]
+  /** What this member's visits teach, as swipes marked `visited`. Kept apart from `swipes`, so the swipe count stays the swipe count. */
+  visits?: Swipe[]
   /** Places this member passed on with "Don't mind". They leave the deck but teach the model nothing. */
   unsure?: string[]
   /** Features the member told the app to forget. */
