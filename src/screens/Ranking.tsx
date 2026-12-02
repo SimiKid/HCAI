@@ -168,11 +168,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               {/* @hcai FAIR-16 Anyone can switch members off and see whose taste shapes the list */}
               {/* @hcai DM-01 The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back */}
               <div className="rk-table-wrap">
-                {/* a key in the corner, like a map legend: the badge is a swipe count, white means few, purple means enough */}
+                {/* a key in the corner, like a map legend: the number on a seat is that person's swipes */}
                 <div className="swipe-key" aria-hidden="true">
-                  <span className="swipe-key-row"><span className="swipe-key-badge"><CardsIcon size={13} strokeWidth={2.4} /></span>swipes</span>
-                  <span className="swipe-key-scale" />
-                  <span className="swipe-key-ends"><span>0</span><span>20+</span></span>
+                  <span className="swipe-key-row"><span className="swipe-key-badge"><CardsIcon size={13} strokeWidth={2.4} /></span>Number of swipes</span>
                 </div>
                 <GroupTable members={members} size={Math.min(240, 190 + members.length * 10)} seat={46} onSeat={toggleMember} off={excluded} label="Who counts in this ranking"
                   counts={Object.fromEntries(members.map((m) => [m.id, m.swipes.length]))} waiting={waitingIds}
