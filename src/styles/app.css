@@ -544,3 +544,14 @@ h1, h2, h3, p { margin: 0; }
 .book-sum b { text-align: right; }
 .booked-tag { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #e6f5ef; color: var(--good); font-size: 0.75rem; font-weight: 700; }
 @media (prefers-color-scheme: dark) { .book-card.done, .booked-tag { background: #10372d; } }
+/* Restaurants: the tables already booked, above everything else */
+.tables-card { display: flex; flex-direction: column; border-radius: 14px; background: #e6f5ef; color: var(--good); }
+.tables-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 0.8125rem; font-weight: 600; text-align: left; }
+.tables-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--good); color: #fff; font-size: 0.6875rem; font-weight: 700; display: grid; place-items: center; }
+.tables-list { padding: 0 8px 4px !important; color: var(--ink); }
+.tables-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tables-list li + li { border-top: 1px solid rgba(23, 117, 95, 0.15); }
+.table-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; background: none; text-align: left; color: inherit; font: inherit; }
+.table-row:active { opacity: 0.7; }
+.thumb.sm { width: 44px; height: 44px; border-radius: 12px; }
+@media (prefers-color-scheme: dark) { .tables-card { background: #10372d; } }

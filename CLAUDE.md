@@ -65,6 +65,9 @@ All listed features are in scope for the prototype.
      places show "Booked · Fri 20 Nov, 20:00" in the list instead of the lead
      time. Bookings are per trip, on this phone, and sample: nothing reaches a
      restaurant. No phone flow, because the data has no phone numbers.
+   - "Your reservations": a slim row under the Restaurants title, closed by
+     default, with the count; open it for one row per booking (soonest
+     first), a tap opens that booking. Hidden when there is none.
    - "Rank for": Group (default), Me, or Browse all. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
      member's own taste alone. Browse all is every place,

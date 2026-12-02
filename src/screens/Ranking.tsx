@@ -43,7 +43,13 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const [editingHere, setEditingHere] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   const [bookingId, setBookingId] = useState<string | null>(null)
+  const [tablesOpen, setTablesOpen] = useState(false)
   const bookingPlace = restaurants.find((r) => r.id === bookingId)
+  // every booking on this trip, soonest first
+  const myTables = Object.values(state.bookings)
+    .map((b) => ({ b, r: restaurants.find((x) => x.id === b.restaurantId) }))
+    .filter((t): t is { b: (typeof t)['b']; r: NonNullable<(typeof t)['r']> } => !!t.r)
+    .sort((x, y) => (x.b.day + x.b.time).localeCompare(y.b.day + y.b.time))
   const bookedLabel = (id: string) => { const b = state.bookings[id]; return b ? `Booked · ${dayLabel(b.day)}, ${b.time}` : undefined }
   // what to go back to on Cancel
   const [beforeEdit, setBeforeEdit] = useState<State['here']>(null)
@@ -147,6 +153,31 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
       <div className="screen">
         <div className="stack" style={{ gap: 12 }}>
           <h1 className="title">Restaurants</h1>
+
+          {/* the tables already booked, where they were booked; a tap opens the booking to share or cancel */}
+          {myTables.length > 0 && (
+            <section className="tables-card" aria-label="Your reservations">
+              <button type="button" className="tables-head" aria-expanded={tablesOpen} aria-controls="tables-list" onClick={() => setTablesOpen(!tablesOpen)}>
+                <span className="grow">Your reservations</span>
+                <span className="tables-n">{myTables.length}</span>
+                <ChevronIcon size={14} style={{ transform: tablesOpen ? 'rotate(-90deg)' : 'rotate(90deg)' }} />
+              </button>
+              {tablesOpen && <ul className="tables-list" id="tables-list">
+                {myTables.map(({ b, r }) => (
+                  <li key={b.restaurantId}>
+                    <button type="button" className="table-row" onClick={() => setBookingId(r.id)}>
+                      <img className="thumb sm" src={r.photos[0].src} alt="" />
+                      <span className="grow stack" style={{ gap: 2 }}>
+                        <span className="strong">{r.displayName}</span>
+                        <span className="small muted">{dayLabel(b.day)}, {b.time} · {b.size} people</span>
+                      </span>
+                      <ChevronIcon size={18} style={{ flex: 'none', color: 'var(--ink-2)' }} />
+                    </button>
+                  </li>
+                ))}
+              </ul>}
+            </section>
+          )}
 
           <div className="rank-for">
             <span className="label">Rank for</span>
