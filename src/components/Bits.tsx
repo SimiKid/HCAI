@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { Member } from '../types'
 import { FoodAvatar, avatarParts } from './FoodAvatar'
-import { ChevronIcon, InfoIcon } from './Icons'
+import { ChevronIcon, ChevronLeftIcon, InfoIcon } from './Icons'
 
 /** A row that shows its content on a tap. Keeps long or secondary content one step away. */
 export function Fold({ title, children, defaultOpen = false }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
@@ -89,6 +89,15 @@ export function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  )
+}
+
+/** The way back to the previous setup step: top left, where people look for it, with a chevron and a word. */
+export function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="back-btn" onClick={onClick}>
+      <ChevronLeftIcon size={20} />Back
+    </button>
   )
 }
 

@@ -66,7 +66,7 @@ export function rankWithout(input: RankInput, restaurantId: string, memberId: st
 export function ownFitReasons(r: Restaurant, viewer: Member): Reason[] {
   const fit = personalFit(r, viewer)
   return [
-    ...fit.mustHaves.map((m) => ({ feature: 'must-have', positive: true, text: `matches your must-have "${m.text}"` })),
+    ...fit.mustHaves.map((m) => ({ feature: 'must-have', positive: true, text: `you wanted "${m.text}"` })),
     ...fit.prefs.map((m) => ({ feature: 'pref', positive: true, text: `fits "${m.text}"` })),
     ...(fit.overBudget ? [{ feature: 'budget', positive: false, text: 'is above your budget' }] : []),
   ]

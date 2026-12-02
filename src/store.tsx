@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { Features, Member, Place, Restaurant, Weights } from './types'
+import type { Features, Member, Place, Restaurant, Swipe, Weights } from './types'
 import { resolveStay } from './data/source'
 import { simulatedMembers } from './data/members'
 import { featuresOf } from './model/features'
@@ -65,6 +65,10 @@ export interface Group {
   actor: Member
 }
 
+// @hcai AMR-15 "Not sure" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
+const real = (list: Swipe[] = []) => list.filter((s) => !s.unsure)
+const unsureOf = (list: Swipe[] = []) => list.filter((s) => s.unsure).map((s) => s.restaurantId)
+
 export function useGroup(): Group {
   const { state, restaurants } = useStore()
   const stayKey = JSON.stringify(state.trip.stay)
@@ -87,7 +91,8 @@ export function useGroup(): Group {
       customPrefs: mine.customPrefs,
       mustHaves: mine.mustHaves,
       budget: mine.budget,
-      swipes: state.swipes.me ?? [],
+      swipes: real(state.swipes.me),
+      unsure: unsureOf(state.swipes.me),
       muted: state.muted.me ?? [],
       sharesReasons: state.share.me ?? false,
       simulated: false,
@@ -102,7 +107,8 @@ export function useGroup(): Group {
         customPrefs: own.customPrefs,
         mustHaves: own.mustHaves,
         budget: own.budget,
-        swipes: [...m.swipes, ...(state.swipes[m.id] ?? [])],
+        swipes: [...m.swipes, ...real(state.swipes[m.id])],
+        unsure: unsureOf(state.swipes[m.id]),
         muted: state.muted[m.id] ?? [],
         sharesReasons: state.share[m.id] ?? m.sharesReasons,
         }

@@ -62,6 +62,8 @@ export interface Swipe {
   restaurantId: string
   liked: boolean
   because?: Because
+  /** "Not sure": the card is done, but nothing is learned and it is not counted as a swipe. `liked` is false and ignored. */
+  unsure?: boolean
 }
 
 /** Something one member wants on this trip, in their own words, for example "paella". Private. */
@@ -94,6 +96,8 @@ export interface Member {
   mustHaves: MustHave[]
   budget: Budget | null
   swipes: Swipe[]
+  /** Places this member passed on with "Not sure". They leave the deck but teach the model nothing. */
+  unsure?: string[]
   /** Features the member told the app to forget. */
   muted: string[]
   /** True when this member lets the group see their reasons by name. Must-haves stay private either way. */

@@ -8,8 +8,11 @@ import { kindLabel } from './Gallery'
 import { MiniMap } from './MiniMap'
 import { ClockIcon, InfoIcon, PinIcon, StarIcon, WalkIcon } from './Icons'
 
+/** true is a like, false a skip, null is "Not sure". */
+export type Choice = boolean | null
+
 export interface SwipeCardHandle {
-  fling: (liked: boolean) => void
+  fling: (choice: Choice) => void
 }
 
 interface Props {
@@ -19,7 +22,7 @@ interface Props {
   stay: Place
   /** The other places in the deck, drawn faintly on the map slide. */
   others?: LatLng[]
-  onDecide: (liked: boolean) => void
+  onDecide: (choice: Choice) => void
   onMore: () => void
 }
 
@@ -57,6 +60,8 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
   ref,
 ) {
   const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const fade = useTransform(y, [0, 260], [1, 0])
   const rotate = useTransform(x, [-220, 220], [-10, 10])
   const likeOpacity = useTransform(x, [20, 110], [0, 1])
   const skipOpacity = useTransform(x, [-110, -20], [1, 0])
@@ -72,13 +77,15 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
     setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + by)))
   }
 
-  const fling = (liked: boolean) => {
+  const fling = (choice: Choice) => {
     // decide exactly once, even if the browser pauses the animation (background tab, reduced motion)
     if (decided.current) return
     decided.current = true
     let done = false
-    const finish = () => { if (!done) { done = true; onDecide(liked) } }
-    animate(x, liked ? 480 : -480, { duration: 0.22, ease: 'easeOut' }).then(finish)
+    const finish = () => { if (!done) { done = true; onDecide(choice) } }
+    // "Not sure" sinks straight down and fades: it leaves the deck without picking a side
+    if (choice === null) animate(y, 320, { duration: 0.24, ease: 'easeIn' }).then(finish)
+    else animate(x, choice ? 480 : -480, { duration: 0.22, ease: 'easeOut' }).then(finish)
     setTimeout(finish, 450)
   }
   useImperativeHandle(ref, () => ({ fling }))
@@ -95,7 +102,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
   return (
     <motion.div
       className="swipe-card"
-      style={{ x, rotate }}
+      style={{ x, y, rotate, opacity: fade }}
       drag="x"
       dragSnapToOrigin
       dragElastic={0.9}

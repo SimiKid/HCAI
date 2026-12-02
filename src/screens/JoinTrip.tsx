@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import type { Budget, LatLng, PersonalTrip, Stay, TripPref } from '../types'
 import { HOTEL_AREAS, resolveStay } from '../data/source'
+import { TRIP_CITY, localIdeas } from '../data/local'
 import { matchText } from '../model/musthave'
 import { patchPersonal, patchTrip, personalOf, useGroup, useStore } from '../store'
-import { Avatar, ChipToggle, StepBar, price } from '../components/Bits'
+import { Avatar, BackButton, ChipToggle, StepBar, price } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { GroupTable } from '../components/GroupTable'
 import '../styles/setup.css'
@@ -174,24 +175,45 @@ function TextChips({ label, placeholder, items, onChange, max = 5 }: {
   )
 }
 
-/** This member's own wishes for the trip: mood, own words, must-haves and budget. Never shown to the group. */
+/** Everything the member typed for this trip, as one list. Older saves kept softer "own preferences" apart. */
+export const wishesOf = (p: PersonalTrip): string[] => [...p.mustHaves.map((h) => h.text), ...p.customPrefs]
+/** One list in, one list out: every typed wish is stored as a must-have, the old separate list is emptied. */
+export const wishesPatch = (next: string[]): Partial<PersonalTrip> => ({ mustHaves: next.map((text) => ({ text })), customPrefs: [] })
+
+/** Local dishes for the trip's city as one-tap ideas. Hidden when there is none left to add. */
+export function LocalIdeas({ taken, onAdd }: { taken: string[]; onAdd: (dish: string) => void }) {
+  const { restaurants } = useStore()
+  const ideas = localIdeas(TRIP_CITY, restaurants, taken)
+  if (ideas.length === 0) return null
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <p className="small muted">Local in {TRIP_CITY}, tap to add</p>
+      <ul className="pref-chips" aria-label={`Local in ${TRIP_CITY}`}>
+        {ideas.map((d) => (
+          <li key={d}>
+            <button type="button" className="pref-idea" onClick={() => onAdd(d)}><span aria-hidden="true">+ </span>{d}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** This member's own wishes for the trip: mood, anything in their own words, and budget. Never shown to the group. */
 export function PersonalTripFields() {
   const { state, set } = useStore()
   const mine = personalOf(state, 'me')
   const patch = (p: Partial<PersonalTrip>) => set((s) => patchPersonal(s, 'me', p))
+  const wishes = wishesOf(mine)
   return (
     <>
+      {/* @hcai MM-04 Mood chips, own words and must-haves are one list: whatever a member wants on this trip goes in one place */}
       <div className="field">
-        <span className="label">What do you prefer on this trip?</span>
+        <span className="label">Add anything you want on this trip</span>
         <ChipToggle label="Trip preferences" options={TRIP_PREFS} selected={mine.prefs} onChange={(prefs) => patch({ prefs })} />
-        <TextChips label="Add your own preference" placeholder="Add your own, e.g. healthy or no pizza"
-          items={mine.customPrefs} onChange={(customPrefs) => patch({ customPrefs })} />
-      </div>
-      <div className="field">
-        <span className="label">Must-haves on this trip</span>
-        <TextChips label="Add a must-have" placeholder="Paella, no negotiation"
-          items={mine.mustHaves.map((h) => h.text)} onChange={(t) => patch({ mustHaves: t.map((text) => ({ text })) })} />
-        <p className="small muted">Places that have it move up for you.</p>
+        <TextChips label="Add your own" placeholder="e.g. paella or natural wine" max={8}
+          items={wishes} onChange={(next) => patch(wishesPatch(next))} />
+        <LocalIdeas taken={wishes} onAdd={(d) => wishes.length < 8 && patch(wishesPatch([...wishes, d]))} />
       </div>
       <div className="field">
         <span className="label" id="budget-label">Budget</span>
@@ -244,6 +266,7 @@ export function TripEntry() {
     <div className="screen">
       <div className="stack" style={{ gap: 24 }}>
         <div className="stack" style={{ gap: 8 }}>
+          <BackButton onClick={() => set({ stage: 'profile' })} />
           <StepBar step={2} />
           <p className="eyebrow">Step 2 of 4</p>
           <h1 className="title">Your trip</h1>
@@ -284,7 +307,6 @@ export function TripEntry() {
             Start a new trip
           </button>
         </div>
-        <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => set({ stage: 'profile' })}>Back</button>
       </div>
     </div>
   )
@@ -341,6 +363,7 @@ export function InviteStep() {
     <div className="screen">
       <div className="stack" style={{ gap: 24 }}>
         <div className="stack" style={{ gap: 8 }}>
+          <BackButton onClick={() => set({ stage: 'trip' })} />
           <StepBar step={2} />
           <p className="eyebrow">Step 2 of 4</p>
           <h1 className="title">Invite your group</h1>
@@ -361,7 +384,6 @@ export function InviteStep() {
           <p className="small muted">In this prototype the friends are simulated and join by themselves.</p>
         </section>
         <button className="btn primary" onClick={() => set({ stage: 'details' })}>Continue</button>
-        <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => set({ stage: 'trip' })}>Back</button>
       </div>
     </div>
   )
@@ -397,6 +419,7 @@ export function TripDetails() {
       <div className="screen">
         <div className="stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>
+            <BackButton onClick={() => set({ stage: owner ? 'invite' : 'trip' })} />
             <StepBar step={3} />
             <p className="eyebrow">Step 3 of 4 · Trip {state.trip.code}</p>
             <h1 className="title">{owner ? 'Set up the trip' : 'You are in'}</h1>
@@ -417,11 +440,9 @@ export function TripDetails() {
             <div className="setup-section-head">
               <h2 className="h2" id="mine-h">Your preferences for this trip</h2>
               <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
-              <p className="small muted">It moves places up or down for you. Nobody sees what you picked.</p>
             </div>
             <PersonalTripFields />
           </section>
-          <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => set({ stage: owner ? 'invite' : 'trip' })}>Back</button>
         </div>
       </div>
       <div className="screen-foot">
@@ -439,6 +460,7 @@ export function ReadyStep({ onDone }: { onDone: (to: 'trip' | 'swipe') => void }
     <div className="screen-form">
       <div className="screen">
         <div className="stack" style={{ gap: 8 }}>
+          <BackButton onClick={() => set({ stage: 'details' })} />
           <StepBar step={4} />
           <p className="eyebrow">Step 4 of 4 · Trip {state.trip.code}</p>
         </div>
@@ -448,7 +470,6 @@ export function ReadyStep({ onDone }: { onDone: (to: 'trip' | 'swipe') => void }
           <p className="muted">Ready to swipe? Every swipe teaches the app your taste.</p>
           <p className="small muted">Barcelona · {hotel.label} · {members.length} people</p>
         </div>
-        <button className="link" style={{ alignSelf: 'flex-start', marginTop: 16 }} onClick={() => set({ stage: 'details' })}>Back</button>
       </div>
       <div className="screen-foot">
         <div className="stack" style={{ gap: 10 }}>

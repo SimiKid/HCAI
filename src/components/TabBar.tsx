@@ -4,7 +4,7 @@ export type Tab = 'swipe' | 'ranking' | 'trip' | 'profile'
 
 const TABS: { id: Tab; label: string; Icon: typeof CardsIcon }[] = [
   { id: 'swipe', label: 'Swipe', Icon: CardsIcon },
-  { id: 'ranking', label: 'Ranking', Icon: ListIcon },
+  { id: 'ranking', label: 'Restaurants', Icon: ListIcon },
   { id: 'trip', label: 'Our trip', Icon: GroupIcon },
   { id: 'profile', label: 'Profile', Icon: UserIcon },
 ]

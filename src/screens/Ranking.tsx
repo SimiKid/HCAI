@@ -13,6 +13,10 @@ import { GroupProgress } from '../components/GroupProgress'
 import { GroupTable } from '../components/GroupTable'
 import { WhySheet } from '../components/WhySheet'
 import { MapView } from '../components/MapView'
+import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
+import { PlaceSheet } from '../components/PlaceSheet'
+import { distanceKm } from '../model/features'
+import { leadOf } from '../model/booking'
 import { ChevronIcon } from '../components/Icons'
 import '../styles/ranking.css'
 
@@ -34,7 +38,9 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const group = useGroup()
   const { members, weights, features, actor } = group
   const [view, setView] = useState<'list' | 'map'>('list')
-  const [scope, setScope] = useState<'group' | 'mine'>('group')
+  // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+  const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
+  const [sort, setSort] = useState<BrowseSort>('near')
   const [excluded, setExcluded] = useState<string[]>([])
   const [boosts, setBoosts] = useState<string[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
@@ -61,6 +67,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const { ranked, blocked } = useMemo(() => rankGroup(input), [input])
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
   const openIndex = ranked.findIndex((r) => r.restaurant.id === openId)
+  const openPlace = restaurants.find((r) => r.id === openId)
+  const browseOpen = useMemo(() => browsePlaces(restaurants, members, 'near', group.hotel).open, [restaurants, members, group.hotel])
 
   // someone with nothing left to swipe is never waited for, or a short deck (strict diets) would block the ranking for good
   const places = groupPlaces(restaurants, members)
@@ -119,17 +127,21 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     <>
       <div className="screen" style={view === 'map' ? { display: 'flex', flexDirection: 'column' } : undefined}>
         <div className="stack" style={{ gap: 12 }}>
-          <h1 className="title">{scope === 'group' ? 'Group ranking' : actor.id === 'me' ? 'Your ranking' : `${actor.name}'s ranking`}</h1>
+          <div className="row between">
+            <h1 className="title">Restaurants</h1>
+            <div style={{ width: 132 }}><Segmented label="View" value={view} onChange={setView} options={[{ value: 'list', label: 'List' }, { value: 'map', label: 'Map' }]} /></div>
+          </div>
+
+          <div className="stack" style={{ gap: 6 }}>
+            <p className="label" id="rankfor-h">Rank for</p>
+            <Segmented label="Rank for" value={scope} onChange={setScope}
+              options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
+          </div>
 
           {/* who the app has a clear picture of comes first: it says how far to trust everything below */}
           {scope === 'group' && (
             <GroupProgress members={included} features={features} actorId={actor.id} left={left} onSwipeMore={goToSwipe} defaultOpen={tooEarly} />
           )}
-
-          <div className="row">
-            <div className="grow"><Segmented label="Whose ranking" value={scope} onChange={setScope} options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Mine' : actor.name }]} /></div>
-            <div className="grow"><Segmented label="View" value={view} onChange={setView} options={[{ value: 'list', label: 'List' }, { value: 'map', label: 'Map' }]} /></div>
-          </div>
 
           {scope === 'group' && (
             <section className="rk-who" aria-labelledby="who-h">
@@ -175,7 +187,18 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           )}
         </div>
 
-        {view === 'list' ? (
+        {scope === 'browse' ? (
+          view === 'list' ? (
+            <div style={{ marginTop: 16 }}>
+              <BrowseList restaurants={restaurants} members={members} viewer={actor} from={group.hotel} sort={sort} onSort={setSort} onOpen={setOpenId} />
+            </div>
+          ) : (
+            <div style={{ flex: '1 0 auto', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={group.hotel} onOpen={setOpenId} />
+              <p className="tiny muted">All {browseOpen.length} places your group can eat at. H is where you stay. Tap a pin for details.</p>
+            </div>
+          )
+        ) : view === 'list' ? (
           <div className="stack" style={{ marginTop: 16, gap: 10 }}>
             {tooEarly && (
               <>
@@ -248,7 +271,11 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         )}
       </div>
       <AnimatePresence>
-        {openIndex >= 0 && (
+        {scope === 'browse' && openPlace && (
+          <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}
+            note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)} />
+        )}
+        {scope !== 'browse' && openIndex >= 0 && (
           <WhySheet item={ranked[openIndex]} rank={openIndex + 1} input={input} group={group} party={party}
             canPin={scope === 'group'} onClose={() => setOpenId(null)} />
         )}

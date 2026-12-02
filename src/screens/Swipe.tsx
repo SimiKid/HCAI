@@ -8,13 +8,13 @@ import { confidence, learn } from '../model/learn'
 import { tableMatch, type TableMatch } from '../model/match'
 import { groupPlaces } from '../model/rank'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SwipeCard, type SwipeCardHandle } from '../components/SwipeCard'
+import { SwipeCard, type Choice, type SwipeCardHandle } from '../components/SwipeCard'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { GroupTable } from '../components/GroupTable'
 import { TableMatchOverlay } from '../components/TableMatch'
 import { swipes } from '../components/Bits'
 import { ConfidenceDots } from '../components/ConfidenceDots'
-import { HeartIcon, UndoIcon, XIcon } from '../components/Icons'
+import { HeartIcon, UnsureIcon, UndoIcon, XIcon } from '../components/Icons'
 
 /** `label` is on the chip, `phrase` is used in the sentence after a tap. */
 const WHY: { id: Because; label: string; phrase: string }[] = [
@@ -63,8 +63,19 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
     return liked ? `Stronger in your likes: ${named.join(', ')}.` : `Stronger in what you skip: ${named.join(', ')}.`
   }
 
-  const decide = (liked: boolean) => {
+  const decide = (choice: Choice) => {
     if (!current) return
+    if (choice === null) {
+      // the card leaves the deck, nothing is learned, no question and no match
+      const pass: Swipe = { restaurantId: current.id, liked: false, unsure: true }
+      set((s) => ({ swipes: { ...s.swipes, [actor.id]: [...(s.swipes[actor.id] ?? []), pass] } }))
+      setAsk(null)
+      setMatch(null)
+      setEcho(null)
+      setFeedback(`Not sure about ${current.displayName}. Fine, the app learns nothing from it.`)
+      return
+    }
+    const liked = choice
     const swipe: Swipe = { restaurantId: current.id, liked }
     set((s) => ({
       swipes: { ...s.swipes, [actor.id]: [...(s.swipes[actor.id] ?? []), swipe] },
@@ -152,7 +163,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
                 <HeartIcon size={14} />{echo.fans === 1 ? '1 friend' : `${echo.fans} friends`} liked {echo.name} too
               </span>
             )}
-            <span>{feedback || 'Swipe right to like, left to skip.'}</span>
+            <span>{feedback || 'Swipe right to like, left to skip. Not sure? Tap the middle.'}</span>
           </p>
           {ask && (
             <div className="why-ask" role="group" aria-labelledby="why-q">
@@ -167,6 +178,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
           <div className="swipe-actions">
             <button className="round md" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe"><UndoIcon size={22} /></button>
             <button className="round lg" onClick={() => card.current?.fling(false)} aria-label="Skip"><XIcon size={30} /></button>
+            <button className="round md unsure" onClick={() => card.current?.fling(null)} aria-label="Not sure" title="Not sure"><UnsureIcon size={22} /></button>
             <button className="round lg like" onClick={() => card.current?.fling(true)} aria-label="Like"><HeartIcon size={30} /></button>
             <span style={{ width: 48 }} aria-hidden="true" />
           </div>
@@ -192,7 +204,8 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
       {more && current && (
         <PlaceSheet restaurant={current} distanceKm={distanceKm(hotel, current.location)} hotelLabel={hotel.label}
           onClose={() => setMore(false)}
-          onDecide={(liked) => { setMore(false); card.current?.fling(liked) }} />
+          onDecide={(liked) => { setMore(false); card.current?.fling(liked) }}
+          onUnsure={() => { setMore(false); card.current?.fling(null) }} />
       )}
     </AnimatePresence>
     <AnimatePresence>

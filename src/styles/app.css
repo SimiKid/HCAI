@@ -302,7 +302,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .stamp.like { left: 20px; background: var(--crimson); transform: rotate(-8deg); }
 .stamp.skip { right: 20px; background: #15141a; transform: rotate(8deg); }
-.swipe-actions { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 16px 0 4px; }
+.swipe-actions { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px 0 4px; }
 .round {
   border: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); color: var(--ink);
@@ -310,6 +310,9 @@ h1, h2, h3, p { margin: 0; }
 .round.lg { width: 68px; height: 68px; }
 .round.md { width: 48px; height: 48px; }
 .round.like { background: var(--crimson); color: #fff; }
+.round.unsure { color: var(--ink-2); }
+.round { transition: transform 100ms ease-out; }
+.round:active:not(:disabled) { transform: scale(0.94); }
 .round:disabled { opacity: 0.4; }
 .conf { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 600; }
 .dots { display: inline-flex; gap: 3px; }
@@ -387,6 +390,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .map-pin.top { background: #e0144c; }
 .map-pin.hotel { background: #15141a; border-radius: 8px; }
+.map-pin.dot { width: 18px; height: 18px; background: var(--crimson); }
 
 .toggle-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
 .switch { width: 52px; height: 32px; border-radius: 16px; border: 0; background: var(--surface-2); position: relative; flex: none; }

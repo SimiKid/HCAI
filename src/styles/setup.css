@@ -45,3 +45,14 @@
 .pref-idea { padding: 6px 12px; border-radius: var(--r-pill); background: transparent; border: 1.5px dashed var(--cloth-ring); color: var(--lav-ink); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 .private-box-add { align-self: stretch; background: var(--bg); }
 .scope-hint { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--lav-ink); }
+
+/* back to the previous setup step: a real button at the top left, pressed state on touch-down */
+.back-btn {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 2px;
+  min-height: 44px; padding: 0 16px 0 10px; margin-bottom: 4px;
+  border: 0; border-radius: 999px; background: var(--surface); color: var(--ink);
+  font-size: 1rem; font-weight: 600;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.back-btn:active { transform: scale(0.96); background: var(--surface-2); }
+.back-btn:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }

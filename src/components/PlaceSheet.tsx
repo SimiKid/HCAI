@@ -6,7 +6,7 @@ import { leadOf } from '../model/booking'
 import { count, km, price } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { LeadLine } from './RankRow'
-import { HeartIcon, StarIcon, XIcon } from './Icons'
+import { HeartIcon, StarIcon, UnsureIcon, XIcon } from './Icons'
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
@@ -15,11 +15,15 @@ interface Props {
   distanceKm: number
   hotelLabel: string
   onClose: () => void
-  onDecide: (liked: boolean) => void
+  /** Only from the swipe deck: like or skip right from the sheet. */
+  onDecide?: (liked: boolean) => void
+  onUnsure?: () => void
+  /** A line above the facts, for example "You liked this". */
+  note?: string
 }
 
-/** A closer look at one place from the swipe deck, before deciding. */
-export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide }: Props) {
+/** A closer look at one place: from the swipe deck before deciding, or from the Restaurants tab. */
+export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     closeRef.current?.focus()
@@ -39,6 +43,7 @@ export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onD
           <Gallery restaurant={r} />
           <div className="stack" style={{ gap: 4 }}>
             <h2 className="title" style={{ fontSize: '1.5rem' }}>{r.displayName}</h2>
+            {note && <p className="liked-note"><HeartIcon size={14} />{note}</p>}
             <div className="meta">
               <span>{CUISINE_LABEL[r.primaryType]}</span>
               <span>{price(r.priceLevel)}</span>
@@ -64,10 +69,13 @@ export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onD
             <p className="label">How to book</p>
             <LeadLine lead={leadOf(r)} />
           </div>
-          <div className="row">
-            <button className="btn" onClick={() => onDecide(false)}><XIcon size={20} />Skip</button>
-            <button className="btn primary" onClick={() => onDecide(true)}><HeartIcon size={20} />Like</button>
-          </div>
+          {onDecide && (
+            <div className="row">
+              <button className="btn" onClick={() => onDecide(false)}><XIcon size={20} />Skip</button>
+              {onUnsure && <button className="btn" style={{ flex: '0 0 auto', paddingInline: 14 }} onClick={onUnsure} aria-label="Not sure"><UnsureIcon size={20} /></button>}
+              <button className="btn primary" onClick={() => onDecide(true)}><HeartIcon size={20} />Like</button>
+            </div>
+          )}
           <DataNote restaurant={r} />
         </div>
       </motion.div>

@@ -6,7 +6,7 @@ import { groupPlaces } from '../model/rank'
 import { Avatar, Fold, price, swipes, tripDates } from '../components/Bits'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 import { MiniMap } from '../components/MiniMap'
-import { InviteCard, LockIcon, PersonalTripFields, TRIP_PREFS, TripFields } from './JoinTrip'
+import { InviteCard, LocalIdeas, LockIcon, PersonalTripFields, TRIP_PREFS, TripFields, wishesOf, wishesPatch } from './JoinTrip'
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
@@ -14,8 +14,7 @@ const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 function myPrefs(p: ReturnType<typeof personalOf>): string[] {
   return [
     ...p.prefs.map((v) => TRIP_PREFS.find((t) => t.value === v)?.label ?? v),
-    ...p.customPrefs,
-    ...p.mustHaves.map((h) => `Must-have: ${h.text}`),
+    ...wishesOf(p),
     ...(p.budget ? [`Up to ${price(p.budget.maxPriceLevel)}`] : []),
   ]
 }
@@ -32,7 +31,7 @@ function TripPrefsPreview() {
         ? <ul className="pref-chips" aria-label="Your preferences">
             {picked.map((t) => <li key={t} className="pref-chip">{t}</li>)}
           </ul>
-        : <p className="small muted">Nothing added yet. Wishes like local food, no pizza or healthy move places up or down for you on this trip.</p>}
+        : <p className="small muted">Nothing added yet.</p>}
       {ideas.length > 0 && (
         <div className="stack" style={{ gap: 6 }}>
           <p className="small muted">Ideas, tap to add</p>
@@ -47,6 +46,7 @@ function TripPrefsPreview() {
           </ul>
         </div>
       )}
+      <LocalIdeas taken={wishesOf(mine)} onAdd={(d) => set((s) => patchPersonal(s, 'me', wishesPatch([...wishesOf(personalOf(s, 'me')), d])))} />
     </>
   )
 }
@@ -90,6 +90,7 @@ export function TripScreen() {
         <section className="private-box" aria-labelledby="mine-h">
           <div className="setup-section-head">
             <h2 className="h2" id="mine-h">Your preferences for this trip</h2>
+            <p className="small muted">Add anything you want on this trip.</p>
             <p className="privacy-hint"><LockIcon />Everyone sets their own. Only you see yours.</p>
           </div>
           {!editingMine && <TripPrefsPreview />}

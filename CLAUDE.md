@@ -24,10 +24,11 @@ All listed features are in scope for the prototype.
    - Opening an invite link fills in the trip code.
    - Whoever starts the trip sets where the group stays (a preset area or a
      custom place on the map) and the dates. Joiners see them filled in.
-   - Personal, private preferences per trip: mood ("eat traditionally",
-     "trendy areas"), own free-text preferences, must-haves ("paella, no
-     negotiation") and a budget. Only the member sees them, editable later
-     in Our trip under "Just for you".
+   - Personal, private preferences per trip, in one field "Add anything you
+     want on this trip": mood chips ("eat traditionally", "trendy areas"),
+     anything typed in their own words ("paella"), one-tap local ideas for the
+     trip's city (only dishes at least one place has), and a budget. Only the
+     member sees them, editable later in Our trip.
    - Setup has four steps. Step 4: "You're all set! Ready to swipe?" with
      "Start swiping" (lands on Swipe) and "Group overview" (lands on Our
      trip).
@@ -38,6 +39,9 @@ All listed features are in scope for the prototype.
    - The user swipes on restaurant pictures. Swipe as much as you want.
    - The app needs as little data as possible to work.
    - Each swipe trains the algorithm on the user's preferences.
+   - Three answers: skip, "Not sure" (middle button, the card sinks away)
+     and like. "Not sure" takes the card out of the deck but teaches the
+     model nothing and is not counted as a swipe.
    - Each card shows: location, price level (dollar signs), walking time
      from where the group stays, reviews including numbers, vibe tags, one
      sample review quote, and how early to reserve. The second slide
@@ -48,8 +52,13 @@ All listed features are in scope for the prototype.
      least two others liked the same place and nobody skipped it. Others'
      likes are only ever a count, never names or faces.
 
-4. Ranked list of restaurants for the group
-   - One ranked list for the whole group, all places in one go.
+4. Restaurants (the ranked list, and every place to browse)
+   - "Rank for": Group (default), Me, or Browse all. Group is one ranked
+     list for the whole group, all places in one go. Me re-ranks for the
+     member with chips (Cheaper, Closer, ...). Browse all is every place,
+     unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
+     someone in the group cannot eat at sit greyed at the end, never saying
+     whose diet it is.
    - Booking: every place shows how early to reserve ("Walk in", "Book the
      same day", "Book a day ahead", "Book before you go"). One switch, "Book
      early first", groups the list by that, earliest first, and keeps the
@@ -125,8 +134,11 @@ All listed features are in scope for the prototype.
 - On Ranking, group progress comes first, then the table, then "Book early
   first" and the full list. Number one is a row of the same size as the
   others, with a gold border and a small gold "Front-runner" marker on it.
-- Four tabs: Swipe, Ranking, Our trip, Profile. Our trip holds the map of the
-  stay; group progress ("clear picture") lives only on Ranking.
+- Four tabs: Swipe, Restaurants, Our trip, Profile. Our trip holds the map of
+  the stay; group progress ("clear picture") lives only on Restaurants under
+  Group.
+- Onboarding: the Back button is a pill with a chevron at the top left of
+  each setup step.
 - The explanation of a rank is "the bill": a receipt with one line per person
   and the group result as the total.
 

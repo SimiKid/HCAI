@@ -396,7 +396,7 @@ describe('private must-haves', () => {
     const viewer = member({ id: 'me', mustHaves: [{ text: 'paella' }] })
     const w = { me: {}, noah: { 'cuisine:spanish': 2 }, elif: { 'cuisine:spanish': 2 } }
     const asViewer = sharedReasons([viewer, sharer, quiet], w, features[paella.id], 'me', paella)
-    expect(asViewer.named.find((n) => n.member.id === 'me')!.reasons[0].text).toContain('must-have')
+    expect(asViewer.named.find((n) => n.member.id === 'me')!.reasons[0].text).toContain('you wanted')
     const asOther = sharedReasons([member({ id: 'me' }), sharer, quiet], w, features[paella.id], 'me', paella)
     const all = JSON.stringify([asOther.named.map((n) => n.reasons), asOther.summary])
     expect(all).not.toContain('must-have')

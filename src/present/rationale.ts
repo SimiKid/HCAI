@@ -208,7 +208,7 @@ export const SCREENS: ScreenRationale[] = [
     principles: [
       { id: 'MM-01', how: 'The stay and dates are set once by whoever started the trip and show filled in for everyone else. Personal wishes sit in their own block below.' },
       { id: 'AMR-05', how: '"Everyone sets their own. Only you see yours." Mood, own words, must-haves and budget stay private. The group only sees the combined ranking.' },
-      { id: 'MM-04', how: 'Swipes cannot see a budget or a craving. Must-haves ("Paella, no negotiation") and a top price fill that gap, for this member only.' },
+      { id: 'MM-04', how: 'Swipes cannot see a budget or a craving. Anything the member adds in their own words ("paella"), local ideas for the city and a top price fill that gap, for this member only.' },
     ],
     interviews: ['localWish'],
     stakeholders: [
