@@ -138,7 +138,9 @@
 .charles.still * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .charles * { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .intro-charles, .intro-ring { animation: none; } }
-/* Charles as a small floating round window in the top right corner */
-.charles-float { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 40; padding: 3px; border-radius: 50%; background: var(--bg); box-shadow: 0 8px 22px rgba(31, 30, 51, 0.22); animation: floaty 6s ease-in-out infinite; }
+/* Charles as a small round window in the Back row, top right: the step bar below keeps its full width */
+.charles-float { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 20px; z-index: 40; width: 44px; height: 44px; border-radius: 50%; }
+.charles-float-in { display: block; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg), 0 6px 16px rgba(31, 30, 51, 0.25); animation: bob 3.4s ease-in-out infinite; }
 .charles-float .charles { box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .charles-float { animation: none; } }
+.intro-charles-wrap { position: relative; z-index: 1; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .charles-float-in { animation: none; } }

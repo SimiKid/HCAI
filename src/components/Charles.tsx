@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion'
+
 const NAVY = '#1F1E33'
 const SKIN = '#F6B98A'
 const CORAL = '#F0655A'
@@ -53,11 +55,16 @@ export function Charles({ size = 132, still }: { size?: number; still?: boolean 
   )
 }
 
-/** Charles in a small round window that floats in the top corner of a screen, so he is there while you fill things in. */
+/**
+ * Charles in a small round window in the top right corner of a form screen, in the Back row, so he is there while
+ * you fill things in. It shares its layout id with the big Charles of the intro pages: going from one to the other,
+ * he shrinks into this window or grows out of it instead of just appearing.
+ */
 export function CharlesFloat() {
   return (
-    <span className="charles-float" role="img" aria-label="Charles, your AI butler, is with you">
-      <Charles size={60} />
-    </span>
+    <motion.span className="charles-float" layoutId="charles" role="img" aria-label="Charles, your AI butler, is with you"
+      transition={{ type: 'spring', bounce: 0.15, duration: 0.55 }}>
+      <span className="charles-float-in"><Charles size={44} /></span>
+    </motion.span>
   )
 }

@@ -100,7 +100,10 @@ export function Intro({ part }: { part: keyof typeof PARTS }) {
           {/* Charles on his stage, with a name tag, so it is always clear who is talking */}
           <div className="intro-stage">
             <span className="intro-ring" aria-hidden="true" />
-            <div className="intro-charles"><Charles size={150} /></div>
+            {/* shares its layout id with the small window on the form screens, so he flies there and back */}
+            <motion.div className="intro-charles-wrap" layoutId="charles" transition={{ type: 'spring', bounce: 0.15, duration: 0.55 }}>
+              <div className="intro-charles"><Charles size={150} /></div>
+            </motion.div>
             <p className="intro-name">Charles <span>your AI butler</span></p>
           </div>
           <AnimatePresence mode="wait" initial={false}>

@@ -187,7 +187,7 @@ export function ProfileSetup() {
       <CharlesFloat />
       <div className="screen">
         <div className="stack" style={{ gap: 24 }}>
-          <div className="stack" style={{ gap: 8, paddingRight: 72 }}>
+          <div className="stack" style={{ gap: 8 }}>
             <BackButton onClick={() => set({ stage: 'intro' })} />
             <StepBar step={1} />
             <p className="eyebrow">Step 1 of 4</p>
