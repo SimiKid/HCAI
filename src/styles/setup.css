@@ -141,3 +141,7 @@
 .intro-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); transition: width 200ms ease-out, background-color 200ms; }
 .intro-dots i.on { width: 20px; border-radius: 4px; background: var(--crimson); }
 @media (prefers-reduced-motion: reduce) { .intro-charles, .intro-ring { animation: none; } }
+/* Charles as a small floating round window in the top right corner */
+.charles-float { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 40; padding: 3px; border-radius: 50%; background: var(--bg); box-shadow: 0 8px 22px rgba(31, 30, 51, 0.22); animation: floaty 6s ease-in-out infinite; }
+.charles-float .charles { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .charles-float { animation: none; } }

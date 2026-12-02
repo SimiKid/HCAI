@@ -35,7 +35,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .screen.flush { padding-left: 0; padding-right: 0; }
 /* a form screen: the content scrolls, the main button stays below it at the bottom edge */
-.screen-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.screen-form { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .screen-foot {
   flex: none;
   padding: 12px 20px calc(16px + env(safe-area-inset-bottom));

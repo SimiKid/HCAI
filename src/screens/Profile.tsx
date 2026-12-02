@@ -8,6 +8,7 @@ import { motion } from 'framer-motion'
 import { ACCESSORIES, CHARACTERS, FoodAvatar, avatarId, avatarParts } from '../components/FoodAvatar'
 import { Avatar, StepBar, Switch, swipes, tripDates } from '../components/Bits'
 import { XIcon } from '../components/Icons'
+import { CharlesFloat } from '../components/Charles'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 
 const DIETS: { value: Diet; label: string }[] = [
@@ -182,12 +183,14 @@ export function ProfileSetup() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <form className="screen-form" onSubmit={(e) => { e.preventDefault(); set({ stage: 'intro-trip' }) }}>
+      {/* Charles stays with you: a small round window that floats in the corner while you fill this in */}
+      <CharlesFloat />
       <div className="screen">
         <div className="stack" style={{ gap: 24 }}>
-          <div className="stack" style={{ gap: 8 }}>
+          <div className="stack" style={{ gap: 8, paddingRight: 72 }}>
             <StepBar step={1} />
             <p className="eyebrow">Step 1 of 4</p>
-            <h1 className="title">About you</h1>
+            <h1 className="title">Tell Charles about you and your diet</h1>
           </div>
           <PersonFields />
         </div>

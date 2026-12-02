@@ -52,3 +52,12 @@ export function Charles({ size = 132, still }: { size?: number; still?: boolean 
     </span>
   )
 }
+
+/** Charles in a small round window that floats in the top corner of a screen, so he is there while you fill things in. */
+export function CharlesFloat() {
+  return (
+    <span className="charles-float" role="img" aria-label="Charles, your AI butler, is with you">
+      <Charles size={60} />
+    </span>
+  )
+}
