@@ -236,8 +236,11 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
             <span className="charles-says-face"><Charles size={48} /></span>
             <div className="charles-says-bubble">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.p key={sentenceKey} role="status" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                  {nearby.length === 0 ? (
+                <motion.p key={editingHere ? 'pin' : sentenceKey} role="status" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  {editingHere ? (
+                    // in pin mode he says what the pin does and what it leaves alone
+                    <>Move the map under the pin. I'll measure walking times from there. The <b>group's stay</b> doesn't change.</>
+                  ) : nearby.length === 0 ? (
                     <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
                   ) : scope === 'browse' ? (
                     <>Here is <b>every place</b> {where}, unranked. I stay out of this one.</>
@@ -246,7 +249,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   )}
                 </motion.p>
               </AnimatePresence>
-              {!state.seenRestaurantsTip && <p className="charles-says-hint">Change the location on the map and I'll suggest again.</p>}
+              {!state.seenRestaurantsTip && !editingHere && <p className="charles-says-hint">Out in town? Move the pin to where you are and I'll look again. Only on your phone.</p>}
               <Segmented label="Suggest for" value={scope} onChange={setScope}
                 options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
             </div>

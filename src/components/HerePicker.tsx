@@ -188,7 +188,6 @@ export function HereEditor({ here, stay, restaurants, onChange, onReset, onConfi
             <RadiusPicker walkMin={walkMin} onChange={setWalk} />
           </div>
         )} />
-      <p className="tiny muted" style={{ marginTop: -4 }}>Move the map under the pin. Near the H it snaps to your stay.</p>
       <button className="btn" disabled={atStay && walkMin === DEFAULT_WALK} onClick={onReset}>Reset to hotel</button>
     </div>
   )
