@@ -491,3 +491,13 @@ h1, h2, h3, p { margin: 0; }
 /* the one map on Restaurants, with the location line above and the list underneath */
 .results-map { gap: 10px; margin-top: 8px; }
 .results-map .map { height: 260px; min-height: 0; }
+/* buttons that float on the map: Change location, and in pin mode Cancel and Confirm in the same spot */
+.map-wrap { position: relative; }
+.map-actions { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; z-index: 600; pointer-events: none; }
+.map-btn {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px;
+  border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); transition: transform 100ms ease-out;
+}
+.map-btn:active { transform: scale(0.96); }
+.map-btn.primary { background: var(--crimson); color: var(--on-crimson); }

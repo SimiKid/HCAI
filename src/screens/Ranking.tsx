@@ -16,10 +16,11 @@ import { MapView } from '../components/MapView'
 import { BrowseList, browsePlaces, type BrowseSort } from '../components/BrowseList'
 import { PlaceSheet } from '../components/PlaceSheet'
 import { distanceKm, featuresOf } from '../model/features'
-import { HereEditor, HereLine, pinLabel } from '../components/HerePicker'
-import { DEFAULT_WALK, nearHere } from '../model/here'
+import { HereEditor, defaultHere, pinLabel } from '../components/HerePicker'
+import { nearHere } from '../model/here'
+import type { State } from '../state'
 import { leadOf } from '../model/booking'
-import { CardsIcon, ChevronIcon } from '../components/Icons'
+import { CardsIcon, ChevronIcon, PinIcon } from '../components/Icons'
 import '../styles/ranking.css'
 
 const BOOSTS: { id: string; label: string; weights: Weights }[] = [
@@ -40,14 +41,18 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const base = useGroup()
   const stay = base.hotel
   // with a pin, "near" and walking times are measured from the pin; the weights learned from swipes stay as they are
-  const group = useMemo(() => state.here
-    ? { ...base, hotel: state.here, features: Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, state.here!)])) }
-    : base, [base, state.here, restaurants])
+  // nobody changed anything: the stay with a 15 minute circle
+  const here = useMemo(() => state.here ?? defaultHere(stay), [state.here, stay])
+  const group = useMemo(() => here.atStay
+    ? base
+    : { ...base, hotel: here, features: Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, here)])) }, [base, here, restaurants])
   const { members, weights, features, actor } = group
   const [editingHere, setEditingHere] = useState(false)
-  const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: state.here?.walkMin ?? DEFAULT_WALK } })
+  // what to go back to on Cancel
+  const [beforeEdit, setBeforeEdit] = useState<State['here']>(null)
+  const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
   // with a pin, only the places inside its circle are listed, ranked or shown on the map
-  const nearby = useMemo(() => nearHere(restaurants, state.here), [restaurants, state.here])
+  const nearby = useMemo(() => nearHere(restaurants, here), [restaurants, here])
   // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
   const [sort, setSort] = useState<BrowseSort>('near')
@@ -88,7 +93,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
   const openIndex = ranked.findIndex((r) => r.restaurant.id === openId)
   const openPlace = restaurants.find((r) => r.id === openId)
-  const countLabel = (n: number) => (state.here ? `${n} ${n === 1 ? 'place' : 'places'} in your circle` : `All ${n} places`)
+  const countLabel = (n: number) => (here.walkMin !== null ? `${n} ${n === 1 ? 'place' : 'places'} in your circle` : `All ${n} places`)
   const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
 
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
@@ -221,17 +226,24 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
 
         {/* one map, always there: the places, the stay, your pin and its circle. Change location turns it into pin mode in place. */}
         <section className="results-map stack" aria-label="Map and location">
-          <HereLine here={state.here} stay={stay} editing={editingHere} onEdit={() => setEditingHere(true)} />
           {editingHere ? (
-            <HereEditor here={state.here} stay={stay} restaurants={restaurants} places={places} onChange={(here) => set({ here })}
-              onReset={() => set({ here: null })} onDone={() => setEditingHere(false)} />
+            <HereEditor here={here} stay={stay} restaurants={restaurants} places={places} onChange={(h) => set({ here: h })}
+              onReset={() => set({ here: null })} onConfirm={() => setEditingHere(false)}
+              onCancel={() => { set({ here: beforeEdit }); setEditingHere(false) }} />
           ) : (
             <>
-              {scope === 'browse'
-                ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />
-                : <MapView ranked={ranked} hotel={stay} here={state.here} onDropPin={dropPin} onOpen={setOpenId} />}
-              {state.here && nearby.length === 0
-                ? <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {state.here.walkMin} min. Make the circle bigger or move the pin.</p>
+              <div className="map-wrap">
+                {scope === 'browse'
+                  ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />
+                  : <MapView ranked={ranked} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />}
+                <div className="map-actions">
+                  <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
+                    <PinIcon size={16} />Change location
+                  </button>
+                </div>
+              </div>
+              {nearby.length === 0
+                ? <p className="small" role="status" style={{ color: 'var(--crimson-text)' }}>No places within {here.walkMin} min. Make the circle bigger or move the pin.</p>
                 : <p className="tiny muted">{scope === 'browse' ? 'Every place your group can eat at.' : `Numbers are the top ${Math.min(15, ranked.length)}.`} H is where you stay. Press and hold the map to drop a pin.</p>}
             </>
           )}
