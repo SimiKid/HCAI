@@ -71,7 +71,7 @@ All listed features are in scope for the prototype.
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - One map, always shown under the place count, with the list underneath:
      places (numbered top 15 in Group and Me, plain pins in Browse), the
-     stay (H), your pin (blue dot) and its circle. There is no List / Map
+     stay (H), your pin (blue pin) and its circle. There is no List / Map
      switch and no separate location line.
    - Default: the stay with a 15 min walking circle. Top left on the map:
      "Change location" and a radius pill ("15 min") that opens a slider in

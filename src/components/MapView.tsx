@@ -5,6 +5,7 @@ import { radiusKm } from '../model/here'
 import { LEAD_LABEL, type Lead } from '../model/booking'
 
 const MAX_PINS = 15
+const DROP_PIN = '<svg width="28" height="36" viewBox="0 0 34 44"><path d="M17 43s14-14.6 14-25.5A14 14 0 0 0 3 17.5C3 28.4 17 43 17 43Z" fill="#0a84ff" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="17.5" r="5" fill="#fff"/></svg>'
 
 /** Places on the map. Ranked lists get numbered pins for their top places, Browse gets plain pins for every place. */
 export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPin }: {
@@ -59,7 +60,8 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
     if (here && !here.atStay) {
       points.push([here.latitude, here.longitude])
       L.marker([here.latitude, here.longitude], {
-        icon: L.divIcon({ className: '', html: '<div class="map-pin here"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        // a dropped pin, the same blue pin as in pin mode, its tip on the spot (not a GPS dot: it is a place you chose)
+        icon: L.divIcon({ className: 'drop-pin', html: DROP_PIN, iconSize: [28, 36], iconAnchor: [14, 36] }),
         title: `Your pin: ${here.label}`, keyboard: false, zIndexOffset: 2000,
       }).addTo(g)
     }
@@ -85,7 +87,7 @@ export function MapView({ ranked, hotel, onOpen, numbered = true, here, onDropPi
     // wait one frame so the container has its final size before fitting
     const t = setTimeout(() => {
       m.invalidateSize()
-      m.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 })
+      m.fitBounds(L.latLngBounds(points), { paddingTopLeft: [20, 60], paddingBottomRight: [20, 24], maxZoom: 16 })
     }, 60)
     return () => clearTimeout(t)
   }, [ranked, hotel, here, numbered, max])

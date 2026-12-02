@@ -512,3 +512,4 @@ h1, h2, h3, p { margin: 0; }
 .radius-panel .range-ends { display: flex; justify-content: space-between; margin-top: 2px; }
 @media (prefers-color-scheme: dark) { .radius-panel { background: rgba(28, 27, 34, 0.94); } }
 @media (prefers-reduced-transparency: reduce) { .radius-panel { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.drop-pin svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
