@@ -73,6 +73,9 @@ All listed features are in scope for the prototype.
    - Three answers: skip, "Don't mind" (middle text button, the card sinks away)
      and like. "Don't mind" takes the card out of the deck but teaches the
      model nothing and is not counted as a swipe.
+   - Every swipe control says in words what it does: "Undo", "Skip" and
+     "Like" under the round buttons, "Details" on the card's info button and
+     "Group ranking" under the little table. Screen-reader labels stay.
    - Each card shows: location, price level (dollar signs), walking time
      from where the group stays, reviews including numbers, vibe tags, one
      sample review quote, and how early to reserve. The second slide

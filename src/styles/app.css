@@ -267,7 +267,7 @@ h1, h2, h3, p { margin: 0; }
 .tap { position: absolute; top: 0; bottom: 38%; width: 50%; background: none; border: 0; padding: 0; }
 .tap.prev { left: 0; }
 .tap.next { right: 0; }
-.more-btn { position: absolute; right: 14px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.94); color: #15141a; display: grid; place-items: center; }
+.more-btn { position: absolute; right: 14px; bottom: 16px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.94); color: #15141a; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.875rem; font-weight: 600; }
 .gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery figure { margin: 0; flex: none; width: 82%; scroll-snap-align: center; position: relative; }
@@ -323,6 +323,13 @@ h1, h2, h3, p { margin: 0; }
 .round { transition: transform 100ms ease-out; }
 .round:active:not(:disabled) { transform: scale(0.94); }
 .round:disabled { opacity: 0.4; }
+/* a swipe button: the circle with its word underneath. Every caption slot has the same height, so the circles stay centred on one line */
+.swipe-act { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; }
+.swipe-cap { display: block; height: 1rem; font-size: 0.75rem; font-weight: 600; line-height: 1rem; color: var(--ink-2); }
+.swipe-act:active:not(:disabled) .round { transform: scale(0.94); }
+.swipe-act:disabled { opacity: 0.4; }
+/* under the little table: where a tap leads */
+.table-cap { display: block; margin-top: 2px; font-size: 0.6875rem; font-weight: 600; color: var(--ink-2); text-align: center; }
 .conf { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 600; }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }

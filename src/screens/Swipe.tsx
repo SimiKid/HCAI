@@ -140,6 +140,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
         </div>
         <button className="table-btn" onClick={goToRanking} aria-label={`Your table of ${members.length}. See the group ranking`}>
           <GroupTable members={members} size={108} seat={26} />
+          <span className="table-cap" aria-hidden="true">Group ranking</span>
           <AnimatePresence>
             {echo && (
               <motion.span key={echo.key} className="echo-badge" aria-hidden="true"
@@ -201,10 +202,19 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
             </div>
           )}
           <div className="swipe-actions">
-            <button className="round md" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe"><UndoIcon size={22} /></button>
-            <button className="round lg" onClick={() => card.current?.fling(false)} aria-label="Skip"><XIcon size={30} /></button>
-            <button className="neutral-btn" onClick={() => card.current?.fling(null)}>Don't mind</button>
-            <button className="round lg like" onClick={() => card.current?.fling(true)} aria-label="Like"><HeartIcon size={30} /></button>
+            {/* every button says in words what it does; the caption is part of the button, so it is also tappable */}
+            <button className="swipe-act" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe">
+              <span className="round md"><UndoIcon size={22} /></span><span className="swipe-cap" aria-hidden="true">Undo</span>
+            </button>
+            <button className="swipe-act" onClick={() => card.current?.fling(false)} aria-label="Skip">
+              <span className="round lg"><XIcon size={30} /></span><span className="swipe-cap" aria-hidden="true">Skip</span>
+            </button>
+            <span className="swipe-act">
+              <button className="neutral-btn" onClick={() => card.current?.fling(null)}>Don't mind</button><span className="swipe-cap" aria-hidden="true" />
+            </span>
+            <button className="swipe-act" onClick={() => card.current?.fling(true)} aria-label="Like">
+              <span className="round lg like"><HeartIcon size={30} /></span><span className="swipe-cap" aria-hidden="true">Like</span>
+            </button>
             <span style={{ width: 48 }} aria-hidden="true" />
           </div>
         </>
