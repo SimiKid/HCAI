@@ -91,13 +91,14 @@ All listed features are in scope for the prototype.
    - The page is Charles's answer: at the top he says one live sentence about
      the list ("I found 11 places for your whole group, within 15 min of
      Barri Gòtic"; "for 4 of your 5" when someone is left out; "just for
-     you" in Me; "every place, unranked. I stay out of this one" in Browse
-     all), with the Group / Me / Browse all control inside his bubble. A hint
+     you" in Me; "all 37 places within 15 min of Barri Gòtic, with no ranking. I stay out
+     of this one" in All places, plus how many of them do not work for
+     everyone), with the Group / Me / All places control inside his bubble. A hint
      about changing the location shows until it was done once. After a new
      area or radius he looks in at the map for a moment. There is no
      separate count heading.
    - Booking: every place sheet (the bill in Group and Me, the place sheet in
-     Browse all) has "Book a table". It opens a conversation with Charles on
+     All places) has "Book a table". It opens a conversation with Charles on
      top: he asks one thing at a time (how many, which day, what time with
      too-small tables crossed out, whether to mention the group's diets and
      allergies, never names), you tap an answer, and your answers stay in the
@@ -122,10 +123,10 @@ All listed features are in scope for the prototype.
      it back and learns only on "Yes, remember it", then names what got
      stronger in your taste, with Undo. To try it without waiting: every
      booking has "We've been there. Tell Charles how it was".
-   - "Rank for": Group (default), Me, or Browse all. Group is one ranked
+   - "Rank for": Group (default), Me, or All places. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
-     member's own taste alone. Browse all is every place,
-     unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
+     member's own taste alone. All places is every place
+     inside the walking circle, unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
      someone in the group cannot eat at sit greyed at the end, never saying
      whose diet it is.
    - Booking: every place shows how early to reserve ("Walk in", "Book the
@@ -142,7 +143,7 @@ All listed features are in scope for the prototype.
      yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - One map, always shown under the place count, with the list underneath:
-     places (numbered top 15 in Group and Me, plain pins in Browse), the
+     places (numbered top 15 in Group and Me, plain pins in All places), the
      stay (H), your pin (blue pin) and its circle. There is no List / Map
      switch and no separate location line.
    - Default: the stay with a 15 min walking circle. Top left on the map:
@@ -155,8 +156,8 @@ All listed features are in scope for the prototype.
      within 150 m of the hotel it snaps onto it (small vibration where
      supported); a zoom never snaps. "Reset to hotel" goes back to the
      default. Press and hold the map also drops a pin.
-   - Only places inside the circle are listed in Group, Me and Browse all.
-     Walking times, "near" in the ranking and Browse's Closest start from the
+   - Only places inside the circle are listed in Group, Me and All places.
+     Walking times, "near" in the ranking and All places' Closest start from the
      pin. Swipes stay valid: only distances change, the learned weights do
      not. The pin is only on this phone, never changes the group's stay, and
      is cleared on a new trip. The Swipe deck keeps measuring from the stay.

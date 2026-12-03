@@ -87,7 +87,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
   // with a pin, only the places inside its circle are listed, ranked or shown on the map
   const nearby = useMemo(() => nearHere(restaurants, here), [restaurants, here])
-  // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+  // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (All places, every place in the circle, unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
   const [sort, setSort] = useState<BrowseSort>('near')
   const [excluded, setExcluded] = useState<string[]>([])
@@ -126,7 +126,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const place = here.atStay ? stay.label : here.label.replace(/^Pin in /, 'your pin in ')
   const where = here.walkMin !== null ? <>within <b>{here.walkMin} min</b> of <b>{place}</b></> : <>around <b>{place}</b></>
   const sentenceKey = [scope, included.length, ranked.length, nearby.length, here.walkMin, place].join('|')
-  const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
+  const browse = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel), [nearby, members, group.hotel])
+  const browseOpen = browse.open
 
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
   const waiting = scope === 'group' ? included.filter((m) => confidence(m.swipes.length).level === 'low' && left(m) > 0) : []
@@ -243,7 +244,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   ) : nearby.length === 0 ? (
                     <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
                   ) : scope === 'browse' ? (
-                    <>Here is <b>every place</b> {where}, unranked. I stay out of this one.</>
+                    <>Here are <b>all {nearby.length} {nearby.length === 1 ? 'place' : 'places'}</b> {where}, with no ranking. I stay out of this one.{browse.closed.length > 0 && <> {browse.closed.length} of them don't work for everyone and wait at the end.</>}</>
                   ) : (
                     <>I found <b>{ranked.length} {ranked.length === 1 ? 'place' : 'places'}</b> {scope === 'group' ? (included.length === members.length ? <>for your <b>whole group</b></> : <>for <b>{included.length} of your {members.length}</b></>) : <>just for <b>{actor.id === 'me' ? 'you' : actor.name}</b></>}, {where}.</>
                   )}
@@ -251,7 +252,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               </AnimatePresence>
               {!state.seenRestaurantsTip && !editingHere && <p className="charles-says-hint">Out in town? Move the pin to where you are and I'll look again. Only on your phone.</p>}
               <Segmented label="Suggest for" value={scope} onChange={setScope}
-                options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
+                options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'All places' }]} />
             </div>
           </section>
 

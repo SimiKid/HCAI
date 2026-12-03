@@ -269,7 +269,7 @@ export const SCREENS: ScreenRationale[] = [
   {
     id: 'ranking', chip: 'Restaurants', title: 'Restaurants',
     principles: [
-      { id: 'HCAI-02', how: 'Charles says in one sentence what the list is right now (for whom, how many, how far), and people steer it. Leave someone out at the table, switch to Me, pin a place, or Browse all, where he stays out.' },
+      { id: 'HCAI-02', how: 'Charles says in one sentence what the list is right now (for whom, how many, how far), and people steer it. Leave someone out at the table, switch to Me, pin a place, or All places, where he stays out.' },
       { id: 'AMR-10', how: 'Until everyone has 8 swipes there is no front-runner, only a shortlist of three in no order, with group progress on top and a nudge.' },
       { id: 'FAIR-16', how: 'Every seat shows a check or a cross. A tap leaves that person out and the list re-ranks at once, so anyone can see whose taste shapes it.' },
     ],

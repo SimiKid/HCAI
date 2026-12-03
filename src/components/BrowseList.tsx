@@ -46,7 +46,7 @@ interface Props {
   booked?: (id: string) => string | undefined
 }
 
-// @hcai HCAI-02 Browse is the way out of the model: every place in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
+// @hcai HCAI-02 All places is the way out of the model: every place in the circle in one list, in an order the member picks from plain facts (distance, price, rating, name), no score and no bar
 /** Every place, unranked, for exploring on your own. */
 export function BrowseList({ restaurants, members, viewer, from, sort, onSort, onOpen, booked }: Props) {
   const [showClosed, setShowClosed] = useState(false)
