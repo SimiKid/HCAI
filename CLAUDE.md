@@ -126,6 +126,10 @@ All listed features are in scope for the prototype.
      it back and learns only on "Yes, remember it", then names what got
      stronger in your taste, with Undo. To try it without waiting: every
      booking has "We've been there. Tell Charles how it was".
+   - Any place can be told about, booked or not: every place sheet (the bill
+     and the All places sheet) has "Been here? Tell Charles", which opens the
+     same conversation ("Been there · You loved it" once answered). Charles
+     still only brings up booked tables by himself.
    - "Rank for": Group (default), Me, or All places. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
      member's own taste alone. All places is every place

@@ -57,7 +57,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-11 Make clear why the system did what it did
 
-- `src/components/WhySheet.tsx:102` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
+- `src/components/WhySheet.tsx:105` Every place explains its rank per member: a match word for everyone, and one tap shows the two reasons that mattered most
 
 #### AMR-13 Learn from user behavior
 
@@ -108,11 +108,11 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-01 Accountability
 
-- `src/components/WhySheet.tsx:74` A pinned place carries the name of who pinned it and says that it overrides the ranking
+- `src/components/WhySheet.tsx:77` A pinned place carries the name of who pinned it and says that it overrides the ranking
 
 #### FAIR-03 Corrigibility
 
-- `src/components/WhySheet.tsx:82` Anyone in the group can undo a pin with one tap, so the group keeps the last word
+- `src/components/WhySheet.tsx:85` Anyone in the group can undo a pin with one tap, so the group keeps the last word
 
 #### FAIR-04 Procedural vs. distributive justice: equality or equity
 
@@ -142,13 +142,13 @@ analysis finding it answers. Edit this section by hand.
 #### FAIR-17 Privacy: consent, control, erasure
 
 - `src/screens/Profile.tsx:353` Showing my reasons to the group by name is my choice, off by default, and can be switched back any time
-- `src/components/VisitSheet.tsx:216` The answer is read back with what it will do, nothing is learned before "Yes, remember it", it is used for this member's taste only, and it can be forgotten later here or in Profile
+- `src/components/VisitSheet.tsx:217` The answer is read back with what it will do, nothing is learned before "Yes, remember it", it is used for this member's taste only, and it can be forgotten later here or in Profile
 
 ### Explainability and trust (L07)
 
 #### XAI-09 Choose the explanation format on purpose
 
-- `src/components/WhySheet.tsx:87` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
+- `src/components/WhySheet.tsx:90` The explanation is a receipt: one line per person, a dashed rule, the group result as the total
 
 #### XAI-10 Unwarranted faith in numbers
 
@@ -180,7 +180,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### HOR-05 Use dialog to resolve key uncertainties
 
-- `src/components/VisitSheet.tsx:41` Charles is unsure whether a liked picture was a good dinner, so he asks: once per table and only after the dinner is over, in at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
+- `src/components/VisitSheet.tsx:41` Charles is unsure whether a liked picture was a good dinner, so he asks: by himself only once per table and only after the dinner is over, and anyone can tell him about any place from its sheet; at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
 
 ### Shneiderman and Maes 1997, Direct manipulation vs. interface agents (reading, week 4)
 

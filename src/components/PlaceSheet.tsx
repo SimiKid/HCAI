@@ -7,6 +7,7 @@ import { count, km, price } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { LeadLine } from './RankRow'
 import { HeartIcon, StarIcon, XIcon } from './Icons'
+import { VisitLink } from './VisitSheet'
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
@@ -24,10 +25,12 @@ interface Props {
   onBook?: () => void
   /** Label of the Book button. */
   bookLabel?: string
+  /** Shows "Been here? Tell Charles", which opens the visit conversation. Left out on the swipe deck. */
+  onVisited?: () => void
 }
 
 /** A closer look at one place: from the swipe deck before deciding, or from the Restaurants tab. */
-export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note, onBook, bookLabel = 'Book a table' }: Props) {
+export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onDecide, onUnsure, note, onBook, bookLabel = 'Book a table', onVisited }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
@@ -81,6 +84,7 @@ export function PlaceSheet({ restaurant: r, distanceKm, hotelLabel, onClose, onD
             </div>
           )}
           {onBook && <button className="btn primary" onClick={onBook}>{bookLabel}</button>}
+          {onVisited && <VisitLink restaurantId={r.id} onOpen={onVisited} />}
           <DataNote restaurant={r} />
         </div>
       </motion.div>

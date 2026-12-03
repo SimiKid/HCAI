@@ -38,7 +38,7 @@ const WRONG_CHIP: Record<VisitWrong, string> = { walk: 'Longer walk', price: 'Pr
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-// @hcai HOR-05 Charles is unsure whether a liked picture was a good dinner, so he asks: once per table and only after the dinner is over, in at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
+// @hcai HOR-05 Charles is unsure whether a liked picture was a good dinner, so he asks: by himself only once per table and only after the dinner is over, and anyone can tell him about any place from its sheet; at most four taps, and "Not now", "Don't ask me about this one" and "It was fine" all end it without teaching anything
 /**
  * How was it? A short conversation after a booked table. Charles asks whether you went, how it was, what it was
  * about and whether he got something wrong, reads it back, and only learns from it on "Yes, remember it".
@@ -161,7 +161,8 @@ export function VisitSheet({ restaurant: r, booking, onClose }: Props) {
                     <button className="btn primary" onClick={() => setStep('rating')}>Yes, we went</button>
                   </div>
                   {/* One tap ends the question for good: "Don't ask me about this one" is remembered, and the quiet row under Your reservations stays for a change of mind */}
-                  <button className="link" style={{ alignSelf: 'center' }} onClick={() => { put({ restaurantId: r.id, by: actor.id, status: 'skipped' }); onClose() }}>Don't ask me about this one</button>
+                  {/* only a booked table is ever brought up by Charles, so only there is there a question to stop */}
+                  {booking && <button className="link" style={{ alignSelf: 'center' }} onClick={() => { put({ restaurantId: r.id, by: actor.id, status: 'skipped' }); onClose() }}>Don't ask me about this one</button>}
                 </div>
               ) : at('not-gone') ? <Mine>No, we didn't</Mine> : <Mine onEdit={edit('went')}>Yes, we went</Mine>}
             </>
@@ -264,5 +265,19 @@ export function VisitSheet({ restaurant: r, booking, onClose }: Props) {
         </div>
       </motion.div>
     </>
+  )
+}
+
+/**
+ * The way into the visit conversation from any place's sheet, booked or not: "Been here? Tell Charles",
+ * or what the member told him already ("Been there · You loved it"), which opens the answer to change or forget.
+ */
+export function VisitLink({ restaurantId, onOpen }: { restaurantId: string; onOpen: () => void }) {
+  const { state } = useStore()
+  const told = visitLine(state.visits[restaurantId])
+  return (
+    <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={onOpen}>
+      {told ? `Been there · ${told}` : 'Been here? Tell Charles'}
+    </button>
   )
 }

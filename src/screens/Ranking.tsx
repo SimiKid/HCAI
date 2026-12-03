@@ -432,11 +432,13 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         {scope === 'browse' && openPlace && (
           <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}
             note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)}
-            onBook={() => setBookingId(openPlace.id)} bookLabel={state.bookings[openPlace.id] ? 'Your booking' : 'Book a table'} />
+            onBook={() => setBookingId(openPlace.id)} bookLabel={state.bookings[openPlace.id] ? 'Your booking' : 'Book a table'}
+            onVisited={() => { setVisitId(openPlace.id); setOpenId(null) }} />
         )}
         {scope !== 'browse' && openIndex >= 0 && (
           <WhySheet item={ranked[openIndex]} rank={openIndex + 1} input={input} group={group} party={party}
-            canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)} />
+            canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)}
+            onVisited={() => { setVisitId(ranked[openIndex].restaurant.id); setOpenId(null) }} />
         )}
         {bookingPlace && (
           <BookingSheet key="booking" restaurant={bookingPlace} members={members} onClose={() => setBookingId(null)}

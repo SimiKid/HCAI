@@ -12,6 +12,7 @@ import { Avatar, count, km, price, swipes } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { ChevronIcon, CrownIcon, HeartIcon, XIcon } from './Icons'
 import { useOverlayBeacon } from '../present/beacon'
+import { VisitLink } from './VisitSheet'
 
 interface Props {
   item: Ranked
@@ -22,10 +23,12 @@ interface Props {
   canPin: boolean
   onClose: () => void
   onBook: () => void
+  /** Opens the visit conversation: "Been here? Tell Charles". */
+  onVisited: () => void
 }
 
 /** "The bill": why a place is where it is, itemised per person like a restaurant receipt. */
-export function WhySheet({ item, rank, input, group, party, canPin, onClose, onBook }: Props) {
+export function WhySheet({ item, rank, input, group, party, canPin, onClose, onBook, onVisited }: Props) {
   const { state, set } = useStore()
   const r = item.restaurant
   const x = group.features[r.id]
@@ -191,6 +194,8 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose, onB
             </button>
           )}
 
+          {/* after a visit: tell Charles how it was, booked here or not */}
+          <VisitLink restaurantId={r.id} onOpen={onVisited} />
           <DataNote restaurant={r} />
 
           {/* the one action of this sheet stays in reach at the bottom, however long the bill is */}
