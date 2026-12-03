@@ -234,6 +234,7 @@ All listed features are in scope for the prototype.
 - A table booked after its own time (possible because the sample trip dates
   can lie in the past) is never treated as a visit by itself.
 - Feedback round 1 and 1b and their decisions: `docs/feedback-round-1.md`.
+- Chat's feedback on the merged prototype and its decisions: `docs/feedback-Chat.md`.
 
 ### Look and feel
 
