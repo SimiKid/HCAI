@@ -13,7 +13,8 @@ import { SwipeCard, type Choice, type SwipeCardHandle } from '../components/Swip
 import { PlaceSheet } from '../components/PlaceSheet'
 import { GroupTable } from '../components/GroupTable'
 import { TableMatchOverlay } from '../components/TableMatch'
-import { swipes } from '../components/Bits'
+import { Segmented, swipes } from '../components/Bits'
+import { SwipeList } from '../components/SwipeList'
 import { ConfidenceDots } from '../components/ConfidenceDots'
 import { HeartIcon, UndoIcon, XIcon } from '../components/Icons'
 
@@ -32,7 +33,9 @@ const WHY: { id: Because; label: string; phrase: string }[] = [
 export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
   const { state, set, restaurants } = useStore()
   const { actor, hotel, members, features } = useGroup()
-  const [more, setMore] = useState(false)
+  // the place whose details are open: the current card, or any row of the list
+  const [moreId, setMoreId] = useState<string | null>(null)
+  const view = state.swipeView
   // how many others liked the place I just liked, as a number only
   const [echo, setEcho] = useState<{ name: string; fans: number; key: number } | null>(null)
   // the question names the place, because the next card is already on screen when it shows
@@ -70,33 +73,33 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
     return liked ? `Stronger in your likes: ${named.join(', ')}.` : `Stronger in what you skip: ${named.join(', ')}.`
   }
 
-  const decide = (choice: Choice) => {
-    if (!current) return
+  // one answer to one place, from the card or from a row of the list: the same swipe, the same learning
+  const decideOn = (place: Restaurant, choice: Choice) => {
     if (choice === null) {
       // the card leaves the deck, nothing is learned, no question and no match
-      const pass: Swipe = { restaurantId: current.id, liked: false, unsure: true }
+      const pass: Swipe = { restaurantId: place.id, liked: false, unsure: true }
       set((s) => ({ swipes: { ...s.swipes, [actor.id]: [...(s.swipes[actor.id] ?? []), pass] } }))
       setAsk(null)
       setMatch(null)
       setEcho(null)
-      setFeedback(`You don't mind ${current.displayName} either way. The app learns nothing from it.`)
+      setFeedback(`You don't mind ${place.displayName} either way. The app learns nothing from it.`)
       return
     }
     const liked = choice
-    const swipe: Swipe = { restaurantId: current.id, liked }
+    const swipe: Swipe = { restaurantId: place.id, liked }
     set((s) => ({
       swipes: { ...s.swipes, [actor.id]: [...(s.swipes[actor.id] ?? []), swipe] },
     }))
     // the why question comes after the swipe, never before it
-    setAsk({ liked, name: current.displayName })
+    setAsk({ liked, name: place.displayName })
     // a table match is only shown after my own like, and only real swipes of the others count
-    const found = liked ? tableMatch(current.id, actor.id, members) : null
-    setMatch(found ? { restaurant: current, match: found } : null)
+    const found = liked ? tableMatch(place.id, actor.id, members) : null
+    setMatch(found ? { restaurant: place, match: found } : null)
     // @hcai AMR-05 Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
     const fans = liked
-      ? members.filter((m) => m.id !== actor.id && m.swipes.some((s) => s.restaurantId === current.id && s.liked)).length
+      ? members.filter((m) => m.id !== actor.id && m.swipes.some((s) => s.restaurantId === place.id && s.liked)).length
       : 0
-    setEcho(fans > 0 ? { name: current.displayName, fans, key: mine.length } : null)
+    setEcho(fans > 0 ? { name: place.displayName, fans, key: mine.length } : null)
     // @hcai AMR-16 After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
     setFeedback(effectLine(actor.swipes, [...actor.swipes, swipe], liked) || 'Noted. Your taste picture stays the same for now.')
     // now and then Charles looks in with a word, then leaves again: after swipe 2, 6, 11, 17, ...
@@ -107,6 +110,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
       setTimeout(() => setPeek((p) => (p?.key === n ? null : p)), 1900)
     }
   }
+  const decide = (choice: Choice) => { if (current) decideOn(current, choice) }
   // @hcai AMR-15 One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
   const because = (b: Because, phrase: string) => {
     set((s) => {
@@ -129,14 +133,48 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
     setFeedback('Last swipe undone.')
   }
 
+  // what Charles says after an answer, and the optional "what was it about" question: under the card, or in the list's bar
+  const talk = (
+    <>
+      <p className="feedback" role="status">
+        {echo && (
+          <span className="echo-line">
+            <HeartIcon size={14} />{echo.fans === 1 ? '1 friend' : `${echo.fans} friends`} liked {echo.name} too
+          </span>
+        )}
+        <span>{feedback || (view === 'list' ? 'Like, skip or don\'t mind each place. Tap a place for details.' : 'Swipe right to like, left to skip.')}</span>
+      </p>
+      {ask && (
+        <div className="why-ask" role="group" aria-labelledby="why-q">
+          <p className="small muted" id="why-q">{ask.liked ? `What won you over at ${ask.name}?` : `What put you off at ${ask.name}?`}</p>
+          <div className="chips">
+            {WHY.map((w) => (
+              <button key={w.id} className="chip why" onClick={() => because(w.id, w.phrase)}>{w.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  )
+  const morePlace = restaurants.find((r) => r.id === moreId)
+
   return (
     <>
-    <div className="screen" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <header className="row between" style={{ marginBottom: 12 }}>
-        <div>
-          <h1 className="title">{actor.id === 'me' ? 'Discover' : `Swiping as ${actor.name}`}</h1>
-          {/* @hcai AMR-02 The header always shows how sure the app is, in words, next to the swipe count */}
-          <div className="conf muted"><ConfidenceDots level={conf.level} />{conf.label} · {swipes(actor.swipes.length)}</div>
+    <div className={view === 'cards' ? 'screen swipe-screen' : 'screen'} style={view === 'cards' ? { display: 'flex', flexDirection: 'column', overflow: 'hidden' } : undefined}>
+      <header className="row between" style={{ marginBottom: 12, alignItems: 'flex-start' }}>
+        <div className="stack" style={{ gap: 10 }}>
+          <div>
+            <h1 className="title">{actor.id === 'me' ? 'Discover' : `Swiping as ${actor.name}`}</h1>
+            {/* @hcai AMR-02 The header always shows how sure the app is, in words, next to the swipe count */}
+            <div className="conf muted"><ConfidenceDots level={conf.level} />{conf.label} · {swipes(actor.swipes.length)}</div>
+          </div>
+          {/* @hcai DM-11 Swiping is optional: the same places can be answered in a plain list, with like, don't mind and skip as buttons on each row and the same learning */}
+          {deck.length > 0 && (
+            <div className="seg-sm">
+              <Segmented label="Show places as" value={view} onChange={(swipeView) => set({ swipeView })}
+                options={[{ value: 'cards', label: 'Cards' }, { value: 'list', label: 'List' }]} />
+            </div>
+          )}
         </div>
         <button className="table-btn" onClick={goToRanking} aria-label={`Your table of ${members.length}. See the group ranking`}>
           <GroupTable members={members} size={108} seat={26} />
@@ -153,7 +191,16 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
         </button>
       </header>
 
-      {current ? (
+      {current && view === 'list' ? (
+        <>
+          <SwipeList places={todo} from={hotel} onDecide={decideOn} onOpen={setMoreId} />
+          {/* stays in view while the rows move up: what the last answer changed, the why question, and Undo */}
+          <div className="list-bar">
+            {talk}
+            <button className="btn slim" style={{ alignSelf: 'center' }} onClick={undo} disabled={mine.length === 0}><UndoIcon size={18} />Undo last answer</button>
+          </div>
+        </>
+      ) : current ? (
         <>
           <div className="deck">
             {/* Charles looks in from the side with a short word, then goes again */}
@@ -180,27 +227,10 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
               stay={hotel}
               others={others}
               onDecide={decide}
-              onMore={() => setMore(true)}
+              onMore={() => setMoreId(current.id)}
             />
           </div>
-          <p className="feedback" role="status">
-            {echo && (
-              <span className="echo-line">
-                <HeartIcon size={14} />{echo.fans === 1 ? '1 friend' : `${echo.fans} friends`} liked {echo.name} too
-              </span>
-            )}
-            <span>{feedback || 'Swipe right to like, left to skip.'}</span>
-          </p>
-          {ask && (
-            <div className="why-ask" role="group" aria-labelledby="why-q">
-              <p className="small muted" id="why-q">{ask.liked ? `What won you over at ${ask.name}?` : `What put you off at ${ask.name}?`}</p>
-              <div className="chips">
-                {WHY.map((w) => (
-                  <button key={w.id} className="chip why" onClick={() => because(w.id, w.phrase)}>{w.label}</button>
-                ))}
-              </div>
-            </div>
-          )}
+          {talk}
           <div className="swipe-actions">
             {/* every button says in words what it does; the caption is part of the button, so it is also tappable */}
             <button className="swipe-act" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe">
@@ -236,11 +266,12 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
       )}
     </div>
     <AnimatePresence>
-      {more && current && (
-        <PlaceSheet restaurant={current} distanceKm={distanceKm(hotel, current.location)} hotelLabel={hotel.label}
-          onClose={() => setMore(false)}
-          onDecide={(liked) => { setMore(false); card.current?.fling(liked) }}
-          onUnsure={() => { setMore(false); card.current?.fling(null) }} />
+      {morePlace && (
+        // on a card the answer flies the card away; in the list it answers that row
+        <PlaceSheet restaurant={morePlace} distanceKm={distanceKm(hotel, morePlace.location)} hotelLabel={hotel.label}
+          onClose={() => setMoreId(null)}
+          onDecide={(liked) => { setMoreId(null); if (view === 'cards' && morePlace.id === current?.id) card.current?.fling(liked); else decideOn(morePlace, liked) }}
+          onUnsure={() => { setMoreId(null); if (view === 'cards' && morePlace.id === current?.id) card.current?.fling(null); else decideOn(morePlace, null) }} />
       )}
     </AnimatePresence>
     <AnimatePresence>

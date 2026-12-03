@@ -334,6 +334,15 @@ h1, h2, h3, p { margin: 0; }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
 .dots i.on { background: var(--lav); }
+/* Swipe as a list: the same answers on every row */
+.seg-sm .seg { padding: 3px; }
+.seg-sm .seg button { min-height: 32px; padding: 0 14px; font-size: 0.8125rem; }
+.swipe-row { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-card); background: var(--surface); }
+.swipe-row-main { display: flex; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; }
+.swipe-row-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.swipe-row-acts .btn.slim { width: 100%; padding: 0 8px; gap: 6px; background: var(--bg); }
+.swipe-row-acts .btn.slim.primary { background: var(--crimson); }
+.list-bar { position: sticky; bottom: -24px; margin: 12px -20px -24px; padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); border-top: 1px solid var(--line, rgba(0,0,0,0.08)); }
 .feedback { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.875rem; color: var(--ink-2); }
 
 /* ranking */

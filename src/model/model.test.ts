@@ -454,6 +454,7 @@ describe('saved state', () => {
     expect('when' in s).toBe(false)
     expect('seenDashboard' in s).toBe(false)
     expect(s.bookEarly).toBe(false)
+    expect(s.swipeView).toBe('cards')
     expect(s.pastTrips).toEqual([])
     expect(s.rule).toBe('least-misery')
     expect(s.swipes.me).toHaveLength(1)
@@ -462,9 +463,10 @@ describe('saved state', () => {
 
   it('survives garbage and keeps a current state as it is', () => {
     expect(migrateState('nonsense')).toEqual(initialState)
+    expect(migrateState({ swipeView: 'grid' }).swipeView).toBe('cards')
     expect(migrateState({ stage: 42, trip: null, when: 'never', night: 7, pastTrips: 'x' }).stage).toBe('welcome')
     const custom = {
-      ...initialState, bookEarly: true,
+      ...initialState, bookEarly: true, swipeView: 'list' as const,
       trip: { ...initialState.trip, stay: { kind: 'custom' as const, label: 'Hostel', latitude: 41.39, longitude: 2.17 } },
       pastTrips: [{ code: 'BCN-OLD1', stay: { kind: 'area' as const, id: 'born' }, from: '2026-05-01', to: '2026-05-03' }],
     }

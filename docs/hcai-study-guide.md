@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-34 of 117 principles applied, 49 tags in the code.
+35 of 117 principles applied, 50 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -33,7 +33,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-02 Make clear how well the system can do what it can do
 
-- `src/screens/Swipe.tsx:138` The header always shows how sure the app is, in words, next to the swipe count
+- `src/screens/Swipe.tsx:168` The header always shows how sure the app is, in words, next to the swipe count
 
 #### AMR-04 Show contextually relevant information
 
@@ -41,7 +41,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-05 Match relevant social norms
 
-- `src/screens/Swipe.tsx:95` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
+- `src/screens/Swipe.tsx:98` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
 - `src/screens/JoinTrip.tsx:485` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
 - `src/model/booking.ts:59` The note to the restaurant lists the group's diets and allergies together, never whose they are
@@ -66,11 +66,11 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-15 Encourage granular feedback
 
 - `src/store.tsx:69` "Don't mind" is a third answer next to like and skip: the card is done, but the model learns nothing from it and it does not count as a swipe
-- `src/screens/Swipe.tsx:110` One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
+- `src/screens/Swipe.tsx:114` One optional tap after a swipe says what it was about (food, vibe, price or location), beyond like and skip
 
 #### AMR-16 Convey the consequences of user actions
 
-- `src/screens/Swipe.tsx:100` After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
+- `src/screens/Swipe.tsx:103` After each swipe one line names what got stronger in the member's taste, in the same words as the chips in Profile
 
 ### Mental models and the model of the user (L04 p.4 to 19)
 
@@ -192,6 +192,10 @@ analysis finding it answers. Edit this section by hand.
 
 - `src/components/RankRow.tsx:58` Number one is marked as the front-runner, a row like the others and not a decision: choosing stays with the group
 
+#### DM-11 Accessible alternatives to gestures
+
+- `src/screens/Swipe.tsx:171` Swiping is optional: the same places can be answered in a plain list, with like, don't mind and skip as buttons on each row and the same learning
+
 ### Not applied yet
 
 - AMR-03 Time services based on context
@@ -273,7 +277,6 @@ analysis finding it answers. Edit this section by hand.
 - DM-08 Delegate details, keep goals
 - DM-09 The agent must be bypassable
 - DM-10 Show what the agent is focusing on
-- DM-11 Accessible alternatives to gestures
 - DM-12 Measure with real users
 - PROC-01 Ground features in task analysis
 - PROC-02 Elicit mental models in tests

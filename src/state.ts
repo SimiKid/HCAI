@@ -41,6 +41,8 @@ export interface State {
   personal: Record<string, PersonalTrip>
   /** "Book early first": the ranking is grouped by how early a place has to be reserved. */
   bookEarly: boolean
+  /** How Swipe shows the places: one card at a time, or a list with like, don't mind and skip on each row. Saved per phone. */
+  swipeView: 'cards' | 'list'
   /** Swipes made in this app, by member id. Simulated members also have seeded swipes. */
   swipes: Record<string, Swipe[]>
   muted: Record<string, string[]>
@@ -79,6 +81,7 @@ export const initialState: State = {
   pastTrips: [],
   personal: {},
   bookEarly: false,
+  swipeView: 'cards',
   swipes: {},
   muted: {},
   pin: null,
@@ -187,6 +190,7 @@ export function migrateState(raw: unknown): State {
     pastTrips,
     personal,
     bookEarly: s.bookEarly === true,
+    swipeView: s.swipeView === 'list' ? 'list' : 'cards',
     swipes: isObj(s.swipes) ? s.swipes : {},
     muted,
     pin: isObj(s.pin) ? s.pin : null,

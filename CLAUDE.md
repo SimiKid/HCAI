@@ -83,6 +83,13 @@ All listed features are in scope for the prototype.
    - Every swipe control says in words what it does: "Undo", "Skip" and
      "Like" under the round buttons, "Details" on the card's info button and
      "Group ranking" under the little table. Screen-reader labels stay.
+   - "Cards / List" under the header switches how the deck is shown. List is
+     the same places in the same order, 20 at a time, each row with Skip,
+     "Don't mind" and Like; a tap on a row opens its details. Answers from
+     the list are the same swipes with the same learning, and a row leaves
+     the list once answered. A bar at the bottom keeps the feedback line,
+     the "what won you over" question and "Undo last answer" in view. The
+     choice is saved per phone.
    - Each card shows: location, price level (dollar signs), walking time
      from where the group stays, reviews including numbers, vibe tags, one
      sample review quote, and how early to reserve. The second slide
