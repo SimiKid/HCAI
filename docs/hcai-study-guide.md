@@ -28,7 +28,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-01 Make clear what the system can do
 
 - `src/screens/Ranking.tsx:235` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
-- `src/screens/Intro.tsx:23` Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests
+- `src/screens/Intro.tsx:23` Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests; right after joining or starting a trip he says who sets what and how everyone's private wishes become one list
 - `src/screens/Welcome.tsx:64` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
 
 #### AMR-02 Make clear how well the system can do what it can do
@@ -42,7 +42,7 @@ analysis finding it answers. Edit this section by hand.
 #### AMR-05 Match relevant social norms
 
 - `src/screens/Swipe.tsx:95` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
-- `src/screens/JoinTrip.tsx:480` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
+- `src/screens/JoinTrip.tsx:485` Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
 - `src/model/explain.ts:82` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
 - `src/model/booking.ts:59` The note to the restaurant lists the group's diets and allergies together, never whose they are
 

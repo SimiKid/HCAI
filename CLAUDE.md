@@ -37,8 +37,15 @@ All listed features are in scope for the prototype.
      trip at a time.
 
 2. Join a group or trip
-   - Three ways in: accept an invitation, type a trip code, or start a new
-     trip.
+   - Step 2, "Start or join a trip", shows two paths as two cards of equal
+     weight. "Join a trip": the invitation ("Join Mia's trip") with "Or type
+     a trip code" underneath. Without an invite link the invitation is
+     labelled "Demo invite", with one line saying it stands in for a friend's
+     link. "Start a trip": you set the stay and dates, then invite friends.
+   - Right after joining or starting, Charles says how it fits together:
+     whoever starts the trip sets stay and dates, everyone tells him their
+     own wishes privately, he combines them into one list, and allergies
+     always come first.
    - Starting a trip is a conversation with Charles ("Your new trip", still
      step 2 of 4): he asks where the group stays (a typed address, street,
      neighbourhood or hotel name anywhere in the city; matches from the data

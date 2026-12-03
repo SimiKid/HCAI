@@ -20,7 +20,7 @@ interface Page {
   says: string[]
 }
 
-// @hcai AMR-01 Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests
+// @hcai AMR-01 Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests; right after joining or starting a trip he says who sets what and how everyone's private wishes become one list
 const PAGES: Page[] = [
   {
     title: 'Meet Charles, your personal AI butler for finding and booking the right restaurants',
@@ -67,7 +67,12 @@ const WISHES: Page = {
   where: { label: 'Our trip', Icon: GroupIcon },
   shout: 'Splendid!',
   title: `Ahh, we're going to ${TRIP_CITY}!`,
-  says: ['Wonderful choice. I know some lovely places there.', 'Do you have any wishes for this trip? Paella, a cosy place, a budget?', 'Tell me on the next page. It stays between you and me.'],
+  says: [
+    'Wonderful choice. I know some lovely places there.',
+    'How it works: whoever starts the trip sets the stay and the dates. Everyone tells me their own wishes, privately. I combine them into one list for the group, and allergies always come first.',
+    'Do you have any wishes for this trip? Paella, a cosy place, a budget?',
+    'Tell me on the next page. It stays between you and me.',
+  ],
 }
 
 const PARTS: Record<'me' | 'trip' | 'wishes' | 'app', { pages: Page[]; back: Stage | 'trip-or-invite'; next: Stage; go: string; step: number }> = {

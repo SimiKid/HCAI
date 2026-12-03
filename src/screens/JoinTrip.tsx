@@ -333,15 +333,19 @@ export function TripEntry() {
           <BackButton onClick={() => set({ stage: 'intro-trip' })} />
           <StepBar step={2} />
           <p className="eyebrow">Step 2 of 4</p>
-          <h1 className="title">Start your trip</h1>
+          <h1 className="title">Start or join a trip</h1>
+          <p className="small muted">Two ways in: join the trip a friend started, or start one yourself and invite the others.</p>
         </div>
 
-        <section className="card stack" aria-labelledby="invite-h">
-          <p className="eyebrow">{fromLink ? `You opened an invite link · Trip ${fromLink}` : 'Invitation'}</p>
+        {/* two paths with equal weight, so nobody mistakes an invite for a trip they are creating: join a friend's trip (invite or code), or start your own */}
+        <section className="card stack" aria-labelledby="join-h">
+          <h2 className="h2" id="join-h">Join a trip</h2>
+          {/* without a link, the prototype shows a demo invite in place of the link a friend would send */}
+          <p className="eyebrow">{fromLink ? `You opened an invite link · Trip ${fromLink}` : 'Demo invite'}</p>
           <div className="row">
             <Avatar member={inviter} />
             <div className="grow">
-              <h2 className="h2" id="invite-h">{inviter.name} invited you to {DEMO_TRIP.city}</h2>
+              <p className="strong" id="invite-h">{inviter.name} invited you to {DEMO_TRIP.city}</p>
               <p className="small muted">{day(DEMO_TRIP.from)} to {day(DEMO_TRIP.to)} · {others.length} people already in</p>
             </div>
           </div>
@@ -349,28 +353,29 @@ export function TripEntry() {
             {others.map((m) => <Avatar key={m.id} member={m} small />)}
             <span className="small muted" style={{ marginLeft: 6 }}>{others.map((m) => m.name).join(', ')}</span>
           </div>
-          <button className="btn primary" onClick={() => join(fromLink || DEMO_TRIP.code)}>Join trip</button>
+          {!fromLink && <p className="tiny muted">In this prototype, {inviter.name}'s invite stands in for the link a friend sends you.</p>}
+          <button className="btn primary" onClick={() => join(fromLink || DEMO_TRIP.code)}>Join {inviter.name}'s trip</button>
+
+          <form className="field" onSubmit={(e) => { e.preventDefault(); submitCode() }}>
+            <label htmlFor="code">Or type a trip code</label>
+            <div className="row">
+              <input id="code" className="input grow" value={code} placeholder="BCN-0000" autoCapitalize="characters" autoComplete="off"
+                aria-invalid={error ? true : undefined} aria-describedby={error ? 'code-error' : undefined}
+                onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} />
+              <button className="btn" style={{ width: 'auto', background: 'var(--bg)' }} disabled={!code.trim()}>Join</button>
+            </div>
+            {error && <p id="code-error" role="alert" className="small" style={{ color: 'var(--crimson-text)' }}>{error}</p>}
+          </form>
         </section>
 
-        <form className="field" onSubmit={(e) => { e.preventDefault(); submitCode() }}>
-          <label htmlFor="code">Have a trip code?</label>
-          <div className="row">
-            <input id="code" className="input grow" value={code} placeholder="BCN-0000" autoCapitalize="characters" autoComplete="off"
-              aria-invalid={error ? true : undefined} aria-describedby={error ? 'code-error' : undefined}
-              onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} />
-            <button className="btn" style={{ width: 'auto' }} disabled={!code.trim()}>Join</button>
-          </div>
-          {error && <p id="code-error" role="alert" className="small" style={{ color: 'var(--crimson-text)' }}>{error}</p>}
-        </form>
-
-        <div className="stack" style={{ gap: 8 }}>
-          <hr className="divider" />
-          <p className="label">Planning it yourself?</p>
+        <section className="card stack" aria-labelledby="start-h">
+          <h2 className="h2" id="start-h">Start a trip</h2>
+          <p className="small muted">You set where you stay and the dates, then invite your friends.</p>
           {/* nothing is created here: Charles asks where and when first. A trip already started is picked up again, not made twice */}
-          <button className="btn" onClick={() => set({ stage: state.trip.role === 'owner' && state.trip.code ? 'invite' : 'create' })}>
+          <button className="btn" style={{ background: 'var(--bg)' }} onClick={() => set({ stage: state.trip.role === 'owner' && state.trip.code ? 'invite' : 'create' })}>
             Start a new trip
           </button>
-        </div>
+        </section>
       </div>
     </div>
   )
