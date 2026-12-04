@@ -1,7 +1,7 @@
 import type { Features, Member, Restaurant, Weights } from '../types'
 import { BIAS, featurePhrase } from './features'
 import { TASTE_THRESHOLD } from './learn'
-import { rankGroup, type RankInput } from './rank'
+import { rankGroup, type Conflict, type RankInput } from './rank'
 import { personalFit } from './musthave'
 
 export interface Reason {
@@ -54,22 +54,59 @@ export function matchLevel(score: number): { level: MatchLevel; label: string } 
 export function rankWithout(input: RankInput, restaurantId: string, memberId: string): number | null {
   const members = input.members.filter((m) => m.id !== memberId)
   if (members.length === 0) return null
-  const { ranked } = rankGroup({ ...input, members, pinnedId: null })
+  const { ranked } = rankGroup({ ...input, members, vetoBy: input.vetoBy?.filter((m) => m.id !== memberId), pinnedId: null })
   const i = ranked.findIndex((r) => r.restaurant.id === restaurantId)
   return i < 0 ? null : i + 1
 }
 
 /**
- * What a place means for the viewer's own private trip settings: matched must-haves, matched
- * free-text preferences, over budget. Call it only with the viewer, never for another member.
+ * What a place means for the viewer's own private trip settings: matched wishes (Must or Prefer), a Prefer diet the
+ * place lacks, over a Prefer budget. Call it only with the viewer, never for another member.
  */
 export function ownFitReasons(r: Restaurant, viewer: Member): Reason[] {
   const fit = personalFit(r, viewer)
   return [
-    ...fit.mustHaves.map((m) => ({ feature: 'must-have', positive: true, text: `you wanted "${m.text}"` })),
-    ...fit.prefs.map((m) => ({ feature: 'pref', positive: true, text: `fits "${m.text}"` })),
+    ...fit.wishes.map((m) => ({ feature: 'must-have', positive: true, text: m.must ? `has your must "${m.text}"` : `has "${m.text}", which you wanted` })),
+    ...fit.dietMisses.map((d) => ({ feature: 'diet', positive: false, text: `lists no ${d} option, which you prefer` })),
     ...(fit.overBudget ? [{ feature: 'budget', positive: false, text: 'is above your budget' }] : []),
   ]
+}
+
+const MOOD_WORDS: Record<string, string> = { traditional: 'traditional places', trendy: 'trendy places', local: 'places locals go to' }
+
+/** A Must in a few words, for Charles and the list of hidden places: "vegetarian food", "no nuts", "paella", "up to $$". */
+export function mustLabel(c: Pick<Conflict, 'kind' | 'what'>): string {
+  switch (c.kind) {
+    case 'diet': return `${c.what} food`
+    case 'allergy': return `no ${c.what}`
+    case 'wish': return `"${c.what}"`
+    case 'mood': return MOOD_WORDS[c.what] ?? c.what
+    case 'budget': return `up to ${'$'.repeat(Number(c.what))}`
+  }
+}
+
+/** A Must as what someone needs, for Charles's sentence: "need vegetarian food" (you), "needs vegetarian food" (someone else). */
+export function mustVerb(c: Pick<Conflict, 'kind' | 'what'>, you: boolean): string {
+  switch (c.kind) {
+    case 'diet': return `${you ? 'need' : 'needs'} ${c.what} food`
+    case 'allergy': return `can't have ${c.what}`
+    case 'wish': return `must have "${c.what}"`
+    case 'mood': return `only ${you ? 'want' : 'wants'} ${MOOD_WORDS[c.what] ?? c.what}`
+    case 'budget': return `must stay at ${'$'.repeat(Number(c.what))} or less`
+  }
+}
+
+// a failed Must says what it is and only whether it is the viewer's own: "you" or "someone in the group", never a name
+/** Why a place is hidden, for the viewer: "no vegetarian food, a must for someone in the group". */
+export function conflictLine(c: Conflict, viewerId: string): string {
+  const whom = c.memberId === viewerId ? 'you' : 'someone in the group'
+  switch (c.kind) {
+    case 'diet': return `no ${c.what} option, a must for ${whom}`
+    case 'allergy': return `${c.what} hard to avoid, a problem for ${whom}`
+    case 'wish': return `no "${c.what}", a must for ${whom}`
+    case 'mood': return `not one of the ${MOOD_WORDS[c.what] ?? c.what}, a must for ${whom}`
+    case 'budget': return `above ${'$'.repeat(Number(c.what))}, a must for ${whom}`
+  }
 }
 
 export interface SharedReasons {

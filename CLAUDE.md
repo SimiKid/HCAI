@@ -31,14 +31,24 @@ All listed features are in scope for the prototype.
 1. Create a profile
    - Questions about the user.
    - Core person information: allergies, diets.
+   - "How strict?": every chosen diet has a Must / Prefer switch (Must by
+     default; Prefer is "vegetarian, but fish is fine"). Allergies show
+     "Must · always". Saved with the profile, so it counts for every trip.
    - The profile belongs to the person and outlives a trip. Profile lists
      "Your trips": the current one and past ones (stay and dates only). "Start
      a new trip" keeps the profile and runs the trip setup again. One active
      trip at a time.
 
 2. Join a group or trip
-   - Three ways in: accept an invitation, type a trip code, or start a new
-     trip.
+   - Step 2, "Start or join a trip", shows two paths as two cards of equal
+     weight. "Join a trip": the invitation ("Join Mia's trip") with "Or type
+     a trip code" underneath. Without an invite link the invitation is
+     labelled "Demo invite", with one line saying it stands in for a friend's
+     link. "Start a trip": you set the stay and dates, then invite friends.
+   - Right after joining or starting, Charles says how it fits together:
+     whoever starts the trip sets stay and dates, everyone tells him their
+     own wishes privately, he combines them into one list, and allergies
+     always come first.
    - Starting a trip is a conversation with Charles ("Your new trip", still
      step 2 of 4): he asks where the group stays (a typed address, street,
      neighbourhood or hotel name anywhere in the city; matches from the data
@@ -60,9 +70,23 @@ All listed features are in scope for the prototype.
      anything typed in their own words ("paella"), one-tap local ideas for the
      trip's city (only dishes at least one place has), and a budget. Only the
      member sees them, editable later in Our trip.
+   - Every picked wish is a row with a Prefer / Must switch; it starts as
+     Prefer and only the member changes it. "Close to where we stay" stays a
+     Prefer (the walking circle is the hard limit). The budget gets the same
+     switch once a price is picked.
    - Setup has four steps. Step 4: "You're all set! Ready to swipe?" with
      "Start swiping" (lands on Swipe) and "Group overview" (lands on Our
      trip).
+   - First visit to each tab: Charles points at its main controls once (the
+     page dims, the control stays lit, his bubble has "n of m", Skip tour and
+     Next / Got it). Swipe: the card, the answers, Cards / List, the table.
+     Restaurants: his sentence, location and radius, who counts, the list.
+     Our trip: wishes, people, invite. Profile: diet and allergies, taste,
+     "Show me around again" (replays every tab's tour). Seen tabs are saved.
+   - Prototype only: on every page load an overlay marked "Prototype setting
+     · not part of the app" asks whether to show the first-time tour ("Show
+     the first-time tour" resets the tours and Charles's Restaurants hint) or
+     to skip it like a returning user. The setup steps always show.
    - The Our trip tab: the trip (stay, dates, people), a map of the stay with
      the places around it, "Just for you", the members and the invite.
 
@@ -73,6 +97,16 @@ All listed features are in scope for the prototype.
    - Three answers: skip, "Don't mind" (middle text button, the card sinks away)
      and like. "Don't mind" takes the card out of the deck but teaches the
      model nothing and is not counted as a swipe.
+   - Every swipe control says in words what it does: "Undo", "Skip" and
+     "Like" under the round buttons, "Details" on the card's info button and
+     "Group ranking" under the little table. Screen-reader labels stay.
+   - "Cards / List" under the header switches how the deck is shown. List is
+     the same places in the same order, 20 at a time, each row with Skip,
+     "Don't mind" and Like; a tap on a row opens its details. Answers from
+     the list are the same swipes with the same learning, and a row leaves
+     the list once answered. A bar at the bottom keeps the feedback line,
+     the "what won you over" question and "Undo last answer" in view. The
+     choice is saved per phone.
    - Each card shows: location, price level (dollar signs), walking time
      from where the group stays, reviews including numbers, vibe tags, one
      sample review quote, and how early to reserve. The second slide
@@ -91,13 +125,14 @@ All listed features are in scope for the prototype.
    - The page is Charles's answer: at the top he says one live sentence about
      the list ("I found 11 places for your whole group, within 15 min of
      Barri Gòtic"; "for 4 of your 5" when someone is left out; "just for
-     you" in Me; "every place, unranked. I stay out of this one" in Browse
-     all), with the Group / Me / Browse all control inside his bubble. A hint
+     you" in Me; "all 37 places within 15 min of Barri Gòtic, with no ranking. I stay out
+     of this one" in All places, plus how many of them do not work for
+     everyone), with the Group / Me / All places control inside his bubble. A hint
      about changing the location shows until it was done once. After a new
      area or radius he looks in at the map for a moment. There is no
      separate count heading.
    - Booking: every place sheet (the bill in Group and Me, the place sheet in
-     Browse all) has "Book a table". It opens a conversation with Charles on
+     All places) has "Book a table". It opens a conversation with Charles on
      top: he asks one thing at a time (how many, which day, what time with
      too-small tables crossed out, whether to mention the group's diets and
      allergies, never names), you tap an answer, and your answers stay in the
@@ -122,10 +157,14 @@ All listed features are in scope for the prototype.
      it back and learns only on "Yes, remember it", then names what got
      stronger in your taste, with Undo. To try it without waiting: every
      booking has "We've been there. Tell Charles how it was".
-   - "Rank for": Group (default), Me, or Browse all. Group is one ranked
+   - Any place can be told about, booked or not: every place sheet (the bill
+     and the All places sheet) has "Been here? Tell Charles", which opens the
+     same conversation ("Been there · You loved it" once answered). Charles
+     still only brings up booked tables by himself.
+   - "Rank for": Group (default), Me, or All places. Group is one ranked
      list for the whole group, all places in one go. Me ranks by the
-     member's own taste alone. Browse all is every place,
-     unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
+     member's own taste alone. All places is every place
+     inside the walking circle, unranked, sorted by Closest, Cheapest, Top rated or A to Z; places
      someone in the group cannot eat at sit greyed at the end, never saying
      whose diet it is.
    - Booking: every place shows how early to reserve ("Walk in", "Book the
@@ -142,7 +181,7 @@ All listed features are in scope for the prototype.
      yet" with Nudge (or Swipe more for yourself) and "Count them anyway".
      When nobody has 8 yet, everyone counts and the list is a shortlist.
    - One map, always shown under the place count, with the list underneath:
-     places (numbered top 15 in Group and Me, plain pins in Browse), the
+     places (numbered top 15 in Group and Me, plain pins in All places), the
      stay (H), your pin (blue pin) and its circle. There is no List / Map
      switch and no separate location line.
    - Default: the stay with a 15 min walking circle. Top left on the map:
@@ -155,8 +194,8 @@ All listed features are in scope for the prototype.
      within 150 m of the hotel it snaps onto it (small vibration where
      supported); a zoom never snaps. "Reset to hotel" goes back to the
      default. Press and hold the map also drops a pin.
-   - Only places inside the circle are listed in Group, Me and Browse all.
-     Walking times, "near" in the ranking and Browse's Closest start from the
+   - Only places inside the circle are listed in Group, Me and All places.
+     Walking times, "near" in the ranking and All places' Closest start from the
      pin. Swipes stay valid: only distances change, the learned weights do
      not. The pin is only on this phone, never changes the group's stay, and
      is cleared on a new trip. The Swipe deck keeps measuring from the stay.
@@ -187,8 +226,12 @@ All listed features are in scope for the prototype.
 
 - Privacy inside the group: each member sees their own reasons. Other
   members' reasons are only counted ("two people prefer cheaper places")
-  unless they chose to share them by name. A place ruled out by a diet or
-  allergy never says whose it was.
+  unless they chose to share them by name. A place ruled out by a Must
+  never says whose it was ("a must for someone in the group").
+- Charles only mentions clashing Musts when they leave the Group or Me list
+  empty. He names the two Musts that no place has together, or the one Must
+  that rules out everything, with "you" or "someone", never a name, and
+  offers "Show the places they removed" and "Walk further".
 - No front-runner until every member at the table has 8 swipes. Before that
   the ranking shows an unordered shortlist of three. A member who has seen
   every place they can eat at is not waited for, so a short deck cannot block
@@ -219,8 +262,18 @@ All listed features are in scope for the prototype.
 - Starting a new trip keeps name, avatar, diet, allergies, settings and
   forgotten tastes. Swipes, private wishes, the pin and the fairness rule
   belong to the trip and start fresh, since the deck is per trip.
-- Must-haves only change the guess for that member (a real swipe still wins)
-  and are never shown to anyone else.
+- Musts and Prefers: every constraint is one or the other, set by the
+  person, never by the app. A Must removes places for the whole group in
+  Group and Me: allergies always, diets unless switched to Prefer, and any
+  wish, mood or budget the member made a Must. A Prefer only moves that
+  member's guess (a matched wish closes half the gap to a perfect score, a
+  missed Prefer diet or a place over a Prefer budget halves it), and a real
+  swipe still wins. The swipe deck only drops places someone cannot eat at
+  (allergies, Must diets), never places a wish rules out. Someone still under
+  8 swipes is ranked without their taste, but their Musts count from the
+  start; leaving someone out at the table drops their Musts too. All places
+  greys only the places someone cannot eat at. Wishes are never shown to
+  anyone else.
 - A visit beats a swipe: "Loved it" or "Not for me" counts three times as
   much as a swipe for that member's taste (only the named part, if one was
   named) and replaces their swipe on that place. "It was fine", "we didn't
@@ -234,6 +287,7 @@ All listed features are in scope for the prototype.
 - A table booked after its own time (possible because the sample trip dates
   can lie in the past) is never treated as a visit by itself.
 - Feedback round 1 and 1b and their decisions: `docs/feedback-round-1.md`.
+- Chat's feedback on the merged prototype and its decisions: `docs/feedback-Chat.md`.
 
 ### Look and feel
 

@@ -1,4 +1,4 @@
-import type { Member, Restaurant } from '../types'
+import type { Diet, Member, Restaurant } from '../types'
 import { CUISINE_LABEL } from './features'
 
 export interface PersonalMatch {
@@ -6,22 +6,24 @@ export interface PersonalMatch {
   text: string
   /** The word on the place that matched, for example "paella" or "seafood". */
   term: string
-  kind: 'must-have' | 'pref'
+  /** True when the member made this wish a Must. */
+  must: boolean
 }
 
 /** What a place means for one member's private trip settings. Only ever shown to that member. */
 export interface PersonalFit {
-  mustHaves: PersonalMatch[]
-  prefs: PersonalMatch[]
+  wishes: PersonalMatch[]
   overBudget: boolean
+  /** Diets this member switched to Prefer that the place does not list. A Must diet never gets here: it removes the place. */
+  dietMisses: Diet[]
 }
 
-/** A matched must-have closes this share of the gap to a perfect score. */
-export const MUST_HAVE_BOOST = 0.5
-/** A matched free-text preference, a softer nudge. */
-export const PREF_BOOST = 0.25
-/** A place above the member's budget keeps this share of its score. */
+/** A matched wish closes this share of the gap to a perfect score. */
+export const WISH_BOOST = 0.5
+/** A place above the member's budget keeps this share of its score (a Prefer budget; a Must budget removes it). */
 export const OVER_BUDGET_FACTOR = 0.5
+/** A place without an option for a diet the member switched to Prefer keeps this share of its score, per diet. */
+export const PREFER_DIET_FACTOR = 0.5
 
 // a word someone types, and the words on a place that count as a match for it
 const RELATED: Record<string, string[]> = {
@@ -104,30 +106,26 @@ export function matchText(r: Restaurant, text: string): string | null {
   return null
 }
 
-// @hcai FAIR-14 Private must-haves in a member's own words ("paella") feed the ranking through a simple keyword match the member can predict
-export function personalFit(r: Restaurant, m: Pick<Member, 'mustHaves' | 'customPrefs' | 'budget'>): PersonalFit {
-  const mustHaves: PersonalMatch[] = []
-  for (const h of m.mustHaves) {
-    const term = matchText(r, h.text)
-    if (term) mustHaves.push({ text: h.text, term, kind: 'must-have' })
-  }
-  const prefs: PersonalMatch[] = []
-  for (const p of m.customPrefs) {
-    const term = matchText(r, p)
-    if (term) prefs.push({ text: p, term, kind: 'pref' })
+// @hcai FAIR-14 Private wishes in a member's own words ("paella") feed the ranking through a simple keyword match the member can predict; a Prefer only moves that member's guess
+export function personalFit(r: Restaurant, m: Pick<Member, 'wishes' | 'budget' | 'diets' | 'preferDiets'>): PersonalFit {
+  const wishes: PersonalMatch[] = []
+  for (const w of m.wishes) {
+    const term = matchText(r, w.text)
+    if (term) wishes.push({ text: w.text, term, must: w.must })
   }
   const overBudget = m.budget ? r.priceLevel > m.budget.maxPriceLevel : false
-  return { mustHaves, prefs, overBudget }
+  const dietMisses = (m.preferDiets ?? []).filter((d) => m.diets.includes(d) && !r.sample.dietOptions.includes(d))
+  return { wishes, overBudget, dietMisses }
 }
 
 /**
- * The member's guess for a place after their must-haves, free-text preferences and budget.
- * Applied to the guess only: a real swipe on the place still beats it.
+ * The member's guess for a place after their wishes, budget and Prefer diets.
+ * Applied to the guess only: a real swipe on the place still beats it. Musts are not here: they remove places, see conflictsFor().
  */
 export function adjustForFit(guess: number, fit: PersonalFit): number {
   let s = guess
-  if (fit.mustHaves.length) s += (1 - s) * MUST_HAVE_BOOST
-  if (fit.prefs.length) s += (1 - s) * PREF_BOOST
+  if (fit.wishes.length) s += (1 - s) * WISH_BOOST
   if (fit.overBudget) s *= OVER_BUDGET_FACTOR
+  for (let i = 0; i < fit.dietMisses.length; i++) s *= PREFER_DIET_FACTOR
   return s
 }

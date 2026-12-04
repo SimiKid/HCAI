@@ -5,13 +5,14 @@ import { useStore, type Group } from '../store'
 import { CUISINE_LABEL, distanceKm } from '../model/features'
 import { VISIT_STRENGTH, confidence } from '../model/learn'
 import { WRONG_LABEL, visitLine } from '../model/visit'
-import { matchLevel, rankWithout, sharedReasons } from '../model/explain'
+import { conflictLine, matchLevel, rankWithout, sharedReasons } from '../model/explain'
 import { swipeOn, type RankInput, type Ranked } from '../model/rank'
 import { LEAD_LABEL } from '../model/booking'
 import { Avatar, count, km, price, swipes } from './Bits'
 import { DataNote, Gallery } from './Gallery'
 import { ChevronIcon, CrownIcon, HeartIcon, XIcon } from './Icons'
 import { useOverlayBeacon } from '../present/beacon'
+import { VisitLink } from './VisitSheet'
 
 interface Props {
   item: Ranked
@@ -22,10 +23,12 @@ interface Props {
   canPin: boolean
   onClose: () => void
   onBook: () => void
+  /** Opens the visit conversation: "Been here? Tell Charles". */
+  onVisited: () => void
 }
 
 /** "The bill": why a place is where it is, itemised per person like a restaurant receipt. */
-export function WhySheet({ item, rank, input, group, party, canPin, onClose, onBook }: Props) {
+export function WhySheet({ item, rank, input, group, party, canPin, onClose, onBook, onVisited }: Props) {
   const { state, set } = useStore()
   const r = item.restaurant
   const x = group.features[r.id]
@@ -75,9 +78,7 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose, onB
             <div className="note stack" style={{ gap: 8 }}>
               <p><span className="strong">Pinned to the top by {pinnedBy?.name ?? 'someone'}.</span> This overrides the group ranking.</p>
               {item.conflicts.length > 0 && (
-                <p>Heads up: {item.conflicts.map((c) => (c.memberId === viewerId
-                  ? (c.kind === 'diet' ? `you need ${c.what} food` : `you are allergic to ${c.what}`)
-                  : (c.kind === 'diet' ? `someone in the group needs ${c.what} food` : `someone in the group is allergic to ${c.what}`))).join(', ')}, and this place may not work for that.</p>
+                <p>Heads up: {[...new Set(item.conflicts.map((c) => conflictLine(c, viewerId)))].join('; ')}. This place may not work for that.</p>
               )}
               {/* @hcai FAIR-03 Anyone in the group can undo a pin with one tap, so the group keeps the last word */}
               <button className="btn slim" style={{ alignSelf: 'flex-start' }} onClick={() => set({ pin: null })}>Unpin</button>
@@ -191,6 +192,8 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose, onB
             </button>
           )}
 
+          {/* after a visit: tell Charles how it was, booked here or not */}
+          <VisitLink restaurantId={r.id} onOpen={onVisited} />
           <DataNote restaurant={r} />
 
           {/* the one action of this sheet stays in reach at the bottom, however long the bill is */}
@@ -213,7 +216,7 @@ export function WhySheet({ item, rank, input, group, party, canPin, onClose, onB
 }
 
 // the viewer's own must-have, preference and budget lines (only they get them) read as one sentence about the place, before their taste
-const OWN_FIT = new Set(['must-have', 'pref', 'budget'])
+const OWN_FIT = new Set(['must-have', 'diet', 'budget'])
 function reasonText(reasons: { feature: string; text: string }[]): string {
   const fit = reasons.filter((q) => OWN_FIT.has(q.feature)).map((q) => q.text)
   const taste = reasons.filter((q) => !OWN_FIT.has(q.feature)).map((q) => q.text)

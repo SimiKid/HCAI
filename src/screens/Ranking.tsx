@@ -4,9 +4,9 @@ import { Charles } from '../components/Charles'
 import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
-import { ownFitReasons, sharedReasons } from '../model/explain'
+import { conflictLine, mustLabel, mustVerb, ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, dayLabel, LEAD_LABEL } from '../model/booking'
-import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
+import { groupPlaces, leftToSwipe, rankGroup, swipeOn, whyEmpty, type GroupRule, type RankInput, type Ranked } from '../model/rank'
 import { Avatar, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
 import { TooEarly } from '../components/FrontRunner'
@@ -21,7 +21,7 @@ import { VisitSheet } from '../components/VisitSheet'
 import { isOver, toAsk, visitLine } from '../model/visit'
 import { distanceKm, featuresOf } from '../model/features'
 import { HereEditor, RadiusPicker, defaultHere, pinLabel } from '../components/HerePicker'
-import { nearHere } from '../model/here'
+import { MAX_WALK, nearHere } from '../model/here'
 import type { State } from '../state'
 import { leadOf } from '../model/booking'
 import { CardsIcon, ChevronIcon, PinIcon } from '../components/Icons'
@@ -87,7 +87,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const dropPin = (p: LatLng) => set({ here: { ...p, label: pinLabel(p, restaurants), walkMin: here.walkMin } })
   // with a pin, only the places inside its circle are listed, ranked or shown on the map
   const nearby = useMemo(() => nearHere(restaurants, here), [restaurants, here])
-  // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (Browse, every place unranked)
+  // @hcai HCAI-02 One control says whose taste orders the list: the group's, only mine, or nobody's (All places, every place in the circle, unranked)
   const [scope, setScope] = useState<'group' | 'mine' | 'browse'>('group')
   const [sort, setSort] = useState<BrowseSort>('near')
   const [excluded, setExcluded] = useState<string[]>([])
@@ -115,8 +115,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
       // @hcai HCAI-02 The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
       pinnedId: scope === 'group' ? state.pin?.restaurantId : null,
       rule: scope === 'group' ? state.rule : 'average',
+      // whoever is still swiping is waited for with their taste, not with their Musts: those count from the start
+      vetoBy: scope === 'mine' ? [actor] : members.filter((m) => !excluded.includes(m.id)),
     }
-  }, [nearby, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nearby, included.map((m) => m.id).join(), excluded.join(), members, weights, features, state.pin, state.rule, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { ranked, blocked } = useMemo(() => rankGroup(input), [input])
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
@@ -126,7 +128,29 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const place = here.atStay ? stay.label : here.label.replace(/^Pin in /, 'your pin in ')
   const where = here.walkMin !== null ? <>within <b>{here.walkMin} min</b> of <b>{place}</b></> : <>around <b>{place}</b></>
   const sentenceKey = [scope, included.length, ranked.length, nearby.length, here.walkMin, place].join('|')
-  const browseOpen = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel).open, [nearby, members, group.hotel])
+  const browse = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel), [nearby, members, group.hotel])
+  // Charles only talks about clashing musts when they leave nothing at all
+  const emptied = scope !== 'browse' && nearby.length > 0 && ranked.length === 0 && blocked.length > 0
+  const why = useMemo(() => (emptied ? whyEmpty(nearby, input.vetoBy ?? input.members) : null), [emptied, nearby, input])
+  const mustsSay = (() => {
+    if (!why) return null
+    const clash = why.clashes.find(([a, b]) => a.memberId === actor.id || b.memberId === actor.id) ?? why.clashes[0]
+    if (clash) {
+      const [a, b] = clash[1].memberId === actor.id ? [clash[1], clash[0]] : clash
+      return a.memberId === actor.id
+        ? <>You {mustVerb(a, true)}, and someone else {mustVerb(b, false)}. No place {where} has both.</>
+        : <>One of you {mustVerb(a, false)}, and another {mustVerb(b, false)}. No place {where} has both.</>
+    }
+    const one = why.alone.find((c) => c.memberId === actor.id) ?? why.alone[0]
+    if (one) return one.memberId === actor.id
+      ? <>Your must, <b>{mustLabel(one)}</b>, rules out every place {where}.</>
+      : <>One must in the group, <b>{mustLabel(one)}</b>, rules out every place {where}.</>
+    return <>Together, your group's musts rule out every place {where}.</>
+  })()
+  const blockedRef = useRef<HTMLDivElement>(null)
+  const showRemoved = () => { setShowBlocked(true); setTimeout(() => blockedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }
+  const walkFurther = () => { if (here.walkMin !== null) { set({ here: { ...here, walkMin: here.walkMin >= MAX_WALK ? null : here.walkMin + 5 } }); peekMap() } }
+  const browseOpen = browse.open
 
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
   const waiting = scope === 'group' ? included.filter((m) => confidence(m.swipes.length).level === 'low' && left(m) > 0) : []
@@ -153,14 +177,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     const parts = [top && `${name(top.m.id)} ${top.r.text}`, low && `${name(low.m.id)} ${low.r.text}`].filter(Boolean)
     return (parts.length ? parts : summary.slice(0, 1)).join(' · ')
   }
-  // the viewer's own must-have, never another member's: ownFitReasons is only ever called with the viewer
+  // the viewer's own matched wish, never another member's: ownFitReasons is only ever called with the viewer
   const mineFor = (item: Ranked): string | undefined => {
     const hit = ownFitReasons(item.restaurant, actor).find((x) => x.feature === 'must-have')
     return hit ? cap(hit.text) : undefined
-  }
-  const blockedWhy = (c: { memberId: string; kind: 'diet' | 'allergy'; what: string }) => {
-    const whom = c.memberId === actor.id ? 'you' : 'someone in the group'
-    return c.kind === 'diet' ? `no ${c.what} option, needed by ${whom}` : `${c.what} hard to avoid, a problem for ${whom}`
   }
 
   const toggleMember = (id: string) => {
@@ -232,7 +252,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           )}
 
           {/* @hcai AMR-01 The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble */}
-          <section className="charles-says" aria-label="Charles explains this list">
+          <section className="charles-says" aria-label="Charles explains this list" data-tour="say">
             <span className="charles-says-face"><Charles size={48} /></span>
             <div className="charles-says-bubble">
               <AnimatePresence mode="wait" initial={false}>
@@ -242,21 +262,31 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                     <>Out in town? <b>Move the map under the pin</b> and I'll show {scope === 'group' ? 'the places that fit your group' : scope === 'mine' ? 'the places that fit you' : 'every place'} around there. The group's stay doesn't change.</>
                   ) : nearby.length === 0 ? (
                     <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
+                  ) : mustsSay ? (
+                    mustsSay
                   ) : scope === 'browse' ? (
-                    <>Here is <b>every place</b> {where}, unranked. I stay out of this one.</>
+                    <>Here are <b>all {nearby.length} {nearby.length === 1 ? 'place' : 'places'}</b> {where}, with no ranking. I stay out of this one.{browse.closed.length > 0 && <> {browse.closed.length} of them don't work for everyone and wait at the end.</>}</>
                   ) : (
                     <>I found <b>{ranked.length} {ranked.length === 1 ? 'place' : 'places'}</b> {scope === 'group' ? (included.length === members.length ? <>for your <b>whole group</b></> : <>for <b>{included.length} of your {members.length}</b></>) : <>just for <b>{actor.id === 'me' ? 'you' : actor.name}</b></>}, {where}.</>
                   )}
                 </motion.p>
               </AnimatePresence>
+              {mustsSay && !editingHere && (
+                <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <button className="btn slim" style={{ background: 'rgba(255, 255, 255, 0.6)', color: '#14261d' }} onClick={showRemoved}>
+                    Show the {blocked.length} {blocked.length === 1 ? 'place' : 'places'} they removed
+                  </button>
+                  {here.walkMin !== null && <button className="btn slim primary" onClick={walkFurther}>Walk further</button>}
+                </div>
+              )}
               {!state.seenRestaurantsTip && !editingHere && <p className="charles-says-hint">Out in town? Move the pin to where you are and I'll look again. Only on your phone.</p>}
               <Segmented label="Suggest for" value={scope} onChange={setScope}
-                options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'Browse all' }]} />
+                options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'All places' }]} />
             </div>
           </section>
 
           {scope === 'group' && (
-            <section className="rk-who" aria-label="Who counts in this ranking">
+            <section className="rk-who" aria-label="Who counts in this ranking" data-tour="who">
               {/* closed by default: one row with the faces and who counts; a tap opens the table */}
               <button type="button" className="rk-who-head" aria-expanded={tableOpen} aria-controls="rk-table" onClick={() => setTableOpen(!tableOpen)}>
                 <span className="rk-faces" aria-hidden="true">
@@ -290,8 +320,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   {waitingNames.length > 0 && (
                     <p className="tiny muted" style={{ textAlign: 'center' }}>
                       {waitingNames.length === 1 && waitingNames[0] === 'you'
-                        ? 'Ranked without you until you have 8 swipes. Tap your grey seat for options.'
-                        : `Ranked without ${listNames(waitingNames)} until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes. Tap a grey seat to nudge.`}
+                        ? 'Ranked without your taste until you have 8 swipes; your musts already count. Tap your grey seat for options.'
+                        : `Ranked without ${listNames(waitingNames)}'s taste until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes; musts already count. Tap a grey seat to nudge.`}
                     </p>
                   )}
                   {nudgeStatus && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{nudgeStatus}</p>}
@@ -330,7 +360,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 {scope === 'browse'
                   ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />
                   : <MapView ranked={ranked} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />}
-                <div className="map-top">
+                <div className="map-top" data-tour="where">
                   <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
                     <PinIcon size={16} />Change location
                   </button>
@@ -365,7 +395,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 <TooEarly waiting={waiting} left={left} />
                 <h2 className="h2" style={{ marginTop: 12 }}>Shortlist so far</h2>
                 <p className="tiny muted" style={{ marginTop: -6 }}>Three places that look promising, in no particular order.</p>
-                <ol className="stack" style={listStyle}>
+                <ol className="stack" style={listStyle} data-tour="list">
                   {shortlist.map((item) => (
                     <RankRow key={item.restaurant.id} rank={0} unranked item={item} whyLine={whyLine(item)} liked={swipeOn(actor, item.restaurant.id) === true}
                       mine={mineFor(item)} onOpen={() => setOpenId(item.restaurant.id)} />
@@ -386,7 +416,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   <Switch checked={state.bookEarly} onChange={(bookEarly) => set({ bookEarly })} label="Book early first" />
                 </div>
                 {!state.bookEarly ? (
-                  <ol className="stack" style={listStyle}>{ranked.map(row)}</ol>
+                  <ol className="stack" style={listStyle} data-tour="list">{ranked.map(row)}</ol>
                 ) : (
                   <>
                     {pinnedRows.length > 0 && <ol className="stack" style={listStyle}>{pinnedRows.map(row)}</ol>}
@@ -401,10 +431,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               </>
             )}
             {blocked.length > 0 && (
-              <div className="card stack" style={{ gap: 8 }}>
+              <div className="card stack" style={{ gap: 8 }} ref={blockedRef}>
                 <button className="row between" style={{ background: 'none', border: 0, padding: 0, minHeight: 44, width: '100%', textAlign: 'left' }}
                   aria-expanded={showBlocked} onClick={() => setShowBlocked(!showBlocked)}>
-                  <span className="strong">{blocked.length} places hidden for diets or allergies</span>
+                  <span className="strong">{blocked.length} {blocked.length === 1 ? 'place' : 'places'} hidden by musts</span>
                   <ChevronIcon size={20} style={{ transform: showBlocked ? 'rotate(90deg)' : undefined }} />
                 </button>
                 {showBlocked && (
@@ -412,7 +442,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                     {blocked.map((b) => (
                       <li key={b.restaurant.id}>
                         <span className="strong">{b.restaurant.displayName}</span>:{' '}
-                        {[...new Set(b.conflicts.map(blockedWhy))].join(', ')}
+                        {[...new Set(b.conflicts.map((c) => conflictLine(c, actor.id)))].join(', ')}
                       </li>
                     ))}
                   </ul>
@@ -431,11 +461,13 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
         {scope === 'browse' && openPlace && (
           <PlaceSheet restaurant={openPlace} distanceKm={distanceKm(group.hotel, openPlace.location)} hotelLabel={group.hotel.label}
             note={swipeOn(actor, openPlace.id) === true ? 'You liked this' : undefined} onClose={() => setOpenId(null)}
-            onBook={() => setBookingId(openPlace.id)} bookLabel={state.bookings[openPlace.id] ? 'Your booking' : 'Book a table'} />
+            onBook={() => setBookingId(openPlace.id)} bookLabel={state.bookings[openPlace.id] ? 'Your booking' : 'Book a table'}
+            onVisited={() => { setVisitId(openPlace.id); setOpenId(null) }} />
         )}
         {scope !== 'browse' && openIndex >= 0 && (
           <WhySheet item={ranked[openIndex]} rank={openIndex + 1} input={input} group={group} party={party}
-            canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)} />
+            canPin={scope === 'group'} onClose={() => setOpenId(null)} onBook={() => setBookingId(ranked[openIndex].restaurant.id)}
+            onVisited={() => { setVisitId(ranked[openIndex].restaurant.id); setOpenId(null) }} />
         )}
         {bookingPlace && (
           <BookingSheet key="booking" restaurant={bookingPlace} members={members} onClose={() => setBookingId(null)}

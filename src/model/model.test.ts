@@ -8,7 +8,7 @@ import { CUISINE_LABEL, distanceKm, featuresOf } from './features'
 import { byLead, LEAD_LABEL, LEADS, leadOf } from './booking'
 import { matchText, personalFit } from './musthave'
 import { confidence, learn, priorWeights, score, tasteProfile, update } from './learn'
-import { conflictsFor, groupPlaces, leftToSwipe, rankGroup, swipeOn, type Ranked } from './rank'
+import { conflictsFor, groupPlaces, leftToSwipe, rankGroup, swipeOn, whyEmpty, type Ranked } from './rank'
 import { matchLevel, ownFitReasons, rankWithout, reasonsFor, sharedReasons, swipeEffect } from './explain'
 import { tableMatch } from './match'
 
@@ -17,7 +17,7 @@ const hotel = { latitude: 41.3833, longitude: 2.1767 }
 const features = Object.fromEntries(restaurants.map((r) => [r.id, featuresOf(r, hotel)]))
 const byType = (t: string) => restaurants.filter((r) => r.primaryType === t)
 const member = (over: Partial<Member>): Member => ({
-  id: 'x', name: 'X', color: '#000', avatar: '', diets: [], allergies: [], tripPrefs: [], customPrefs: [], mustHaves: [], budget: null, swipes: [], muted: [], sharesReasons: false, simulated: false, ...over,
+  id: 'x', name: 'X', color: '#000', avatar: '', diets: [], allergies: [], tripPrefs: [], mustPrefs: [], wishes: [], budget: null, swipes: [], muted: [], sharesReasons: false, simulated: false, ...over,
 })
 
 describe('data', () => {
@@ -384,7 +384,7 @@ describe('private must-haves', () => {
     expect(matchText(byName('Kuyi'), 'the')).toBeNull()
   })
 
-  const me = member({ id: 'me', mustHaves: [{ text: 'paella' }] })
+  const me = member({ id: 'me', wishes: [{ text: 'paella', must: false }] })
   const other = member({ id: 'o' })
   const paella = byName('Morralet')
   const ranked = (ms: Member[]) => rankGroup({ restaurants, members: ms, weights: { me: {}, o: {} }, features }).ranked
@@ -398,21 +398,84 @@ describe('private must-haves', () => {
   })
 
   it('a real skip still beats the must-have', () => {
-    const skipped = member({ id: 'me', mustHaves: [{ text: 'paella' }], swipes: [{ restaurantId: paella.id, liked: false }] })
+    const skipped = member({ id: 'me', wishes: [{ text: 'paella', must: false }], swipes: [{ restaurantId: paella.id, liked: false }] })
     expect(find(ranked([skipped, other]), paella.id).memberScores.me).toBeLessThan(0.15)
   })
 
   it('a place above the budget scores lower for that member', () => {
     const pricey = restaurants.find((r) => r.priceLevel === 4)!
-    const tight = member({ id: 'me', budget: { maxPriceLevel: 2 } })
+    const tight = member({ id: 'me', budget: { maxPriceLevel: 2, must: false } })
     expect(find(ranked([tight, other]), pricey.id).memberScores.me).toBeLessThan(find(ranked([member({ id: 'me' }), other]), pricey.id).memberScores.me)
     expect(personalFit(pricey, tight).overBudget).toBe(true)
   })
 
+  const isIn = (ms: Member[], id: string) => ranked(ms).some((x) => x.restaurant.id === id)
+
+  it('a Must wish removes places without it for the whole group, a Prefer wish only moves them', () => {
+    const pizza = byName('Alain Pizza')
+    expect(isIn([me, other], pizza.id)).toBe(true)
+    const strict = member({ id: 'me', wishes: [{ text: 'paella', must: true }] })
+    expect(isIn([strict, other], pizza.id)).toBe(false)
+    expect(isIn([strict, other], paella.id)).toBe(true)
+    const { blocked } = rankGroup({ restaurants: [pizza], members: [strict, other], weights: { me: {}, o: {} }, features })
+    expect(blocked[0].conflicts).toEqual([{ memberId: 'me', kind: 'wish', what: 'paella' }])
+  })
+
+  it('a diet is a Must unless the member switches it to Prefer, then it only lowers their score', () => {
+    const noVeg = restaurants.find((r) => !r.sample.dietOptions.includes('vegetarian') && r.sample.allergens.length === 0)!
+    const strictVeg = member({ id: 'me', diets: ['vegetarian'] })
+    const softVeg = member({ id: 'me', diets: ['vegetarian'], preferDiets: ['vegetarian'] })
+    expect(isIn([strictVeg, other], noVeg.id)).toBe(false)
+    expect(isIn([softVeg, other], noVeg.id)).toBe(true)
+    expect(find(ranked([softVeg, other]), noVeg.id).memberScores.me).toBeLessThan(find(ranked([member({ id: 'me' }), other]), noVeg.id).memberScores.me)
+  })
+
+  it('an allergy always removes the place', () => {
+    const nutty = restaurants.find((r) => r.sample.allergens.includes('nuts'))!
+    expect(isIn([member({ id: 'me', allergies: ['nuts'] }), other], nutty.id)).toBe(false)
+  })
+
+  it('a Must budget removes pricier places for the group, a Prefer budget keeps them', () => {
+    const pricey = restaurants.find((r) => r.priceLevel === 4 && r.sample.allergens.length === 0)!
+    expect(isIn([member({ id: 'me', budget: { maxPriceLevel: 2, must: true } }), other], pricey.id)).toBe(false)
+    expect(isIn([member({ id: 'me', budget: { maxPriceLevel: 2, must: false } }), other], pricey.id)).toBe(true)
+  })
+
+  it('a Must mood keeps only places with that vibe', () => {
+    const notLocal = restaurants.find((r) => !r.sample.vibes.includes('local'))!
+    expect(isIn([member({ id: 'me', tripPrefs: ['local'], mustPrefs: ['local'] }), other], notLocal.id)).toBe(false)
+  })
+
+  it('a member ranked without their taste (still swiping) keeps their Musts', () => {
+    const nutty = restaurants.find((r) => r.sample.allergens.includes('nuts'))!
+    const waiting = member({ id: 'me', allergies: ['nuts'] })
+    const { ranked: list } = rankGroup({ restaurants: [nutty], members: [other], vetoBy: [other, waiting], weights: { o: {} }, features })
+    expect(list).toHaveLength(0)
+  })
+
+  it('an empty list names two members\' musts that never meet, or one that rules out everything', () => {
+    const pizza = byName('Alain Pizza')
+    const pool = [pizza, paella]
+    const wantsPizza = member({ id: 'me', wishes: [{ text: 'pizza', must: true }] })
+    const wantsPaella = member({ id: 'o', wishes: [{ text: 'paella', must: true }] })
+    expect(rankGroup({ restaurants: pool, members: [wantsPizza, wantsPaella], weights: { me: {}, o: {} }, features }).ranked).toHaveLength(0)
+    const why = whyEmpty(pool, [wantsPizza, wantsPaella])
+    expect(why.alone).toEqual([])
+    expect(why.clashes).toHaveLength(1)
+    expect(why.clashes[0].map((c) => c.what).sort()).toEqual(['paella', 'pizza'])
+    const sushiOnly = member({ id: 'me', wishes: [{ text: 'sushi', must: true }] })
+    expect(whyEmpty(pool, [sushiOnly, other]).alone).toEqual([{ memberId: 'me', kind: 'wish', what: 'sushi' }])
+  })
+
+  it('the swipe deck only drops places someone cannot eat at, never places a wish rules out', () => {
+    const strict = member({ id: 'me', wishes: [{ text: 'paella', must: true }], budget: { maxPriceLevel: 1, must: true } })
+    expect(groupPlaces(restaurants, [strict, other])).toHaveLength(restaurants.length)
+  })
+
   it('the viewer sees their own must-have, never anyone else\'s, even from a member who shares reasons', () => {
-    const sharer = member({ id: 'noah', name: 'Noah', sharesReasons: true, mustHaves: [{ text: 'paella' }] })
-    const quiet = member({ id: 'elif', name: 'Elif', mustHaves: [{ text: 'paella' }] })
-    const viewer = member({ id: 'me', mustHaves: [{ text: 'paella' }] })
+    const sharer = member({ id: 'noah', name: 'Noah', sharesReasons: true, wishes: [{ text: 'paella', must: false }] })
+    const quiet = member({ id: 'elif', name: 'Elif', wishes: [{ text: 'paella', must: false }] })
+    const viewer = member({ id: 'me', wishes: [{ text: 'paella', must: false }] })
     const w = { me: {}, noah: { 'cuisine:spanish': 2 }, elif: { 'cuisine:spanish': 2 } }
     const asViewer = sharedReasons([viewer, sharer, quiet], w, features[paella.id], 'me', paella)
     expect(asViewer.named.find((n) => n.member.id === 'me')!.reasons[0].text).toContain('you wanted')
@@ -449,22 +512,34 @@ describe('saved state', () => {
     }
     const s = migrateState(old)
     expect(s.trip.stay).toEqual({ kind: 'area', id: 'born' })
-    expect(s.personal.me).toEqual({ prefs: ['local'], customPrefs: [], mustHaves: [], budget: { maxPriceLevel: 2 } })
+    expect(s.personal.me).toEqual({ prefs: ['local'], mustPrefs: [], wishes: [], budget: { maxPriceLevel: 2, must: false } })
     expect(s.muted.me).toEqual(['vibe:posh', 'near'])
     expect('when' in s).toBe(false)
     expect('seenDashboard' in s).toBe(false)
     expect(s.bookEarly).toBe(false)
+    expect(s.swipeView).toBe('cards')
     expect(s.pastTrips).toEqual([])
     expect(s.rule).toBe('least-misery')
     expect(s.swipes.me).toHaveLength(1)
     expect(s.v).toBe(STATE_VERSION)
   })
 
+  it('v5 must-haves and own preferences come back as Prefer wishes', () => {
+    const v5 = { ...initialState, v: 5, diets: ['vegan'], preferDiets: ['halal'], personal: { me: { prefs: ['near'], mustPrefs: ['near'], customPrefs: ['cosy'], mustHaves: [{ text: 'paella' }, { text: 'Cosy' }], budget: { maxPriceLevel: 3 } } } }
+    const s = migrateState(JSON.parse(JSON.stringify(v5)))
+    expect(s.personal.me).toEqual({ prefs: ['near'], mustPrefs: [], wishes: [{ text: 'paella', must: false }, { text: 'Cosy', must: false }], budget: { maxPriceLevel: 3, must: false } })
+    // a Prefer diet the member does not have is dropped
+    expect(s.preferDiets).toEqual([])
+    expect(migrateState({ ...v5, tourSeen: ['swipe', 'nope'] }).tourSeen).toEqual(['swipe'])
+    expect(s.v).toBe(STATE_VERSION)
+  })
+
   it('survives garbage and keeps a current state as it is', () => {
     expect(migrateState('nonsense')).toEqual(initialState)
+    expect(migrateState({ swipeView: 'grid' }).swipeView).toBe('cards')
     expect(migrateState({ stage: 42, trip: null, when: 'never', night: 7, pastTrips: 'x' }).stage).toBe('welcome')
     const custom = {
-      ...initialState, bookEarly: true,
+      ...initialState, bookEarly: true, swipeView: 'list' as const,
       trip: { ...initialState.trip, stay: { kind: 'custom' as const, label: 'Hostel', latitude: 41.39, longitude: 2.17 } },
       pastTrips: [{ code: 'BCN-OLD1', stay: { kind: 'area' as const, id: 'born' }, from: '2026-05-01', to: '2026-05-03' }],
     }
@@ -485,7 +560,7 @@ describe('saved state', () => {
     const before = {
       ...initialState, stage: 'app' as const, name: 'Ana', diets: ['vegan' as const], avatar: 'pizza', share: { me: true }, muted: { me: ['near'] },
       trip: { code: 'BCN-AAAA', role: 'owner' as const, stay: { kind: 'area' as const, id: 'born' }, from: '2026-11-20', to: '2026-11-23' },
-      personal: { me: { prefs: ['local' as const], customPrefs: [], mustHaves: [{ text: 'paella' }], budget: null } },
+      personal: { me: { prefs: ['local' as const], mustPrefs: [], wishes: [{ text: 'paella', must: false }], budget: null } },
       swipes: { me: [{ restaurantId: 'x', liked: true }] }, pin: { restaurantId: 'x', by: 'me' }, rule: 'least-misery' as const,
     }
     const s = { ...before, ...startNewTrip(before) }

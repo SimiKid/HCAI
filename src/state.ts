@@ -1,11 +1,11 @@
-import type { Allergy, Budget, Diet, Here, MustHave, PersonalTrip, Stay, Swipe, TripPref } from './types'
+import type { Allergy, Budget, Diet, Here, PersonalTrip, Stay, Swipe, TripPref, Wish } from './types'
 import type { GroupRule } from './model/rank'
 import type { Booking } from './model/booking'
 import { BECAUSES, RATINGS, WRONGS, type Visit } from './model/visit'
 import { DEFAULT_WALK, MAX_WALK, MIN_WALK } from './model/here'
 
 /** Shared by the whole group. Whoever starts the trip sets it, people who join get it filled in. */
-// @hcai MM-01 The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and must-haves live with the trip, so nobody mistakes their own wishes for group settings
+// @hcai MM-01 The profile holds the person (name, diet, allergies), each trip holds its shared stay and dates set once by its starter, and every member's private mood and wishes (each a Must or a Prefer) live with the trip, so nobody mistakes their own wishes for group settings
 export interface TripState {
   code: string
   /** 'owner' when this person started the trip, 'guest' when they joined by invite or code. */
@@ -30,6 +30,8 @@ export interface State {
   name: string
   avatar: string
   diets: Diet[]
+  /** Diets switched to Prefer. The others are Musts. Part of the profile, so it counts for every trip. */
+  preferDiets: Diet[]
   allergies: Allergy[]
   /** Diets and allergies in the member's own words ('kosher', 'sesame'). Places do not list them, so they cannot hide places. */
   customDiets: string[]
@@ -41,6 +43,8 @@ export interface State {
   personal: Record<string, PersonalTrip>
   /** "Book early first": the ranking is grouped by how early a place has to be reserved. */
   bookEarly: boolean
+  /** How Swipe shows the places: one card at a time, or a list with like, don't mind and skip on each row. Saved per phone. */
+  swipeView: 'cards' | 'list'
   /** Swipes made in this app, by member id. Simulated members also have seeded swipes. */
   swipes: Record<string, Swipe[]>
   muted: Record<string, string[]>
@@ -53,6 +57,8 @@ export interface State {
   visits: Record<string, Visit>
   /** True once Charles's explanation on Restaurants was closed with "Got it". He then waits in the corner. */
   seenRestaurantsTip: boolean
+  /** Tabs where Charles already showed the main controls once ('swipe', 'ranking', 'trip', 'profile'). */
+  tourSeen: string[]
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -62,9 +68,12 @@ export interface State {
   actingAs: string
 }
 
-export const STATE_VERSION = 5
+/** The tabs that have a first-visit tour. */
+export const TOUR_TABS = ['swipe', 'ranking', 'trip', 'profile']
 
-export const EMPTY_PERSONAL: PersonalTrip = { prefs: [], customPrefs: [], mustHaves: [], budget: null }
+export const STATE_VERSION = 6
+
+export const EMPTY_PERSONAL: PersonalTrip = { prefs: [], mustPrefs: [], wishes: [], budget: null }
 
 export const initialState: State = {
   v: STATE_VERSION,
@@ -72,6 +81,7 @@ export const initialState: State = {
   name: '',
   avatar: '',
   diets: [],
+  preferDiets: [],
   allergies: [],
   customDiets: [],
   customAllergies: [],
@@ -79,6 +89,7 @@ export const initialState: State = {
   pastTrips: [],
   personal: {},
   bookEarly: false,
+  swipeView: 'cards',
   swipes: {},
   muted: {},
   pin: null,
@@ -86,6 +97,7 @@ export const initialState: State = {
   bookings: {},
   visits: {},
   seenRestaurantsTip: false,
+  tourSeen: [],
   showPopularWith: false,
   share: {},
   rule: 'average',
@@ -124,15 +136,24 @@ function migratePersonal(raw: unknown): PersonalTrip {
   const prefs = strings(raw.prefs)
   const b = isObj(raw.budget) ? Number(raw.budget.maxPriceLevel) : NaN
   // v2 had "Keep it cheap" as a trip preference, now it is a personal budget
+  const budgetMust = isObj(raw.budget) && raw.budget.must === true
   const budget: Budget | null =
-    b >= 1 && b <= 4 ? { maxPriceLevel: b as Budget['maxPriceLevel'] } : prefs.includes('budget') ? { maxPriceLevel: 2 } : null
+    b >= 1 && b <= 4 ? { maxPriceLevel: b as Budget['maxPriceLevel'], must: budgetMust } : prefs.includes('budget') ? { maxPriceLevel: 2, must: false } : null
+  // "Top rated" is gone: ratings are on every card
+  const moods = prefs.filter((p): p is TripPref => (MOODS as string[]).includes(p))
+  // up to v5 typed wishes were "must-haves" and "own preferences" that only moved the score: they come back as Prefer
+  const wishes: Wish[] = []
+  const add = (text: string, must: boolean) => {
+    if (text.trim() && !wishes.some((w) => w.text.toLowerCase() === text.toLowerCase())) wishes.push({ text, must })
+  }
+  for (const w of Array.isArray(raw.wishes) ? raw.wishes : []) if (isObj(w) && typeof w.text === 'string') add(w.text, w.must === true)
+  for (const h of Array.isArray(raw.mustHaves) ? raw.mustHaves : []) if (isObj(h) && typeof h.text === 'string') add(h.text, false)
+  for (const t of strings(raw.customPrefs)) add(t, false)
   return {
-    // "Top rated" is gone: ratings are on every card
-    prefs: prefs.filter((p): p is TripPref => (MOODS as string[]).includes(p)),
-    customPrefs: strings(raw.customPrefs),
-    mustHaves: Array.isArray(raw.mustHaves)
-      ? raw.mustHaves.filter((h): h is MustHave => isObj(h) && typeof h.text === 'string').map((h) => ({ text: h.text }))
-      : [],
+    prefs: moods,
+    // 'near' is never a Must: the walking circle is already the hard limit for distance
+    mustPrefs: strings(raw.mustPrefs).filter((p): p is TripPref => moods.includes(p as TripPref) && p !== 'near'),
+    wishes,
     budget,
   }
 }
@@ -180,6 +201,7 @@ export function migrateState(raw: unknown): State {
     name: typeof s.name === 'string' ? s.name : '',
     avatar: typeof s.avatar === 'string' ? s.avatar : '',
     diets: Array.isArray(s.diets) ? s.diets : [],
+    preferDiets: Array.isArray(s.preferDiets) ? s.preferDiets.filter((d) => Array.isArray(s.diets) && s.diets.includes(d)) : [],
     allergies: Array.isArray(s.allergies) ? s.allergies : [],
     customDiets: strings(s.customDiets),
     customAllergies: strings(s.customAllergies),
@@ -187,6 +209,7 @@ export function migrateState(raw: unknown): State {
     pastTrips,
     personal,
     bookEarly: s.bookEarly === true,
+    swipeView: s.swipeView === 'list' ? 'list' : 'cards',
     swipes: isObj(s.swipes) ? s.swipes : {},
     muted,
     pin: isObj(s.pin) ? s.pin : null,
@@ -197,6 +220,7 @@ export function migrateState(raw: unknown): State {
     bookings: isObj(s.bookings) ? (s.bookings as Record<string, Booking>) : {},
     visits: migrateVisits(raw.visits),
     seenRestaurantsTip: s.seenRestaurantsTip === true,
+    tourSeen: strings(s.tourSeen).filter((t) => TOUR_TABS.includes(t)),
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',

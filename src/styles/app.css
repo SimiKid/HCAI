@@ -267,7 +267,7 @@ h1, h2, h3, p { margin: 0; }
 .tap { position: absolute; top: 0; bottom: 38%; width: 50%; background: none; border: 0; padding: 0; }
 .tap.prev { left: 0; }
 .tap.next { right: 0; }
-.more-btn { position: absolute; right: 14px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.94); color: #15141a; display: grid; place-items: center; }
+.more-btn { position: absolute; right: 14px; bottom: 16px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.94); color: #15141a; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.875rem; font-weight: 600; }
 .gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery figure { margin: 0; flex: none; width: 82%; scroll-snap-align: center; position: relative; }
@@ -323,10 +323,26 @@ h1, h2, h3, p { margin: 0; }
 .round { transition: transform 100ms ease-out; }
 .round:active:not(:disabled) { transform: scale(0.94); }
 .round:disabled { opacity: 0.4; }
+/* a swipe button: the circle with its word underneath. Every caption slot has the same height, so the circles stay centred on one line */
+.swipe-act { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; }
+.swipe-cap { display: block; height: 1rem; font-size: 0.75rem; font-weight: 600; line-height: 1rem; color: var(--ink-2); }
+.swipe-act:active:not(:disabled) .round { transform: scale(0.94); }
+.swipe-act:disabled { opacity: 0.4; }
+/* under the little table: where a tap leads */
+.table-cap { display: block; margin-top: 2px; font-size: 0.6875rem; font-weight: 600; color: var(--ink-2); text-align: center; }
 .conf { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 600; }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
 .dots i.on { background: var(--lav); }
+/* Swipe as a list: the same answers on every row */
+.seg-sm .seg { padding: 3px; }
+.seg-sm .seg button { min-height: 32px; padding: 0 14px; font-size: 0.8125rem; }
+.swipe-row { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-card); background: var(--surface); }
+.swipe-row-main { display: flex; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; }
+.swipe-row-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.swipe-row-acts .btn.slim { width: 100%; padding: 0 8px; gap: 6px; background: var(--bg); }
+.swipe-row-acts .btn.slim.primary { background: var(--crimson); }
+.list-bar { position: sticky; bottom: -24px; margin: 12px -20px -24px; padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); border-top: 1px solid var(--line, rgba(0,0,0,0.08)); }
 .feedback { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.875rem; color: var(--ink-2); }
 
 /* ranking */
@@ -580,3 +596,20 @@ h1, h2, h3, p { margin: 0; }
 /* two answers side by side: the secondary one is as wide as its words, the main one takes the rest and stays on one line */
 .chat-actions.row.tight .btn:not(.primary) { width: auto; flex: none; padding: 0 16px; }
 .chat-actions.row.tight .btn.primary { flex: 1; white-space: nowrap; }
+
+/* Charles's first-visit tour: the page dims, one control stays lit, his bubble sits next to it */
+.tour { position: absolute; inset: 0; z-index: 1100; }
+.tour-hole { position: absolute; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(12, 22, 17, 0.6); transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s; pointer-events: none; }
+.tour-dim { position: absolute; inset: 0; background: rgba(12, 22, 17, 0.6); }
+.tour-bubble {
+  position: absolute; left: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 14px 12px; border-radius: 20px; background: #e6f4ec; color: #14261d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.tour-bubble p { font-size: 0.9375rem; line-height: 1.4; }
+.tour-face { flex: none; }
+
+/* prototype-only question on launch, set apart from the app's own look */
+.meta-start { position: absolute; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 20px; background: rgba(20, 20, 30, 0.7); }
+.meta-card { gap: 12px; width: 100%; padding: 20px; border-radius: 20px; background: var(--bg); border: 2px dashed var(--lav); text-align: center; }
+.meta-tag { align-self: center; padding: 4px 10px; border-radius: var(--r-pill); background: var(--lav-soft); color: var(--lav-ink); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.meta-face { align-self: center; }

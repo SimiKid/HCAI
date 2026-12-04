@@ -158,7 +158,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
         )}
       </div>
       <button className="more-btn" aria-label={`More about ${r.displayName}`} onClick={() => { if (!dragged.current) onMore() }}>
-        <InfoIcon size={24} />
+        <InfoIcon size={20} /><span aria-hidden="true">Details</span>
       </button>
     </motion.div>
   )

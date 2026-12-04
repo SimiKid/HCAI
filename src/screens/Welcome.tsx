@@ -9,7 +9,7 @@ import '../styles/setup.css'
 // the cast on the welcome screen: five characters around one table
 const CAST: Member[] = ['tomato+crown', 'avocado+headphones', 'pizza+shades', 'egg+beret', 'olive+moustache'].map((avatar, i) => ({
   id: `cast-${i}`, name: avatar, color: '#ffffff', avatar,
-  diets: [], allergies: [], tripPrefs: [], customPrefs: [], mustHaves: [], budget: null, swipes: [], muted: [], sharesReasons: false, simulated: true,
+  diets: [], allergies: [], tripPrefs: [], mustPrefs: [], wishes: [], budget: null, swipes: [], muted: [], sharesReasons: false, simulated: true,
 }))
 
 // who "likes" each dish as it lands on the table, so the hearts change with the plate

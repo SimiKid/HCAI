@@ -7,7 +7,7 @@ import { visitLine } from '../model/visit'
 import { featureLabel } from '../model/features'
 import { motion } from 'framer-motion'
 import { ACCESSORIES, CHARACTERS, FoodAvatar, avatarId, avatarParts } from '../components/FoodAvatar'
-import { Avatar, BackButton, StepBar, Switch, swipes, tripDates } from '../components/Bits'
+import { Avatar, BackButton, MustPrefer, StepBar, Switch, swipes, tripDates } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { CharlesFloat } from '../components/Charles'
 import { ConfidenceDots } from '../components/ConfidenceDots'
@@ -163,14 +163,35 @@ function PersonFields() {
           onChange={(e) => set({ name: e.target.value })} />
       </div>
       <PickGrid label="Diet" addLabel="Add a diet" placeholder="e.g. kosher" options={DIETS} aliases={DIET_ALIASES}
-        selected={state.diets} onChange={(diets) => set({ diets })}
+        selected={state.diets} onChange={(diets) => set((s) => ({ diets, preferDiets: s.preferDiets.filter((d) => diets.includes(d)) }))}
         custom={state.customDiets} onCustom={(customDiets) => set({ customDiets })} />
       <PickGrid label="Allergies" addLabel="Add an allergy" placeholder="e.g. sesame" options={ALLERGIES} aliases={ALLERGY_ALIASES}
         selected={state.allergies} onChange={(allergies) => set({ allergies })}
         custom={state.customAllergies} onCustom={(customAllergies) => set({ customAllergies })} />
+      {state.diets.length + state.allergies.length > 0 && (
+        <div className="field">
+          <span className="label">How strict?</span>
+          <ul className="strict-list">
+            {state.diets.map((d) => {
+              const label = DIETS.find((x) => x.value === d)?.label ?? d
+              return (
+                <li key={d}>
+                  <span className="grow">{label}</span>
+                  <MustPrefer must={!state.preferDiets.includes(d)} label={label}
+                    onChange={(must) => set((s) => ({ preferDiets: must ? s.preferDiets.filter((x) => x !== d) : [...s.preferDiets, d] }))} />
+                </li>
+              )
+            })}
+            {state.allergies.map((a) => {
+              const label = ALLERGIES.find((x) => x.value === a)?.label ?? a
+              return <li key={a}><span className="grow">{label}</span><MustPrefer must locked label={label} /></li>
+            })}
+          </ul>
+        </div>
+      )}
       <p className="note">
-        These hide places you cannot eat at, for the whole group. The group sees that a place is
-        ruled out, never by whom.
+        A <b>Must</b> hides places that don't have it, for the whole group. A <b>Prefer</b> ("vegetarian, but fish is fine")
+        only moves those places down for you. Allergies are always a Must. The group sees that a place is ruled out, never by whom.
       </p>
     </>
   )
@@ -230,7 +251,7 @@ export function ProfileScreen() {
         </div>
 
         {/* one summary row, and the full form only while editing */}
-        <section className="stack" aria-label="About you">
+        <section className="stack" aria-label="About you" data-tour="you">
           <h2 className="h2">About you</h2>
           <div className="card row" style={{ alignItems: 'flex-start' }}>
             <Avatar member={{ name: state.name || 'You', color: '#E0144C', avatar: state.avatar }} />
@@ -239,7 +260,7 @@ export function ProfileScreen() {
               {state.diets.length + state.allergies.length + state.customDiets.length + state.customAllergies.length === 0
                 ? <p className="small muted">No diet or allergies</p>
                 : <ul className="pref-chips" aria-label="Your diet and allergies" style={{ marginTop: 8 }}>
-                    {[...state.diets, ...state.customDiets, ...[...state.allergies, ...state.customAllergies].map((a) => `no ${a}`)].map((t) => (
+                    {[...state.diets.map((d) => (state.preferDiets.includes(d) ? `${d} · prefer` : d)), ...state.customDiets, ...[...state.allergies, ...state.customAllergies].map((a) => `no ${a}`)].map((t) => (
                       <li key={t} className="pref-chip">{t[0].toUpperCase() + t.slice(1)}</li>
                     ))}
                   </ul>}
@@ -250,7 +271,7 @@ export function ProfileScreen() {
         </section>
 
         {/* @hcai MM-03 The app's picture of the member is on screen as chips, and each chip can be removed */}
-        <section className="card stack" aria-labelledby="taste-h">
+        <section className="card stack" aria-labelledby="taste-h" data-tour="taste">
           <div className="row between">
             <h2 className="h2" id="taste-h">What the app thinks {actor.id === 'me' ? 'you like' : `${actor.name} likes`}</h2>
           </div>
@@ -357,6 +378,13 @@ export function ProfileScreen() {
               <p className="small muted">On: they show next to your name. Off: they are only counted.</p>
             </div>
             <Switch checked={actor.sharesReasons} onChange={(v) => set((s) => ({ share: { ...s.share, [actor.id]: v } }))} label="Show my reasons to the group" />
+          </div>
+          <div className="toggle-row" data-tour="again">
+            <div className="grow">
+              <p className="strong">Show me around again</p>
+              <p className="small muted">Charles points out each tab's main controls once more.</p>
+            </div>
+            <button type="button" className="btn slim" onClick={() => set({ tourSeen: [], seenRestaurantsTip: false })}>Start</button>
           </div>
         </section>
 

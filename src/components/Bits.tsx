@@ -115,6 +115,21 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /** "Mia", "Mia and Noah", "Mia, Jonas and Noah". */
+// @hcai HOR-07 How strict a constraint is, is the person's call, never the app's: a wrong Must would empty the group's list, so the app never guesses it
+/**
+ * Must or Prefer for one constraint, as two small buttons. Prefer moves matching places for this person only,
+ * Must removes the others for the whole group. `locked` shows a Must that cannot be changed (allergies).
+ */
+export function MustPrefer({ must, onChange, label, locked }: { must: boolean; onChange?: (must: boolean) => void; label: string; locked?: boolean }) {
+  if (locked) return <span className="mp-locked" aria-label={`${label}: always a must`}>Must · always</span>
+  return (
+    <span className="mp" role="group" aria-label={`How strict: ${label}`}>
+      <button type="button" aria-pressed={!must} onClick={() => onChange?.(false)}>Prefer</button>
+      <button type="button" aria-pressed={must} className="must" onClick={() => onChange?.(true)}>Must</button>
+    </span>
+  )
+}
+
 export const listNames = (names: string[]) =>
   names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 
