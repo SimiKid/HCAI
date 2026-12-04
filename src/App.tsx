@@ -13,7 +13,9 @@ import { SwipeScreen } from './screens/Swipe'
 import { RankingScreen } from './screens/Ranking'
 import { TripScreen } from './screens/Trip'
 import { ProfileScreen } from './screens/Profile'
-import type { State } from './state'
+import { TOUR_TABS, type State } from './state'
+import { Tour } from './components/Tour'
+import { MetaStart } from './components/MetaStart'
 import { useScreenBeacon, type ScreenId } from './present/beacon'
 import './styles/dashboard-swipe.css'
 
@@ -41,31 +43,52 @@ export function App() {
 function Shell() {
   const { state, set } = useStore()
   const [tab, setTab] = useState<Tab>('swipe')
+  // prototype only: asked on every page load, kept in memory, so a reload asks again
+  const [metaAsked, setMetaAsked] = useState(false)
+  const chooseTour = (tour: boolean) => {
+    set(tour ? { tourSeen: [], seenRestaurantsTip: false } : { tourSeen: [...TOUR_TABS], seenRestaurantsTip: true })
+    setMetaAsked(true)
+  }
+  const meta = !metaAsked && <MetaStart onChoose={chooseTour} />
   // the last setup step lets the member choose where to land: the trip overview or the swipe deck
   const finishSetup = (to: Tab) => {
     setTab(to)
     set({ stage: 'app' })
   }
   useScreenBeacon(state.stage === 'app' ? TAB_SCREEN[tab] : SETUP_SCREEN[state.stage])
-  if (state.stage === 'welcome') return <div className="phone"><Welcome /></div>
-  // Charles introduces each part right before it: himself and the profile, then the trip, then swiping, ranking and booking
-  if (state.stage === 'intro') return <div className="phone"><Intro key="me" part="me" /></div>
-  if (state.stage === 'intro-trip') return <div className="phone"><Intro key="trip" part="trip" /></div>
-  if (state.stage === 'intro-wishes') return <div className="phone"><Intro key="wishes" part="wishes" /></div>
-  if (state.stage === 'intro-app') return <div className="phone"><Intro key="app" part="app" /></div>
-  if (state.stage === 'profile') return <div className="phone"><ProfileSetup /></div>
-  if (state.stage === 'trip') return <div className="phone"><TripEntry /></div>
-  // one conversation for both: Charles asks where and when ('create'), then hands over the code and the invite ('invite')
-  if (state.stage === 'create' || state.stage === 'invite') return <div className="phone"><CreateTrip /></div>
-  if (state.stage === 'details') return <div className="phone"><TripDetails /></div>
-  if (state.stage === 'ready') return <div className="phone"><ReadyStep onDone={finishSetup} /></div>
+  const page = <Stage tab={tab} setTab={setTab} finishSetup={finishSetup} />
   return (
     <div className="phone">
+      {page}
+      {state.stage === 'app' && metaAsked && !state.tourSeen.includes(tab) && (
+        <Tour key={tab} tab={tab} onDone={() => set((s) => ({ tourSeen: [...new Set([...s.tourSeen, tab])] }))} />
+      )}
+      {meta}
+    </div>
+  )
+}
+
+function Stage({ tab, setTab, finishSetup }: { tab: Tab; setTab: (t: Tab) => void; finishSetup: (to: Tab) => void }) {
+  const { state } = useStore()
+  if (state.stage === 'welcome') return <Welcome />
+  // Charles introduces each part right before it: himself and the profile, then the trip, then swiping, ranking and booking
+  if (state.stage === 'intro') return <Intro key="me" part="me" />
+  if (state.stage === 'intro-trip') return <Intro key="trip" part="trip" />
+  if (state.stage === 'intro-wishes') return <Intro key="wishes" part="wishes" />
+  if (state.stage === 'intro-app') return <Intro key="app" part="app" />
+  if (state.stage === 'profile') return <ProfileSetup />
+  if (state.stage === 'trip') return <TripEntry />
+  // one conversation for both: Charles asks where and when ('create'), then hands over the code and the invite ('invite')
+  if (state.stage === 'create' || state.stage === 'invite') return <CreateTrip />
+  if (state.stage === 'details') return <TripDetails />
+  if (state.stage === 'ready') return <ReadyStep onDone={finishSetup} />
+  return (
+    <>
       {tab === 'swipe' && <SwipeScreen goToRanking={() => setTab('ranking')} />}
       {tab === 'ranking' && <RankingScreen goToSwipe={() => setTab('swipe')} />}
       {tab === 'trip' && <TripScreen />}
       {tab === 'profile' && <ProfileScreen />}
       <TabBar tab={tab} onChange={setTab} />
-    </div>
+    </>
   )
 }

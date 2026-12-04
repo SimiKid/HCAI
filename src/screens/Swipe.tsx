@@ -170,13 +170,13 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
           </div>
           {/* @hcai DM-11 Swiping is optional: the same places can be answered in a plain list, with like, don't mind and skip as buttons on each row and the same learning */}
           {deck.length > 0 && (
-            <div className="seg-sm">
+            <div className="seg-sm" data-tour="view">
               <Segmented label="Show places as" value={view} onChange={(swipeView) => set({ swipeView })}
                 options={[{ value: 'cards', label: 'Cards' }, { value: 'list', label: 'List' }]} />
             </div>
           )}
         </div>
-        <button className="table-btn" onClick={goToRanking} aria-label={`Your table of ${members.length}. See the group ranking`}>
+        <button className="table-btn" data-tour="table" onClick={goToRanking} aria-label={`Your table of ${members.length}. See the group ranking`}>
           <GroupTable members={members} size={108} seat={26} />
           <span className="table-cap" aria-hidden="true">Group ranking</span>
           <AnimatePresence>
@@ -193,7 +193,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
 
       {current && view === 'list' ? (
         <>
-          <SwipeList places={todo} from={hotel} onDecide={decideOn} onOpen={setMoreId} />
+          <div data-tour="deck"><SwipeList places={todo} from={hotel} onDecide={decideOn} onOpen={setMoreId} /></div>
           {/* stays in view while the rows move up: what the last answer changed, the why question, and Undo */}
           <div className="list-bar">
             {talk}
@@ -202,7 +202,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
         </>
       ) : current ? (
         <>
-          <div className="deck">
+          <div className="deck" data-tour="deck">
             {/* Charles looks in from the side with a short word, then goes again */}
             <AnimatePresence>
               {peek && (
@@ -231,7 +231,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
             />
           </div>
           {talk}
-          <div className="swipe-actions">
+          <div className="swipe-actions" data-tour="answers">
             {/* every button says in words what it does; the caption is part of the button, so it is also tappable */}
             <button className="swipe-act" onClick={undo} disabled={mine.length === 0} aria-label="Undo last swipe">
               <span className="round md"><UndoIcon size={22} /></span><span className="swipe-cap" aria-hidden="true">Undo</span>

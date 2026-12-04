@@ -21,7 +21,7 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-37 of 117 principles applied, 52 tags in the code.
+38 of 117 principles applied, 53 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
@@ -92,6 +92,10 @@ analysis finding it answers. Edit this section by hand.
 - `src/data/places.ts:30` A typed address is looked up on the phone, in the streets and neighbourhoods of the fixed data set: nothing typed is sent to a geocoding service, and the pin on the map shows exactly which point is used
 
 ### Errors and AI failure modes (L04 p.28 to 64)
+
+#### ERR-01 Feedforward and feedback across the seven stages of action
+
+- `src/components/Tour.tsx:11` On the first visit to each tab Charles points at its main controls once and says what each does before it is used; Next and Skip keep the pace with the person
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
@@ -217,7 +221,6 @@ analysis finding it answers. Edit this section by hand.
 - MM-02 Mental models are incomplete and sticky
 - MM-05 Design for overlooked user groups
 - MM-06 Encourage safe experimentation, do not learn from first use
-- ERR-01 Feedforward and feedback across the seven stages of action
 - ERR-02 Slips vs. mistakes
 - ERR-03 Consistency enables habituation
 - ERR-05 Correcting the AI must cost no more than not using it

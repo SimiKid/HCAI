@@ -57,6 +57,8 @@ export interface State {
   visits: Record<string, Visit>
   /** True once Charles's explanation on Restaurants was closed with "Got it". He then waits in the corner. */
   seenRestaurantsTip: boolean
+  /** Tabs where Charles already showed the main controls once ('swipe', 'ranking', 'trip', 'profile'). */
+  tourSeen: string[]
   showPopularWith: boolean
   /** Members who let the group see their reasons by name. Missing means the member's default. */
   share: Record<string, boolean>
@@ -65,6 +67,9 @@ export interface State {
   /** Demo only: swipe and pin as another group member. */
   actingAs: string
 }
+
+/** The tabs that have a first-visit tour. */
+export const TOUR_TABS = ['swipe', 'ranking', 'trip', 'profile']
 
 export const STATE_VERSION = 6
 
@@ -92,6 +97,7 @@ export const initialState: State = {
   bookings: {},
   visits: {},
   seenRestaurantsTip: false,
+  tourSeen: [],
   showPopularWith: false,
   share: {},
   rule: 'average',
@@ -214,6 +220,7 @@ export function migrateState(raw: unknown): State {
     bookings: isObj(s.bookings) ? (s.bookings as Record<string, Booking>) : {},
     visits: migrateVisits(raw.visits),
     seenRestaurantsTip: s.seenRestaurantsTip === true,
+    tourSeen: strings(s.tourSeen).filter((t) => TOUR_TABS.includes(t)),
     showPopularWith: s.showPopularWith === true,
     share: isObj(s.share) ? s.share : {},
     rule: s.rule === 'least-misery' ? 'least-misery' : 'average',

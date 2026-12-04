@@ -251,7 +251,7 @@ export function ProfileScreen() {
         </div>
 
         {/* one summary row, and the full form only while editing */}
-        <section className="stack" aria-label="About you">
+        <section className="stack" aria-label="About you" data-tour="you">
           <h2 className="h2">About you</h2>
           <div className="card row" style={{ alignItems: 'flex-start' }}>
             <Avatar member={{ name: state.name || 'You', color: '#E0144C', avatar: state.avatar }} />
@@ -271,7 +271,7 @@ export function ProfileScreen() {
         </section>
 
         {/* @hcai MM-03 The app's picture of the member is on screen as chips, and each chip can be removed */}
-        <section className="card stack" aria-labelledby="taste-h">
+        <section className="card stack" aria-labelledby="taste-h" data-tour="taste">
           <div className="row between">
             <h2 className="h2" id="taste-h">What the app thinks {actor.id === 'me' ? 'you like' : `${actor.name} likes`}</h2>
           </div>
@@ -378,6 +378,13 @@ export function ProfileScreen() {
               <p className="small muted">On: they show next to your name. Off: they are only counted.</p>
             </div>
             <Switch checked={actor.sharesReasons} onChange={(v) => set((s) => ({ share: { ...s.share, [actor.id]: v } }))} label="Show my reasons to the group" />
+          </div>
+          <div className="toggle-row" data-tour="again">
+            <div className="grow">
+              <p className="strong">Show me around again</p>
+              <p className="small muted">Charles points out each tab's main controls once more.</p>
+            </div>
+            <button type="button" className="btn slim" onClick={() => set({ tourSeen: [], seenRestaurantsTip: false })}>Start</button>
           </div>
         </section>
 

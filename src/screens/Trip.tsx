@@ -56,7 +56,7 @@ export function TripScreen() {
         </section>
 
         {/* private: the member's own wishes for this trip, never shown to the group */}
-        <section className="private-box" aria-labelledby="mine-h">
+        <section className="private-box" aria-labelledby="mine-h" data-tour="wishes">
           {/* closed by default: one line says what is set, a tap opens the field */}
           <button type="button" className="private-head" aria-expanded={wishesOpen} aria-controls="mine-body" onClick={() => setWishesOpen(!wishesOpen)}>
             <span className="grow stack" style={{ gap: 4 }}>
@@ -68,7 +68,7 @@ export function TripScreen() {
           {wishesOpen && <div id="mine-body" className="stack" style={{ gap: 14 }}><PersonalTripFields /></div>}
         </section>
 
-        <section className="stack" aria-labelledby="members-h">
+        <section className="stack" aria-labelledby="members-h" data-tour="people">
           <h2 className="h2" id="members-h">{members.length} people</h2>
           <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 12 }}>
             {members.map((m) => {
@@ -94,7 +94,7 @@ export function TripScreen() {
           </ul>
         </section>
 
-        <section className="stack" aria-labelledby="invite-h" style={{ gap: 12 }}>
+        <section className="stack" aria-labelledby="invite-h" style={{ gap: 12 }} data-tour="invite">
           <h2 className="h2" id="invite-h">Invite people</h2>
           <InviteCard code={state.trip.code} />
         </section>

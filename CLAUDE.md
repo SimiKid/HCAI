@@ -77,6 +77,16 @@ All listed features are in scope for the prototype.
    - Setup has four steps. Step 4: "You're all set! Ready to swipe?" with
      "Start swiping" (lands on Swipe) and "Group overview" (lands on Our
      trip).
+   - First visit to each tab: Charles points at its main controls once (the
+     page dims, the control stays lit, his bubble has "n of m", Skip tour and
+     Next / Got it). Swipe: the card, the answers, Cards / List, the table.
+     Restaurants: his sentence, location and radius, who counts, the list.
+     Our trip: wishes, people, invite. Profile: diet and allergies, taste,
+     "Show me around again" (replays every tab's tour). Seen tabs are saved.
+   - Prototype only: on every page load an overlay marked "Prototype setting
+     · not part of the app" asks whether to show the first-time tour ("Show
+     the first-time tour" resets the tours and Charles's Restaurants hint) or
+     to skip it like a returning user. The setup steps always show.
    - The Our trip tab: the trip (stay, dates, people), a map of the stay with
      the places around it, "Just for you", the members and the invite.
 

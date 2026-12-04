@@ -596,3 +596,20 @@ h1, h2, h3, p { margin: 0; }
 /* two answers side by side: the secondary one is as wide as its words, the main one takes the rest and stays on one line */
 .chat-actions.row.tight .btn:not(.primary) { width: auto; flex: none; padding: 0 16px; }
 .chat-actions.row.tight .btn.primary { flex: 1; white-space: nowrap; }
+
+/* Charles's first-visit tour: the page dims, one control stays lit, his bubble sits next to it */
+.tour { position: absolute; inset: 0; z-index: 1100; }
+.tour-hole { position: absolute; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(12, 22, 17, 0.6); transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s; pointer-events: none; }
+.tour-dim { position: absolute; inset: 0; background: rgba(12, 22, 17, 0.6); }
+.tour-bubble {
+  position: absolute; left: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 14px 12px; border-radius: 20px; background: #e6f4ec; color: #14261d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.tour-bubble p { font-size: 0.9375rem; line-height: 1.4; }
+.tour-face { flex: none; }
+
+/* prototype-only question on launch, set apart from the app's own look */
+.meta-start { position: absolute; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 20px; background: rgba(20, 20, 30, 0.7); }
+.meta-card { gap: 12px; width: 100%; padding: 20px; border-radius: 20px; background: var(--bg); border: 2px dashed var(--lav); text-align: center; }
+.meta-tag { align-self: center; padding: 4px 10px; border-radius: var(--r-pill); background: var(--lav-soft); color: var(--lav-ink); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.meta-face { align-self: center; }

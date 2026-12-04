@@ -530,6 +530,7 @@ describe('saved state', () => {
     expect(s.personal.me).toEqual({ prefs: ['near'], mustPrefs: [], wishes: [{ text: 'paella', must: false }, { text: 'Cosy', must: false }], budget: { maxPriceLevel: 3, must: false } })
     // a Prefer diet the member does not have is dropped
     expect(s.preferDiets).toEqual([])
+    expect(migrateState({ ...v5, tourSeen: ['swipe', 'nope'] }).tourSeen).toEqual(['swipe'])
     expect(s.v).toBe(STATE_VERSION)
   })
 

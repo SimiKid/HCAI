@@ -252,7 +252,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           )}
 
           {/* @hcai AMR-01 The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble */}
-          <section className="charles-says" aria-label="Charles explains this list">
+          <section className="charles-says" aria-label="Charles explains this list" data-tour="say">
             <span className="charles-says-face"><Charles size={48} /></span>
             <div className="charles-says-bubble">
               <AnimatePresence mode="wait" initial={false}>
@@ -286,7 +286,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
           </section>
 
           {scope === 'group' && (
-            <section className="rk-who" aria-label="Who counts in this ranking">
+            <section className="rk-who" aria-label="Who counts in this ranking" data-tour="who">
               {/* closed by default: one row with the faces and who counts; a tap opens the table */}
               <button type="button" className="rk-who-head" aria-expanded={tableOpen} aria-controls="rk-table" onClick={() => setTableOpen(!tableOpen)}>
                 <span className="rk-faces" aria-hidden="true">
@@ -360,7 +360,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 {scope === 'browse'
                   ? <MapView numbered={false} ranked={browseOpen.map((restaurant) => ({ restaurant, lead: leadOf(restaurant) }))} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />
                   : <MapView ranked={ranked} hotel={stay} here={here} onDropPin={dropPin} onOpen={setOpenId} />}
-                <div className="map-top">
+                <div className="map-top" data-tour="where">
                   <button type="button" className="map-btn" onClick={() => { setBeforeEdit(state.here); setEditingHere(true) }}>
                     <PinIcon size={16} />Change location
                   </button>
@@ -395,7 +395,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                 <TooEarly waiting={waiting} left={left} />
                 <h2 className="h2" style={{ marginTop: 12 }}>Shortlist so far</h2>
                 <p className="tiny muted" style={{ marginTop: -6 }}>Three places that look promising, in no particular order.</p>
-                <ol className="stack" style={listStyle}>
+                <ol className="stack" style={listStyle} data-tour="list">
                   {shortlist.map((item) => (
                     <RankRow key={item.restaurant.id} rank={0} unranked item={item} whyLine={whyLine(item)} liked={swipeOn(actor, item.restaurant.id) === true}
                       mine={mineFor(item)} onOpen={() => setOpenId(item.restaurant.id)} />
@@ -416,7 +416,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   <Switch checked={state.bookEarly} onChange={(bookEarly) => set({ bookEarly })} label="Book early first" />
                 </div>
                 {!state.bookEarly ? (
-                  <ol className="stack" style={listStyle}>{ranked.map(row)}</ol>
+                  <ol className="stack" style={listStyle} data-tour="list">{ranked.map(row)}</ol>
                 ) : (
                   <>
                     {pinnedRows.length > 0 && <ol className="stack" style={listStyle}>{pinnedRows.map(row)}</ol>}
