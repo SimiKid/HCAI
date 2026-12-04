@@ -6,7 +6,7 @@ refer to `.claude/skills/hcai-principles/principles.md`.
 
 Status: **do** = implement now, **done** = implemented, **keep** = no change,
 **later** = parked for a team discussion, **report** = answered in the report
-only, no prototype change.
+only, no prototype change, **cancelled** = decided against.
 
 ## Setup and the trip
 
@@ -24,7 +24,7 @@ only, no prototype change.
 
 | # | Feedback | Decision | Status | Why |
 |---|---|---|---|---|
-| C3 | Show overlapping preferences as a Venn diagram, to see what the group shares and where it clashes | A "Where we overlap" card on Our trip, drawn as overlapping circles: the centre holds what everyone shares, the rings what only some want, and a marker shows direct clashes. Counts only, never names, the same rule as the anonymous reasons today. With five members it is grouped by topic (food, vibe, price, distance), not one circle per person | do | DM-02, XAI-11, AMR-05, HOR-14 |
+| C3 | Show overlapping preferences as a Venn diagram, to see what the group shares and where it clashes | Not built. It contradicts the anonymous preferences: it would show everyone's preferences fully and transparently. And it adds mostly unnecessary UI clutter for users to navigate | cancelled | DM-02, XAI-11, AMR-05, HOR-14 |
 | C4 | When preferences conflict (one member is vegan, another wants meat), show it to the user | Charles names a direct conflict in his sentence on Restaurants and in the overlap card, and says what he does about it ("One of you eats vegan, one wants a grill. I look for places that have both."). The bill marks a place whose rank a conflict decided. Never says whose | do | AMR-11, FAIR-10, ERR-12, AMR-05 |
 
 ## Guidance and learnability
@@ -33,7 +33,7 @@ only, no prototype change.
 |---|---|---|---|---|
 | C5 | First-time users: show them how the app works, for example Charles saying "here you can go swipe" | On the first visit to each tab, Charles points at its main controls once ("Swipe here", "This is the group's ranking", "Tap a seat to leave someone out"), with Next and Skip. "Show me around again" in Profile replays it | do | ERR-01, NOR-02, AMR-01, MM-06 |
 | C6 | Make clear what each button does | Icon-only buttons get a short visible label: Undo, Skip and Like under the swipe buttons, "Details" on the card's info button, "Group ranking" under the little table on Swipe (Change location and the radius already had text). The same verb for the same action on every screen. Screen-reader labels stay | done | NOR-02, ERR-01, ERR-03, DM-11 |
-| C7 | Allow switching to a more advanced interface for people who have used the app before | One "Expert mode" switch in Profile, off by default. When on, Charles skips his intro bubbles and the first-visit pointers, Swipe opens in the list view (C9), and filters and bills start open. The same features, fewer explanations | do | HOR-15, HOR-06, AMR-17, ERR-05 |
+| C7 | Allow switching to a more advanced interface for people who have used the app before | One "Expert mode" switch in Profile, off by default. When on, Charles skips his intro bubbles and the first-visit pointers, Swipe opens in the list view (C9), and filters and bills start open. The same features, fewer explanations. Parked: possibly never added, kept here for later | later | HOR-15, HOR-06, AMR-17, ERR-05 |
 
 ## Swipe
 
@@ -47,7 +47,7 @@ only, no prototype change.
 | # | Feedback | Decision | Status | Why |
 |---|---|---|---|---|
 | C10 | Rename "Browse all": it is unclear that it shows all restaurants, without any filter | Renamed to "All places". Charles's sentence says exactly what it is ("All 37 places within 15 min, no ranking"), naming the walking circle because it still applies. Places someone cannot eat at wait greyed at the end, and the sentence says how many, never whose | done | NOR-06, AMR-01, DM-09 |
-| C11 | Fix the filter logic and make it clearer | Today several filters act at once and some are invisible: the walking circle (on every list), who counts (including the automatic leave-out under 8 swipes), the diet and allergy veto, the budget (only a score) and "Book early first" (only a sort). One "Filters" row above the list shows every active filter as a chip with an ✕ and how many places it removes. The words keep filter (removes places) and sort (orders them) apart, with Must as a filter and Prefer as a sort. Group, Me and All places use the same filters. An empty list names the filter that emptied it and offers to widen it. To check with the team: which case looked wrong in the demo | do | DM-03, DM-02, ERR-12, ERR-04, FAIR-16 |
+| C11 | Fix the filter logic and make it clearer | Not built. We cannot recall what Chat saw as broken in the filters, so there is no concrete case to fix | cancelled | DM-03, DM-02, ERR-12, ERR-04, FAIR-16 |
 
 ## After the meal
 
