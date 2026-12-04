@@ -4,7 +4,7 @@ import { Charles } from '../components/Charles'
 import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
-import { ownFitReasons, sharedReasons } from '../model/explain'
+import { conflictLine, ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, dayLabel, LEAD_LABEL } from '../model/booking'
 import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
 import { Avatar, Segmented, Switch, listNames } from '../components/Bits'
@@ -115,8 +115,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
       // @hcai HCAI-02 The ranking is automatic, and people steer it three ways: filter members, rank by their own taste alone (Me), or pin a place
       pinnedId: scope === 'group' ? state.pin?.restaurantId : null,
       rule: scope === 'group' ? state.rule : 'average',
+      // whoever is still swiping is waited for with their taste, not with their Musts: those count from the start
+      vetoBy: scope === 'mine' ? [actor] : members.filter((m) => !excluded.includes(m.id)),
     }
-  }, [nearby, included.map((m) => m.id).join(), weights, features, state.pin, state.rule, scope]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nearby, included.map((m) => m.id).join(), excluded.join(), members, weights, features, state.pin, state.rule, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { ranked, blocked } = useMemo(() => rankGroup(input), [input])
   const pinnedBy = state.pin ? members.find((m) => m.id === state.pin!.by) : undefined
@@ -154,14 +156,10 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
     const parts = [top && `${name(top.m.id)} ${top.r.text}`, low && `${name(low.m.id)} ${low.r.text}`].filter(Boolean)
     return (parts.length ? parts : summary.slice(0, 1)).join(' · ')
   }
-  // the viewer's own must-have, never another member's: ownFitReasons is only ever called with the viewer
+  // the viewer's own matched wish, never another member's: ownFitReasons is only ever called with the viewer
   const mineFor = (item: Ranked): string | undefined => {
     const hit = ownFitReasons(item.restaurant, actor).find((x) => x.feature === 'must-have')
     return hit ? cap(hit.text) : undefined
-  }
-  const blockedWhy = (c: { memberId: string; kind: 'diet' | 'allergy'; what: string }) => {
-    const whom = c.memberId === actor.id ? 'you' : 'someone in the group'
-    return c.kind === 'diet' ? `no ${c.what} option, needed by ${whom}` : `${c.what} hard to avoid, a problem for ${whom}`
   }
 
   const toggleMember = (id: string) => {
@@ -291,8 +289,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   {waitingNames.length > 0 && (
                     <p className="tiny muted" style={{ textAlign: 'center' }}>
                       {waitingNames.length === 1 && waitingNames[0] === 'you'
-                        ? 'Ranked without you until you have 8 swipes. Tap your grey seat for options.'
-                        : `Ranked without ${listNames(waitingNames)} until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes. Tap a grey seat to nudge.`}
+                        ? 'Ranked without your taste until you have 8 swipes; your musts already count. Tap your grey seat for options.'
+                        : `Ranked without ${listNames(waitingNames)}'s taste until ${waitingNames.length === 1 ? 'they have' : 'each has'} 8 swipes; musts already count. Tap a grey seat to nudge.`}
                     </p>
                   )}
                   {nudgeStatus && <p className="tiny muted" role="status" style={{ textAlign: 'center' }}>{nudgeStatus}</p>}
@@ -405,7 +403,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               <div className="card stack" style={{ gap: 8 }}>
                 <button className="row between" style={{ background: 'none', border: 0, padding: 0, minHeight: 44, width: '100%', textAlign: 'left' }}
                   aria-expanded={showBlocked} onClick={() => setShowBlocked(!showBlocked)}>
-                  <span className="strong">{blocked.length} places hidden for diets or allergies</span>
+                  <span className="strong">{blocked.length} {blocked.length === 1 ? 'place' : 'places'} hidden by musts</span>
                   <ChevronIcon size={20} style={{ transform: showBlocked ? 'rotate(90deg)' : undefined }} />
                 </button>
                 {showBlocked && (
@@ -413,7 +411,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                     {blocked.map((b) => (
                       <li key={b.restaurant.id}>
                         <span className="strong">{b.restaurant.displayName}</span>:{' '}
-                        {[...new Set(b.conflicts.map(blockedWhy))].join(', ')}
+                        {[...new Set(b.conflicts.map((c) => conflictLine(c, actor.id)))].join(', ')}
                       </li>
                     ))}
                   </ul>

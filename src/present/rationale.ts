@@ -231,7 +231,7 @@ export const SCREENS: ScreenRationale[] = [
     id: 'details', chip: '3 Details', title: 'Setup 3 · The trip and you',
     principles: [
       { id: 'MM-01', how: 'The stay and dates were set once, in the conversation with Charles, and show as the same short summary for everyone, the starter included. Personal wishes sit in their own block below.' },
-      { id: 'AMR-05', how: '"Everyone sets their own. Only you see yours." Mood, own words, must-haves and budget stay private. The group only sees the combined ranking.' },
+      { id: 'AMR-05', how: '"Everyone sets their own. Only you see yours." Mood, own words and budget stay private, each with Must or Prefer. A Must removes places for everyone without saying whose. The group only sees the combined ranking.' },
       { id: 'MM-04', how: 'Swipes cannot see a budget or a craving. Anything the member adds in their own words ("paella"), local ideas for the city and a top price fill that gap, for this member only.' },
     ],
     interviews: ['localWish'],

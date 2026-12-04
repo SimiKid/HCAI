@@ -21,8 +21,11 @@ export function TripScreen() {
   // what is set, in a few words, so the closed row is still useful: "Paella, Where locals eat · up to $$"
   const mine = personalOf(state, 'me')
   const wishSummary = [
-    [...wishesOf(mine), ...mine.prefs.map((p) => TRIP_PREFS.find((t) => t.value === p)?.label).filter(Boolean)].join(', '),
-    mine.budget ? `up to ${price(mine.budget.maxPriceLevel)}` : '',
+    [
+      ...wishesOf(mine).map((w) => (w.must ? `${w.text} (must)` : w.text)),
+      ...mine.prefs.map((p) => { const l = TRIP_PREFS.find((t) => t.value === p)?.label ?? p; return mine.mustPrefs.includes(p) ? `${l} (must)` : l }),
+    ].join(', '),
+    mine.budget ? `up to ${price(mine.budget.maxPriceLevel)}${mine.budget.must ? ' (must)' : ''}` : '',
   ].filter(Boolean).join(' · ')
   const spots = useMemo(() => places.map((r) => r.location), [places])
   return (
@@ -77,7 +80,7 @@ export function TripScreen() {
                     <p className="strong">{m.id === 'me' ? `${m.name} (you)` : m.name}</p>
                     <p className="small muted">
                       {m.id === 'me'
-                        ? cap([...m.diets, ...(m.customDiets ?? []), ...[...m.allergies, ...(m.customAllergies ?? [])].map((a) => `no ${a}`)].join(', ')) || 'No restrictions'
+                        ? cap([...m.diets.map((d) => (m.preferDiets?.includes(d) ? `${d} (prefer)` : d)), ...(m.customDiets ?? []), ...[...m.allergies, ...(m.customAllergies ?? [])].map((a) => `no ${a}`)].join(', ')) || 'No restrictions'
                         : m.sharesReasons ? 'Shares their reasons' : 'Keeps their reasons private'}
                     </p>
                   </div>
@@ -102,7 +105,7 @@ export function TripScreen() {
           <ul className="stack small" style={{ margin: 0, paddingLeft: 18, gap: 8 }}>
             <li>The app learns from each like and skip: cuisine, vibe, price, distance and rating. It never looks at who you are.</li>
             <li>Each person gets their own guess per place. The group score is the plain average, or the lowest guess if your group chose “nobody left unhappy”. Everyone counts the same under both.</li>
-            <li>Diets and allergies are not a matter of taste. A place one person cannot eat at is removed for all, without saying whose diet it was.</li>
+            <li>Every diet, wish and budget is a Must or a Prefer, and each person sets their own. Allergies are always a Must. A Must removes a place for everyone, without saying whose it was. A Prefer only moves places up or down for that person.</li>
             <li>You see your own reasons. Other people's reasons are only counted, unless they chose to share them by name.</li>
             <li>It is a guess, and a rough one with few swipes. Filter people, re-rank for yourself, or pin a place to overrule it.</li>
             <li>In the list, the bar compares each place with the best and the worst one, so small differences show.</li>

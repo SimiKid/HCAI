@@ -46,7 +46,7 @@ export function SwipeScreen({ goToRanking }: { goToRanking: () => void }) {
   const [peek, setPeek] = useState<{ text: string; key: number } | null>(null)
 
   // the deck only changes when someone's diet or allergies change, not on every swipe
-  const dietKey = members.map((m) => [...m.diets, ...m.allergies].join(',')).join('|')
+  const dietKey = members.map((m) => [...m.diets, ...m.allergies, ...(m.preferDiets ?? []).map((d) => `prefer:${d}`)].join(',')).join('|')
   const deck = useMemo(
     // a place that one member cannot eat at never reaches the group ranking, so nobody spends a swipe on it
     () => groupPlaces(deckOrder(restaurants, features), members),

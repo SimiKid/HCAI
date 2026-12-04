@@ -1,13 +1,17 @@
-import type { Features, Member, Restaurant, Weights } from '../types'
+import type { Features, Member, Restaurant, Vibe, Weights } from '../types'
 import { score } from './learn'
 import { leadOf, type Lead } from './booking'
-import { adjustForFit, personalFit } from './musthave'
+import { adjustForFit, matchText, personalFit } from './musthave'
 
+/** A Must a place fails. `what` is the diet, the allergy, the wish's words, the mood, or the top price level. */
 export interface Conflict {
   memberId: string
-  kind: 'diet' | 'allergy'
+  kind: 'diet' | 'allergy' | 'wish' | 'mood' | 'budget'
   what: string
 }
+
+/** 'eat': only what decides whether someone can eat there at all (allergies, Must diets). 'all': every Must. */
+export type MustScope = 'eat' | 'all'
 
 export interface Ranked {
   restaurant: Restaurant
@@ -27,12 +31,24 @@ export interface Blocked {
   conflicts: Conflict[]
 }
 
-export function conflictsFor(r: Restaurant, member: Member): Conflict[] {
+/**
+ * The member's Musts this place fails. Allergies are always a Must, diets unless the member switched them to Prefer,
+ * wishes, moods and the budget only when the member made them a Must.
+ */
+export function conflictsFor(r: Restaurant, member: Member, scope: MustScope = 'all'): Conflict[] {
   const out: Conflict[] = []
+  const prefer = member.preferDiets ?? []
   for (const d of member.diets)
-    if (!r.sample.dietOptions.includes(d)) out.push({ memberId: member.id, kind: 'diet', what: d })
+    if (!prefer.includes(d) && !r.sample.dietOptions.includes(d)) out.push({ memberId: member.id, kind: 'diet', what: d })
   for (const a of member.allergies)
     if (r.sample.allergens.includes(a)) out.push({ memberId: member.id, kind: 'allergy', what: a })
+  if (scope === 'eat') return out
+  for (const w of member.wishes)
+    if (w.must && !matchText(r, w.text)) out.push({ memberId: member.id, kind: 'wish', what: w.text })
+  for (const p of member.mustPrefs ?? [])
+    if (p !== 'near' && !r.sample.vibes.includes(p as Vibe)) out.push({ memberId: member.id, kind: 'mood', what: p })
+  if (member.budget?.must && r.priceLevel > member.budget.maxPriceLevel)
+    out.push({ memberId: member.id, kind: 'budget', what: String(member.budget.maxPriceLevel) })
   return out
 }
 
@@ -45,9 +61,12 @@ export function swipeOn(member: Member, restaurantId: string): boolean | null {
   return liked
 }
 
-/** The places every member can eat at. Only these reach the swipe deck and the group ranking. */
+/**
+ * The places every member can eat at (allergies and Must diets). Only these reach the swipe deck. Trip wishes made a Must
+ * do not shorten the deck: swipes teach taste, and two members' Musts that never meet must not leave nobody anything to swipe.
+ */
 export function groupPlaces(restaurants: Restaurant[], members: Member[]): Restaurant[] {
-  return restaurants.filter((r) => members.every((m) => conflictsFor(r, m).length === 0))
+  return restaurants.filter((r) => members.every((m) => conflictsFor(r, m, 'eat').length === 0))
 }
 
 /** How many of these places the member has not swiped yet. "Don't mind" also counts as seen. Zero means there is nothing left to ask them. */
@@ -66,18 +85,23 @@ export interface RankInput {
   /** Extra weights for a personal re-rank, added to every included member. */
   boost?: Weights
   rule?: GroupRule
+  /**
+   * Whose Musts remove places, when that is not simply `members`: someone still under 8 swipes is ranked without
+   * their taste, but their allergies and other Musts still count.
+   */
+  vetoBy?: Member[]
 }
 
-export function rankGroup({ restaurants, members, weights, features, pinnedId, boost, rule = 'average' }: RankInput): {
+export function rankGroup({ restaurants, members, weights, features, pinnedId, boost, rule = 'average', vetoBy = members }: RankInput): {
   ranked: Ranked[]
   blocked: Blocked[]
 } {
   const ranked: Ranked[] = []
   const blocked: Blocked[] = []
   for (const r of restaurants) {
-    const conflicts = members.flatMap((m) => conflictsFor(r, m))
+    const conflicts = vetoBy.flatMap((m) => conflictsFor(r, m))
     const pinned = r.id === pinnedId
-    // @hcai FAIR-10 Diets and allergies are a veto, not a taste: one member who cannot eat there removes the place for the group
+    // @hcai FAIR-10 Musts are a veto, not a taste: allergies, Must diets and any wish or budget a member made a Must remove the place for the whole group, without saying whose
     if (conflicts.length > 0 && !pinned) {
       blocked.push({ restaurant: r, conflicts })
       continue

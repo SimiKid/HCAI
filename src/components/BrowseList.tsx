@@ -29,7 +29,7 @@ export function sortPlaces(list: Restaurant[], sort: BrowseSort, from: Place): R
 
 /** The places split into those everyone can eat at and the rest, each in the chosen order. */
 export function browsePlaces(restaurants: Restaurant[], members: Member[], sort: BrowseSort, from: Place) {
-  const ok = (r: Restaurant) => members.every((m) => conflictsFor(r, m).length === 0)
+  const ok = (r: Restaurant) => members.every((m) => conflictsFor(r, m, 'eat').length === 0)
   const sorted = sortPlaces(restaurants, sort, from)
   return { open: sorted.filter(ok), closed: sorted.filter((r) => !ok(r)) }
 }

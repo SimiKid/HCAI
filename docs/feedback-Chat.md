@@ -18,7 +18,7 @@ only, no prototype change, **cancelled** = decided against.
 
 | # | Feedback | Decision | Status | Why |
 |---|---|---|---|---|
-| C2 | Let users set their constraints as MUST or PREFER | Every constraint gets a Must or Prefer label, set by the person; the app never picks it. Must removes places for the whole group (like the diet veto today) and never says whose it is. Prefer only moves that member's score. Allergies are locked to Must. Diets start as Must and can be switched to Prefer ("vegetarian, but fish is fine"). Wishes, dishes and budget start as Prefer. If Musts empty the list, Charles says how many places they removed and offers to show them. Closes round 1 item B2 (hard filter vs. soft ranking) | do | FAIR-10, HOR-02, HOR-07, MM-04, AMR-05, ERR-12 |
+| C2 | Let users set their constraints as MUST or PREFER | Every constraint gets a Must or Prefer label, set by the person; the app never picks it. Must removes places for the whole group and never says whose it is. Prefer only moves that member's score. Allergies are locked to Must. Diets start as Must and can be switched to Prefer ("vegetarian, but fish is fine") in Profile. Wishes, moods and budget start as Prefer, with a switch on each in the wishes field ("close to where we stay" stays Prefer, since the walking circle is the hard limit). The swipe deck only drops places someone cannot eat at. Someone still under 8 swipes is ranked without their taste, but their Musts count from the start. When Musts empty the list, Charles says so (C4). Closes round 1 item B2 (hard filter vs. soft ranking) | done | FAIR-10, HOR-02, HOR-07, MM-04, AMR-05, ERR-12 |
 
 ## Group overlap and conflicts
 

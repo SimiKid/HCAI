@@ -74,20 +74,25 @@ export interface Swipe {
   visited?: boolean
 }
 
-/** Something one member wants on this trip, in their own words, for example "paella". Private. */
-export interface MustHave {
+/**
+ * Something one member wants on this trip, in their own words, for example "paella". Private.
+ * The member says how strict it is: a Prefer moves matching places up for them, a Must keeps only
+ * matching places in the group ranking, for everyone, without saying whose it is.
+ */
+export interface Wish {
   text: string
+  must: boolean
 }
 
-/** Highest price level the member wants to pay on this trip. */
-export type Budget = { maxPriceLevel: 1 | 2 | 3 | 4 }
+/** Highest price level the member wants to pay on this trip. A Must removes pricier places for the group. */
+export type Budget = { maxPriceLevel: 1 | 2 | 3 | 4; must: boolean }
 
 /** A member's own settings for one trip. Only that member ever sees them. */
 export interface PersonalTrip {
   prefs: TripPref[]
-  /** Free-text "add your own" preferences. A softer nudge than a must-have. */
-  customPrefs: string[]
-  mustHaves: MustHave[]
+  /** The moods in `prefs` the member made a Must. Never 'near': the walking circle is already the hard limit for distance. */
+  mustPrefs: TripPref[]
+  wishes: Wish[]
   budget: Budget | null
 }
 
@@ -98,13 +103,15 @@ export interface Member {
   /** Id of a preset avatar, empty for the initial letter. */
   avatar: string
   diets: Diet[]
+  /** Diets this member switched to Prefer ("vegetarian, but fish is fine"). Every other diet is a Must. Allergies are always a Must. */
+  preferDiets?: Diet[]
   allergies: Allergy[]
   /** Own-words diets and allergies. Shown to the member and passed on when booking, never used to hide places. */
   customDiets?: string[]
   customAllergies?: string[]
   tripPrefs: TripPref[]
-  customPrefs: string[]
-  mustHaves: MustHave[]
+  mustPrefs: TripPref[]
+  wishes: Wish[]
   budget: Budget | null
   swipes: Swipe[]
   /** What this member's visits teach, as swipes marked `visited`. Kept apart from `swipes`, so the swipe count stays the swipe count. */

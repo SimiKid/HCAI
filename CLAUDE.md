@@ -31,6 +31,9 @@ All listed features are in scope for the prototype.
 1. Create a profile
    - Questions about the user.
    - Core person information: allergies, diets.
+   - "How strict?": every chosen diet has a Must / Prefer switch (Must by
+     default; Prefer is "vegetarian, but fish is fine"). Allergies show
+     "Must · always". Saved with the profile, so it counts for every trip.
    - The profile belongs to the person and outlives a trip. Profile lists
      "Your trips": the current one and past ones (stay and dates only). "Start
      a new trip" keeps the profile and runs the trip setup again. One active
@@ -67,6 +70,10 @@ All listed features are in scope for the prototype.
      anything typed in their own words ("paella"), one-tap local ideas for the
      trip's city (only dishes at least one place has), and a budget. Only the
      member sees them, editable later in Our trip.
+   - Every picked wish is a row with a Prefer / Must switch; it starts as
+     Prefer and only the member changes it. "Close to where we stay" stays a
+     Prefer (the walking circle is the hard limit). The budget gets the same
+     switch once a price is picked.
    - Setup has four steps. Step 4: "You're all set! Ready to swipe?" with
      "Start swiping" (lands on Swipe) and "Group overview" (lands on Our
      trip).
@@ -209,8 +216,8 @@ All listed features are in scope for the prototype.
 
 - Privacy inside the group: each member sees their own reasons. Other
   members' reasons are only counted ("two people prefer cheaper places")
-  unless they chose to share them by name. A place ruled out by a diet or
-  allergy never says whose it was.
+  unless they chose to share them by name. A place ruled out by a Must
+  never says whose it was ("a must for someone in the group").
 - No front-runner until every member at the table has 8 swipes. Before that
   the ranking shows an unordered shortlist of three. A member who has seen
   every place they can eat at is not waited for, so a short deck cannot block
@@ -241,8 +248,18 @@ All listed features are in scope for the prototype.
 - Starting a new trip keeps name, avatar, diet, allergies, settings and
   forgotten tastes. Swipes, private wishes, the pin and the fairness rule
   belong to the trip and start fresh, since the deck is per trip.
-- Must-haves only change the guess for that member (a real swipe still wins)
-  and are never shown to anyone else.
+- Musts and Prefers: every constraint is one or the other, set by the
+  person, never by the app. A Must removes places for the whole group in
+  Group and Me: allergies always, diets unless switched to Prefer, and any
+  wish, mood or budget the member made a Must. A Prefer only moves that
+  member's guess (a matched wish closes half the gap to a perfect score, a
+  missed Prefer diet or a place over a Prefer budget halves it), and a real
+  swipe still wins. The swipe deck only drops places someone cannot eat at
+  (allergies, Must diets), never places a wish rules out. Someone still under
+  8 swipes is ranked without their taste, but their Musts count from the
+  start; leaving someone out at the table drops their Musts too. All places
+  greys only the places someone cannot eat at. Wishes are never shown to
+  anyone else.
 - A visit beats a swipe: "Loved it" or "Not for me" counts three times as
   much as a swipe for that member's taste (only the named part, if one was
   named) and replaces their swipe on that place. "It was fine", "we didn't

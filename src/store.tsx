@@ -87,12 +87,13 @@ export function useGroup(): Group {
       color: '#E0144C',
       avatar: state.avatar,
       diets: state.diets,
+      preferDiets: state.preferDiets,
       allergies: state.allergies,
       customDiets: state.customDiets,
       customAllergies: state.customAllergies,
       tripPrefs: mine.prefs,
-      customPrefs: mine.customPrefs,
-      mustHaves: mine.mustHaves,
+      mustPrefs: mine.mustPrefs,
+      wishes: mine.wishes,
       budget: mine.budget,
       swipes: real(state.swipes.me),
       visits: visitSwipes(state.visits, 'me'),
@@ -104,12 +105,12 @@ export function useGroup(): Group {
     const members = [
       me,
       ...sims.map((m) => {
-        const own = personalOf(state, m.id, { prefs: m.tripPrefs, customPrefs: m.customPrefs, mustHaves: m.mustHaves, budget: m.budget })
+        const own = personalOf(state, m.id, { prefs: m.tripPrefs, mustPrefs: m.mustPrefs, wishes: m.wishes, budget: m.budget })
         return {
         ...m,
         tripPrefs: own.prefs,
-        customPrefs: own.customPrefs,
-        mustHaves: own.mustHaves,
+        mustPrefs: own.mustPrefs,
+        wishes: own.wishes,
         budget: own.budget,
         swipes: [...m.swipes, ...real(state.swipes[m.id])],
         visits: visitSwipes(state.visits, m.id),

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
-import type { Budget, LatLng, PersonalTrip, Stay, TripPref } from '../types'
+import type { Budget, LatLng, PersonalTrip, Stay, TripPref, Wish } from '../types'
 import { resolveStay } from '../data/source'
 import { findPlaces, knownPlaces, stayLabel } from '../data/places'
 import { TRIP_CITY, localIdeas } from '../data/local'
 import { matchText } from '../model/musthave'
 import { patchPersonal, patchTrip, personalOf, useGroup, useStore } from '../store'
-import { Avatar, BackButton, StepBar, price } from '../components/Bits'
+import { Avatar, BackButton, MustPrefer, StepBar, price } from '../components/Bits'
 import { XIcon } from '../components/Icons'
 import { GroupTable } from '../components/GroupTable'
 import { CharlesFloat } from '../components/Charles'
@@ -189,10 +189,8 @@ export function TripFields() {
   )
 }
 
-/** Everything the member typed for this trip, as one list. Older saves kept softer "own preferences" apart. */
-export const wishesOf = (p: PersonalTrip): string[] => [...p.mustHaves.map((h) => h.text), ...p.customPrefs]
-/** One list in, one list out: every typed wish is stored as a must-have, the old separate list is emptied. */
-export const wishesPatch = (next: string[]): Partial<PersonalTrip> => ({ mustHaves: next.map((text) => ({ text })), customPrefs: [] })
+/** Everything the member typed for this trip, each with how strict it is. */
+export const wishesOf = (p: PersonalTrip): Wish[] => p.wishes
 
 const MAX_WISHES = 8
 
@@ -226,24 +224,32 @@ export function WishesField() {
   const [text, setText] = useState('')
   const value = text.trim()
   const full = wishes.length >= MAX_WISHES
+  // a new wish starts as Prefer: only the member can make it a Must
   const addWish = (w: string) => {
-    if (!w || full || wishes.some((x) => x.toLowerCase() === w.toLowerCase())) return
-    patch(wishesPatch([...wishes, w]))
+    if (!w || full || wishes.some((x) => x.text.toLowerCase() === w.toLowerCase())) return
+    patch({ wishes: [...wishes, { text: w, must: false }] })
   }
+  const setWishMust = (text: string, must: boolean) => patch({ wishes: wishes.map((x) => (x.text === text ? { ...x, must } : x)) })
+  const setMoodMust = (p: TripPref, must: boolean) =>
+    patch({ mustPrefs: must ? [...mine.mustPrefs.filter((x) => x !== p), p] : mine.mustPrefs.filter((x) => x !== p) })
   const add = () => { addWish(value); setText('') }
   const matches = (t: string) => restaurants.filter((r) => matchText(r, t)).length
 
-  const picked = [
+  const picked: { key: string; label: string; note: string; must: boolean; onMust?: (must: boolean) => void; remove: () => void }[] = [
     ...mine.prefs.map((p) => ({ key: `mood:${p}`, label: TRIP_PREFS.find((t) => t.value === p)?.label ?? p, note: '',
-      remove: () => patch({ prefs: mine.prefs.filter((x) => x !== p) }) })),
+      must: mine.mustPrefs.includes(p),
+      // the walking circle on Restaurants is already the hard limit for distance, so "close by" stays a Prefer
+      onMust: p === 'near' ? undefined : (must: boolean) => setMoodMust(p, must),
+      remove: () => patch({ prefs: mine.prefs.filter((x) => x !== p), mustPrefs: mine.mustPrefs.filter((x) => x !== p) }) })),
     ...wishes.map((w) => {
-      const n = matches(w)
-      return { key: `wish:${w}`, label: w, note: n === 0 ? 'no match yet' : `${n}`,
-        remove: () => patch(wishesPatch(wishes.filter((x) => x !== w))) }
+      const n = matches(w.text)
+      return { key: `wish:${w.text}`, label: w.text, note: n === 0 ? 'no match yet' : `${n}`, must: w.must,
+        onMust: (must: boolean) => setWishMust(w.text, must),
+        remove: () => patch({ wishes: wishes.filter((x) => x.text !== w.text) }) }
     }),
   ]
   const moods = TRIP_PREFS.filter((t) => !mine.prefs.includes(t.value)).map((t) => ({ key: t.value, label: t.label }))
-  const local = full ? [] : localIdeas(TRIP_CITY, restaurants, wishes).slice(0, 6).map((d) => ({ key: d, label: d }))
+  const local = full ? [] : localIdeas(TRIP_CITY, restaurants, wishes.map((w) => w.text)).slice(0, 6).map((d) => ({ key: d, label: d }))
 
   return (
     <div className="wishes">
@@ -254,15 +260,24 @@ export function WishesField() {
         <button type="button" className="btn slim" disabled={!value || full} onClick={add}>Add</button>
       </div>
       {picked.length > 0 && (
-        <ul className="picked-chips" aria-label="What you picked">
-          {picked.map((p) => (
-            <li key={p.key} className="picked">
-              {p.label}
-              {p.note && <span className="picked-n" title="Places that match">{p.note}</span>}
-              <button type="button" className="picked-x" aria-label={`Remove ${p.label}`} onClick={p.remove}><XIcon size={14} /></button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="wish-rows" aria-label="What you picked">
+            {picked.map((p) => (
+              <li key={p.key} className={p.must ? 'wish-row must' : 'wish-row'}>
+                <span className="grow wish-text">
+                  {p.label}
+                  {p.note && <span className="picked-n" title="Places that match"> · {p.note === 'no match yet' ? p.note : `${p.note} places`}</span>}
+                </span>
+                {p.onMust ? <MustPrefer must={p.must} onChange={p.onMust} label={p.label} /> : <span className="mp-locked" title="The walking circle is the hard limit">Prefer</span>}
+                <button type="button" className="picked-x" aria-label={`Remove ${p.label}`} onClick={p.remove}><XIcon size={14} /></button>
+              </li>
+            ))}
+          </ul>
+          <p className="tiny muted">
+            <b>Prefer</b> moves matching places up, only for you. <b>Must</b> keeps only places that have it, for the whole
+            group. Nobody sees that it is yours.
+          </p>
+        </>
       )}
       {/* one compact row of ideas for the trip's city: its dishes first, then the moods */}
       <IdeaRow label={`Ideas for ${TRIP_CITY}`} ideas={[...local.map((i) => ({ ...i, key: `dish:${i.key}` })), ...moods.map((i) => ({ ...i, key: `mood:${i.key}` }))]}
@@ -284,12 +299,16 @@ export function PersonalTripFields() {
         <div className="chips" role="radiogroup" aria-labelledby="budget-label">
           {BUDGETS.map((b) => (
             <button key={b ?? 'any'} type="button" role="radio" className="chip" aria-label={b === null ? 'Any price' : `Up to ${price(b)}`}
-              aria-checked={(mine.budget?.maxPriceLevel ?? null) === b} onClick={() => patch({ budget: b === null ? null : { maxPriceLevel: b } })}>
+              aria-checked={(mine.budget?.maxPriceLevel ?? null) === b}
+              onClick={() => patch({ budget: b === null ? null : { maxPriceLevel: b, must: mine.budget?.must ?? false } })}>
               {b === null ? 'Any' : price(b)}
             </button>
           ))}
+          {mine.budget && <MustPrefer must={mine.budget.must} label="Budget" onChange={(must) => patch({ budget: { ...mine.budget!, must } })} />}
         </div>
-        <p className="small muted">Your top price. Pricier places move down for you.</p>
+        <p className="small muted">
+          {!mine.budget ? 'Your top price.' : mine.budget.must ? 'Pricier places are left out for the whole group. Nobody sees that it is your budget.' : 'Your top price. Pricier places move down for you.'}
+        </p>
       </div>
     </>
   )
@@ -482,7 +501,7 @@ export function TripDetails() {
           {/* the starter already told Charles where and when, a joiner gets it filled in: both see the same summary */}
           <TripGiven by={owner ? 'you' : (starter?.name ?? 'the group')} />
 
-          {/* @hcai AMR-05 Trip preferences, own words, must-haves and budget sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking */}
+          {/* @hcai AMR-05 Trip preferences, own words and budget, each a Must or a Prefer, sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking */}
           <section className="setup-section" aria-labelledby="mine-h">
             <div className="setup-section-head">
               <h2 className="h2" id="mine-h">What do you wish for this trip?</h2>
