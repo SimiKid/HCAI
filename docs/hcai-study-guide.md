@@ -21,13 +21,13 @@ analysis finding it answers. Edit this section by hand.
 
 <!-- BEGIN GENERATED: do not edit by hand, run scripts/study-guide.sh -->
 
-36 of 117 principles applied, 51 tags in the code.
+37 of 117 principles applied, 52 tags in the code.
 
 ### Amershi et al. 2019, Guidelines for Human-AI Interaction (L04 p.66)
 
 #### AMR-01 Make clear what the system can do
 
-- `src/screens/Ranking.tsx:233` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
+- `src/screens/Ranking.tsx:254` The page is Charles's answer: one sentence says what the list is right now (for whom, how many, how far, from where), and the "for whom" control sits in his bubble
 - `src/screens/Intro.tsx:23` Before any data is asked for, Charles says in plain words what the AI does at each step: what it learns from, what it does with it, and that it only suggests; right after joining or starting a trip he says who sets what and how everyone's private wishes become one list
 - `src/screens/Welcome.tsx:64` The first screen says what the app does (learns each taste, ranks one list for the group) and that it guides the group rather than deciding, before any data is asked for
 
@@ -43,7 +43,7 @@ analysis finding it answers. Edit this section by hand.
 
 - `src/screens/Swipe.tsx:98` Others' likes show only after my own like and only as a count ("2 friends liked this"), never as faces or names, so nobody feels watched
 - `src/screens/JoinTrip.tsx:504` Trip preferences, own words and budget, each a Must or a Prefer, sit apart from the shared trip under "Only you see yours", and the group only ever sees the combined ranking
-- `src/model/explain.ts:108` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
+- `src/model/explain.ts:119` Other members' reasons are counted without names ("two people prefer cheaper places") unless they chose to share them
 - `src/model/booking.ts:59` The note to the restaurant lists the group's diets and allergies together, never whose they are
 
 #### AMR-09 Support efficient correction
@@ -52,7 +52,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### AMR-10 Scope services when in doubt
 
-- `src/screens/Ranking.tsx:134` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
+- `src/screens/Ranking.tsx:155` Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
 - `src/components/Waiting.tsx:31` Someone with fewer than 8 swipes sits greyed at the table and is left out of the ranking until the app knows them; a tap says why and offers a nudge or "count them anyway"
 
 #### AMR-11 Make clear why the system did what it did
@@ -95,7 +95,11 @@ analysis finding it answers. Edit this section by hand.
 
 #### ERR-04 Separate unpredictable AI suggestions from the predictable UI
 
-- `src/screens/Ranking.tsx:379` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+- `src/screens/Ranking.tsx:410` "Book early first" is a predictable second sort the group switches on: it only groups the list by how early to reserve, keeps the group order inside each group and the front-runner marker on the overall number one
+
+#### ERR-12 Context errors: explain no-result and offer alternatives
+
+- `src/model/rank.ts:146` When the group's Musts leave no place, Charles says which Musts do it (one that rules out everything, or two members' that never meet), never whose, and offers a way out
 
 ### Norman's design principles (self-study week, Norman 2013)
 
@@ -137,7 +141,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### FAIR-16 User auditing
 
-- `src/screens/Ranking.tsx:277` Anyone can switch members off and see whose taste shapes the list
+- `src/screens/Ranking.tsx:308` Anyone can switch members off and see whose taste shapes the list
 
 #### FAIR-17 Privacy: consent, control, erasure
 
@@ -190,7 +194,7 @@ analysis finding it answers. Edit this section by hand.
 
 #### DM-01 Direct manipulation
 
-- `src/screens/Ranking.tsx:278` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
+- `src/screens/Ranking.tsx:309` The people filter is the table itself: every seat shows a check or a cross, a tap leaves that person out and the list re-ranks at once, a second tap brings them back
 
 #### DM-04 Users keep responsibility
 
@@ -223,7 +227,6 @@ analysis finding it answers. Edit this section by hand.
 - ERR-09 Goal misgeneralization
 - ERR-10 Training data errors: let users correct data
 - ERR-11 Input errors: check inputs against expectations
-- ERR-12 Context errors: explain no-result and offer alternatives
 - ERR-13 System hierarchy errors: show which sources drive the result
 - ERR-14 Error audit
 - NOR-01 Affordances

@@ -4,9 +4,9 @@ import { Charles } from '../components/Charles'
 import type { LatLng, Member } from '../types'
 import { useGroup, useStore } from '../store'
 import { confidence } from '../model/learn'
-import { conflictLine, ownFitReasons, sharedReasons } from '../model/explain'
+import { conflictLine, mustLabel, mustVerb, ownFitReasons, sharedReasons } from '../model/explain'
 import { byLead, dayLabel, LEAD_LABEL } from '../model/booking'
-import { groupPlaces, leftToSwipe, rankGroup, swipeOn, type GroupRule, type RankInput, type Ranked } from '../model/rank'
+import { groupPlaces, leftToSwipe, rankGroup, swipeOn, whyEmpty, type GroupRule, type RankInput, type Ranked } from '../model/rank'
 import { Avatar, Segmented, Switch, listNames } from '../components/Bits'
 import { RankRow } from '../components/RankRow'
 import { TooEarly } from '../components/FrontRunner'
@@ -21,7 +21,7 @@ import { VisitSheet } from '../components/VisitSheet'
 import { isOver, toAsk, visitLine } from '../model/visit'
 import { distanceKm, featuresOf } from '../model/features'
 import { HereEditor, RadiusPicker, defaultHere, pinLabel } from '../components/HerePicker'
-import { nearHere } from '../model/here'
+import { MAX_WALK, nearHere } from '../model/here'
 import type { State } from '../state'
 import { leadOf } from '../model/booking'
 import { CardsIcon, ChevronIcon, PinIcon } from '../components/Icons'
@@ -129,6 +129,27 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
   const where = here.walkMin !== null ? <>within <b>{here.walkMin} min</b> of <b>{place}</b></> : <>around <b>{place}</b></>
   const sentenceKey = [scope, included.length, ranked.length, nearby.length, here.walkMin, place].join('|')
   const browse = useMemo(() => browsePlaces(nearby, members, 'near', group.hotel), [nearby, members, group.hotel])
+  // Charles only talks about clashing musts when they leave nothing at all
+  const emptied = scope !== 'browse' && nearby.length > 0 && ranked.length === 0 && blocked.length > 0
+  const why = useMemo(() => (emptied ? whyEmpty(nearby, input.vetoBy ?? input.members) : null), [emptied, nearby, input])
+  const mustsSay = (() => {
+    if (!why) return null
+    const clash = why.clashes.find(([a, b]) => a.memberId === actor.id || b.memberId === actor.id) ?? why.clashes[0]
+    if (clash) {
+      const [a, b] = clash[1].memberId === actor.id ? [clash[1], clash[0]] : clash
+      return a.memberId === actor.id
+        ? <>You {mustVerb(a, true)}, and someone else {mustVerb(b, false)}. No place {where} has both.</>
+        : <>One of you {mustVerb(a, false)}, and another {mustVerb(b, false)}. No place {where} has both.</>
+    }
+    const one = why.alone.find((c) => c.memberId === actor.id) ?? why.alone[0]
+    if (one) return one.memberId === actor.id
+      ? <>Your must, <b>{mustLabel(one)}</b>, rules out every place {where}.</>
+      : <>One must in the group, <b>{mustLabel(one)}</b>, rules out every place {where}.</>
+    return <>Together, your group's musts rule out every place {where}.</>
+  })()
+  const blockedRef = useRef<HTMLDivElement>(null)
+  const showRemoved = () => { setShowBlocked(true); setTimeout(() => blockedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }
+  const walkFurther = () => { if (here.walkMin !== null) { set({ here: { ...here, walkMin: here.walkMin >= MAX_WALK ? null : here.walkMin + 5 } }); peekMap() } }
   const browseOpen = browse.open
 
   // @hcai AMR-10 Until everyone at the table has 8 swipes, or has seen every place they can eat at, there is no front-runner, only an unordered shortlist of three
@@ -241,6 +262,8 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                     <>Out in town? <b>Move the map under the pin</b> and I'll show {scope === 'group' ? 'the places that fit your group' : scope === 'mine' ? 'the places that fit you' : 'every place'} around there. The group's stay doesn't change.</>
                   ) : nearby.length === 0 ? (
                     <>I found nothing within <b>{here.walkMin} min</b>. Try a bigger radius or move the pin.</>
+                  ) : mustsSay ? (
+                    mustsSay
                   ) : scope === 'browse' ? (
                     <>Here are <b>all {nearby.length} {nearby.length === 1 ? 'place' : 'places'}</b> {where}, with no ranking. I stay out of this one.{browse.closed.length > 0 && <> {browse.closed.length} of them don't work for everyone and wait at the end.</>}</>
                   ) : (
@@ -248,6 +271,14 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
                   )}
                 </motion.p>
               </AnimatePresence>
+              {mustsSay && !editingHere && (
+                <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <button className="btn slim" style={{ background: 'rgba(255, 255, 255, 0.6)', color: '#14261d' }} onClick={showRemoved}>
+                    Show the {blocked.length} {blocked.length === 1 ? 'place' : 'places'} they removed
+                  </button>
+                  {here.walkMin !== null && <button className="btn slim primary" onClick={walkFurther}>Walk further</button>}
+                </div>
+              )}
               {!state.seenRestaurantsTip && !editingHere && <p className="charles-says-hint">Out in town? Move the pin to where you are and I'll look again. Only on your phone.</p>}
               <Segmented label="Suggest for" value={scope} onChange={setScope}
                 options={[{ value: 'group', label: 'Group' }, { value: 'mine', label: actor.id === 'me' ? 'Me' : actor.name }, { value: 'browse', label: 'All places' }]} />
@@ -400,7 +431,7 @@ export function RankingScreen({ goToSwipe }: { goToSwipe: () => void }) {
               </>
             )}
             {blocked.length > 0 && (
-              <div className="card stack" style={{ gap: 8 }}>
+              <div className="card stack" style={{ gap: 8 }} ref={blockedRef}>
                 <button className="row between" style={{ background: 'none', border: 0, padding: 0, minHeight: 44, width: '100%', textAlign: 'left' }}
                   aria-expanded={showBlocked} onClick={() => setShowBlocked(!showBlocked)}>
                   <span className="strong">{blocked.length} {blocked.length === 1 ? 'place' : 'places'} hidden by musts</span>

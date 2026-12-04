@@ -218,6 +218,10 @@ All listed features are in scope for the prototype.
   members' reasons are only counted ("two people prefer cheaper places")
   unless they chose to share them by name. A place ruled out by a Must
   never says whose it was ("a must for someone in the group").
+- Charles only mentions clashing Musts when they leave the Group or Me list
+  empty. He names the two Musts that no place has together, or the one Must
+  that rules out everything, with "you" or "someone", never a name, and
+  offers "Show the places they removed" and "Walk further".
 - No front-runner until every member at the table has 8 swipes. Before that
   the ranking shows an unordered shortlist of three. A member who has seen
   every place they can eat at is not waited for, so a short deck cannot block

@@ -25,7 +25,7 @@ only, no prototype change, **cancelled** = decided against.
 | # | Feedback | Decision | Status | Why |
 |---|---|---|---|---|
 | C3 | Show overlapping preferences as a Venn diagram, to see what the group shares and where it clashes | Not built. It contradicts the anonymous preferences: it would show everyone's preferences fully and transparently. And it adds mostly unnecessary UI clutter for users to navigate | cancelled | DM-02, XAI-11, AMR-05, HOR-14 |
-| C4 | When preferences conflict (one member is vegan, another wants meat), show it to the user | Charles names a direct conflict in his sentence on Restaurants and in the overlap card, and says what he does about it ("One of you eats vegan, one wants a grill. I look for places that have both."). The bill marks a place whose rank a conflict decided. Never says whose | do | AMR-11, FAIR-10, ERR-12, AMR-05 |
+| C4 | When preferences conflict (one member is vegan, another wants meat), show it to the user | Charles names a conflict only when the group's Musts leave the list empty. Then his sentence on Restaurants says which Musts do it: two members' Musts that no place has together ("You must have \"sushi\", and someone else needs vegetarian food. No place within 10 min has both."), or one Must that rules out every place. It says "you" or "someone", never a name. Two ways out: "Show the places they removed" and "Walk further". A list that still has places gets no conflict text | done | AMR-11, FAIR-10, ERR-12, AMR-05 |
 
 ## Guidance and learnability
 

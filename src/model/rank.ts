@@ -135,3 +135,37 @@ function addWeights(a: Weights, b: Weights): Weights {
   for (const f in b) out[f] = (out[f] ?? 0) + b[f]
   return out
 }
+
+/** Why every place in the list is gone: Musts that rule out every place alone, or two members' Musts that never meet. */
+export interface WhyEmpty {
+  alone: Conflict[]
+  /** Pairs of Musts from two different members: each leaves some places, together none. */
+  clashes: [Conflict, Conflict][]
+}
+
+// @hcai ERR-12 When the group's Musts leave no place, Charles says which Musts do it (one that rules out everything, or two members' that never meet), never whose, and offers a way out
+/** Only meant for a list that came out empty: which Musts of `members` emptied `restaurants`. */
+export function whyEmpty(restaurants: Restaurant[], members: Member[]): WhyEmpty {
+  const key = (c: Conflict) => `${c.memberId}|${c.kind}|${c.what}`
+  // every Must that fails somewhere, with the places it rules out
+  const musts = new Map<string, { c: Conflict; out: Set<string> }>()
+  for (const r of restaurants)
+    for (const m of members)
+      for (const c of conflictsFor(r, m)) {
+        const e = musts.get(key(c)) ?? { c, out: new Set<string>() }
+        e.out.add(r.id)
+        musts.set(key(c), e)
+      }
+  const all = [...musts.values()]
+  const alone = all.filter((e) => e.out.size === restaurants.length).map((e) => e.c)
+  const some = all.filter((e) => e.out.size < restaurants.length)
+  const clashes: [Conflict, Conflict][] = []
+  for (let i = 0; i < some.length; i++)
+    for (let j = i + 1; j < some.length; j++) {
+      const [a, b] = [some[i], some[j]]
+      if (a.c.memberId === b.c.memberId) continue
+      if (restaurants.every((r) => a.out.has(r.id) || b.out.has(r.id))) clashes.push([a.c, b.c])
+    }
+  return { alone, clashes }
+}
+

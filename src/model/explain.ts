@@ -85,6 +85,17 @@ export function mustLabel(c: Pick<Conflict, 'kind' | 'what'>): string {
   }
 }
 
+/** A Must as what someone needs, for Charles's sentence: "need vegetarian food" (you), "needs vegetarian food" (someone else). */
+export function mustVerb(c: Pick<Conflict, 'kind' | 'what'>, you: boolean): string {
+  switch (c.kind) {
+    case 'diet': return `${you ? 'need' : 'needs'} ${c.what} food`
+    case 'allergy': return `can't have ${c.what}`
+    case 'wish': return `must have "${c.what}"`
+    case 'mood': return `only ${you ? 'want' : 'wants'} ${MOOD_WORDS[c.what] ?? c.what}`
+    case 'budget': return `must stay at ${'$'.repeat(Number(c.what))} or less`
+  }
+}
+
 // a failed Must says what it is and only whether it is the viewer's own: "you" or "someone in the group", never a name
 /** Why a place is hidden, for the viewer: "no vegetarian food, a must for someone in the group". */
 export function conflictLine(c: Conflict, viewerId: string): string {

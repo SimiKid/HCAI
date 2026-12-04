@@ -8,7 +8,7 @@ import { CUISINE_LABEL, distanceKm, featuresOf } from './features'
 import { byLead, LEAD_LABEL, LEADS, leadOf } from './booking'
 import { matchText, personalFit } from './musthave'
 import { confidence, learn, priorWeights, score, tasteProfile, update } from './learn'
-import { conflictsFor, groupPlaces, leftToSwipe, rankGroup, swipeOn, type Ranked } from './rank'
+import { conflictsFor, groupPlaces, leftToSwipe, rankGroup, swipeOn, whyEmpty, type Ranked } from './rank'
 import { matchLevel, ownFitReasons, rankWithout, reasonsFor, sharedReasons, swipeEffect } from './explain'
 import { tableMatch } from './match'
 
@@ -451,6 +451,20 @@ describe('private must-haves', () => {
     const waiting = member({ id: 'me', allergies: ['nuts'] })
     const { ranked: list } = rankGroup({ restaurants: [nutty], members: [other], vetoBy: [other, waiting], weights: { o: {} }, features })
     expect(list).toHaveLength(0)
+  })
+
+  it('an empty list names two members\' musts that never meet, or one that rules out everything', () => {
+    const pizza = byName('Alain Pizza')
+    const pool = [pizza, paella]
+    const wantsPizza = member({ id: 'me', wishes: [{ text: 'pizza', must: true }] })
+    const wantsPaella = member({ id: 'o', wishes: [{ text: 'paella', must: true }] })
+    expect(rankGroup({ restaurants: pool, members: [wantsPizza, wantsPaella], weights: { me: {}, o: {} }, features }).ranked).toHaveLength(0)
+    const why = whyEmpty(pool, [wantsPizza, wantsPaella])
+    expect(why.alone).toEqual([])
+    expect(why.clashes).toHaveLength(1)
+    expect(why.clashes[0].map((c) => c.what).sort()).toEqual(['paella', 'pizza'])
+    const sushiOnly = member({ id: 'me', wishes: [{ text: 'sushi', must: true }] })
+    expect(whyEmpty(pool, [sushiOnly, other]).alone).toEqual([{ memberId: 'me', kind: 'wish', what: 'sushi' }])
   })
 
   it('the swipe deck only drops places someone cannot eat at, never places a wish rules out', () => {
