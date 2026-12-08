@@ -162,6 +162,13 @@
 .intro-stage { padding-top: 10px; }
 .intro-stage::before { height: calc(var(--cs) + 90px); }
 .intro-page { min-height: 0; }
+/* a long speech still has to be readable: Charles and the button stay put, and what he says scrolls between them */
+.intro-body { min-height: 0; }
+.intro-page { flex: 1; }
+.intro-bubbles { flex: 1; min-height: 0; margin-top: 0; padding: 10px 0 12px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
+.intro-bubbles::-webkit-scrollbar { display: none; }
+.intro-bubble { flex: none; }
 .charles-shout { top: 0; }
 @container (max-height: 720px) {
   .intro-body { gap: 8px; padding-bottom: 8px; }
