@@ -16,7 +16,10 @@ export class FixedSource implements RestaurantSource {
   readonly note =
     'Real Barcelona restaurants from OpenStreetMap. Photos show the type of food and a similar dining room, not the place itself. Ratings, review counts, top reviews, vibe tags, dishes, table times, booking info and "popular with" are sample values.'
   async list(): Promise<Restaurant[]> {
-    return fixed as Restaurant[]
+    // the file names photos from the site root; the standalone build is opened from disk and needs them relative
+    const base = import.meta.env.BASE_URL
+    if (base === '/') return fixed as Restaurant[]
+    return (fixed as Restaurant[]).map((r) => ({ ...r, photos: r.photos.map((p) => ({ ...p, src: base + p.src.replace(/^\//, '') })) }))
   }
 }
 

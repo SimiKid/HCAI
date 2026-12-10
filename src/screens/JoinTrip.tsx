@@ -324,7 +324,8 @@ const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-
 export const newCode = () => 'BCN-' + Math.random().toString(36).slice(2, 6).toUpperCase()
 // no backend: any well-formed code counts as an existing trip
 const validCode = (code: string) => /^BCN-[A-Z0-9]{4}$/.test(code)
-const inviteLink = (code: string) => `${location.origin}/?join=${encodeURIComponent(code)}`
+// from the page's own address, so the link also works when the app is opened from disk (no origin there)
+const inviteLink = (code: string) => `${location.href.split(/[?#]/)[0]}?join=${encodeURIComponent(code)}`
 
 /** Step 2: accept an invite, enter a code, or start a new trip. */
 export function TripEntry() {
